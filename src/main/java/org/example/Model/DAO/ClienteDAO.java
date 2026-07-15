@@ -72,26 +72,27 @@ public class ClienteDAO {
 
     public boolean actualizarCliente(Cliente cliente) {
 
-        String sql = "CALL actualizar_cliente(?, ?, ?, ?::tipo_cliente_enum, ?, ?, ?, ?)";
+        String sql = "CALL actualizar_cliente(?, ?, ?, ?, ?::tipo_cliente_enum, ?, ?, ?, ?)";
 
         try (Connection conexion = ConexionDB.obtenerConexion();
              CallableStatement stmt = conexion.prepareCall(sql)) {
 
             // Asignamos los parámetros respetando el orden del procedimiento
-            stmt.setString(1, cliente.getTipo_documento());
-            stmt.setString(2, cliente.getNombre());
-            stmt.setString(3, cliente.getApellido());
+            stmt.setString(1, cliente.getDocumento());
+            stmt.setString(2, cliente.getTipo_documento());
+            stmt.setString(3, cliente.getNombre());
+            stmt.setString(4, cliente.getApellido());
 
 
-            stmt.setObject(4, cliente.getTipo_cliente().name());
+            stmt.setObject(5, cliente.getTipo_cliente().name());
 
-            stmt.setString(5, cliente.getTelefono());
-            stmt.setString(6, cliente.getEmail());
-            stmt.setString(7, cliente.getCiudad());
+            stmt.setString(6, cliente.getTelefono());
+            stmt.setString(7, cliente.getEmail());
+            stmt.setString(8, cliente.getCiudad());
 
             // PASAR LA FECHA:
             // Convertimos el LocalDate moderno de Java a un java.sql.Date nativo de JDBC
-            stmt.setDate(8, Date.valueOf(cliente.getFecha()));
+            stmt.setDate(9, Date.valueOf(cliente.getFecha()));
 
             // Ejecutamos el procedimiento
             stmt.execute();
@@ -113,7 +114,7 @@ public class ClienteDAO {
             return true;
 
         } catch (SQLException e) {
-            System.err.println("Error al actualizar cliente: " + e.getMessage());
+            System.err.println("Error al eliminar cliente: " + e.getMessage());
             return false;
         }
 
