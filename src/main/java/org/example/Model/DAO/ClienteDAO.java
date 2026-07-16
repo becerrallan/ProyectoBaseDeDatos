@@ -23,10 +23,10 @@ public class ClienteDAO {
 
                 Cliente c = new Cliente();
                 c.setDocumento(result.getString("documento"));
-                c.setTipo_documento(result.getString("tipo_documento"));
+                c.setTipoDocumento(result.getString("tipo_documento"));
                 c.setNombre(result.getString("nombre"));
                 c.setApellido(result.getString("apellido"));
-                c.setTipo_cliente(TipoCliente.valueOf(result.getString("tipo_cliente")));
+                c.setTipoCliente(TipoCliente.valueOf(result.getString("tipo_cliente")));
                 c.setTelefono(result.getString("telefono"));
                 c.setEmail(result.getString("email"));
                 c.setCiudad(result.getString("ciudad"));
@@ -50,10 +50,10 @@ public class ClienteDAO {
              CallableStatement stmt = conexion.prepareCall(sql)) {
 
             stmt.setString(1, cliente.getDocumento());
-            stmt.setString(2, cliente.getTipo_documento());
+            stmt.setString(2, cliente.getTipoDocumento());
             stmt.setString(3, cliente.getNombre());
             stmt.setString(4, cliente.getApellido());
-            stmt.setString(5, cliente.getTipo_cliente().name());
+            stmt.setString(5, cliente.getTipoCliente().name());
             stmt.setString(6, cliente.getTelefono());
             stmt.setString(7, cliente.getEmail());
             stmt.setString(8, cliente.getCiudad());
@@ -80,12 +80,12 @@ public class ClienteDAO {
 
             // Asignamos los parámetros respetando el orden del procedimiento
             stmt.setString(1, cliente.getDocumento());
-            stmt.setString(2, cliente.getTipo_documento());
+            stmt.setString(2, cliente.getTipoDocumento());
             stmt.setString(3, cliente.getNombre());
             stmt.setString(4, cliente.getApellido());
 
 
-            stmt.setObject(5, cliente.getTipo_cliente().name());
+            stmt.setObject(5, cliente.getTipoCliente().name());
 
             stmt.setString(6, cliente.getTelefono());
             stmt.setString(7, cliente.getEmail());

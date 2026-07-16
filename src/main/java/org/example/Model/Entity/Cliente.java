@@ -4,10 +4,10 @@ import java.time.LocalDate;
 
 public class Cliente {
     private String documento;
-    private String tipo_documento;
+    private String tipoDocumento;
     private String nombre;
     private String apellido;
-    private TipoCliente tipo_cliente;
+    private TipoCliente tipoCliente;
     private String telefono;
     private String email;
     private String ciudad;
@@ -18,12 +18,12 @@ public class Cliente {
 
     }
 
-    public Cliente(String documento, String tipo_documento, String nombre, String apellido, TipoCliente tipo_cliente, String telefono, String email, String ciudad, String direccion, LocalDate fecha) {
+    public Cliente(String documento, String tipoDocumento, String nombre, String apellido, TipoCliente tipoCliente, String telefono, String email, String ciudad, String direccion, LocalDate fecha) {
         this.documento = documento;
-        this.tipo_documento = tipo_documento;
+        this.tipoDocumento = tipoDocumento;
         this.nombre = nombre;
         this.apellido = apellido;
-        this.tipo_cliente = tipo_cliente;
+        this.tipoCliente = tipoCliente;
         this.telefono = telefono;
         this.email = email;
         this.ciudad = ciudad;
@@ -36,10 +36,10 @@ public class Cliente {
     public String toString() {
         return "Cliente{" +
                 "documento=" + documento +
-                ", tipo_documento='" + tipo_documento + '\'' +
+                ", tipoDocumento='" + tipoDocumento + '\'' +
                 ", nombre='" + nombre + '\'' +
                 ", apellido='" + apellido + '\'' +
-                ", tipo_cliente=" + tipo_cliente +
+                ", tipoCliente=" + tipoCliente +
                 ", telefono='" + telefono + '\'' +
                 ", email='" + email + '\'' +
                 ", ciudad='" + ciudad + '\'' +
@@ -56,12 +56,12 @@ public class Cliente {
         this.documento = documento;
     }
 
-    public String getTipo_documento() {
-        return tipo_documento;
+    public String getTipoDocumento() {
+        return tipoDocumento;
     }
 
-    public void setTipo_documento(String tipo_documento) {
-        this.tipo_documento = tipo_documento;
+    public void setTipoDocumento(String tipoDocumento) {
+        this.tipoDocumento = tipoDocumento;
     }
 
     public String getNombre() {
@@ -80,12 +80,12 @@ public class Cliente {
         this.apellido = apellido;
     }
 
-    public TipoCliente getTipo_cliente() {
-        return tipo_cliente;
+    public TipoCliente getTipoCliente() {
+        return tipoCliente;
     }
 
-    public void setTipo_cliente(TipoCliente tipo_cliente) {
-        this.tipo_cliente = tipo_cliente;
+    public void setTipoCliente(TipoCliente tipoCliente) {
+        this.tipoCliente = tipoCliente;
     }
 
     public String getTelefono() {

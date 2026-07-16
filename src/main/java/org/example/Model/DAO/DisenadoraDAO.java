@@ -26,8 +26,8 @@ public class DisenadoraDAO {
                 d.setEspecialidad(result.getString("especialidad"));
                 d.setTelefono(result.getString("telefono"));
                 d.setEmail(result.getString("email"));
-                d.setFecha_ingreso(result.getDate("fecha_ingreso").toLocalDate());
-                d.setTarifa_hora(result.getInt("tarifa_hora"));
+                d.setFechaIngreso(result.getDate("fecha_ingreso").toLocalDate());
+                d.setTarifaHora(result.getInt("tarifa_hora"));
                 disenadoras.add(d);
 
             }
@@ -51,8 +51,8 @@ public class DisenadoraDAO {
             stmt.setString(4, disenadora.getEspecialidad());
             stmt.setString(5, disenadora.getTelefono());
             stmt.setString(6, disenadora.getEmail());
-            stmt.setDate(7, Date.valueOf(disenadora.getFecha_ingreso()));
-            stmt.setInt(8, disenadora.getTarifa_hora());
+            stmt.setDate(7, Date.valueOf(disenadora.getFechaIngreso()));
+            stmt.setInt(8, disenadora.getTarifaHora());
 
             // Ejecutamos el procedimiento
             stmt.execute();
@@ -79,8 +79,8 @@ public class DisenadoraDAO {
             stmt.setString(4, disenadora.getEspecialidad());
             stmt.setString(5, disenadora.getTelefono());
             stmt.setString(6, disenadora.getEmail());
-            stmt.setDate(7, Date.valueOf(disenadora.getFecha_ingreso()));
-            stmt.setInt(8, disenadora.getTarifa_hora());
+            stmt.setDate(7, Date.valueOf(disenadora.getFechaIngreso()));
+            stmt.setInt(8, disenadora.getTarifaHora());
 
             // Ejecutamos el procedimiento
             stmt.execute();

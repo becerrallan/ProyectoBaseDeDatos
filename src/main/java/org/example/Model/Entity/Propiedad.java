@@ -1,8 +1,8 @@
 package org.example.Model.Entity;
 
 public class Propiedad {
-    private int id_propiedad;
-    private String direcccion;
+    private int idPropiedad;
+    private String direccion;
     private String ciudad;
     private String barrio;
     private String tipo;
@@ -13,12 +13,12 @@ public class Propiedad {
     private String estado;
     private boolean amoblada;
     private String objetivo;
-    private long valor_estimado;
-    private String cliente_documento;
+    private long valorEstimado;
+    private String clienteDocumento;
 
-    public Propiedad(int id_propiedad, String direcccion, String ciudad, String barrio, String tipo, double m2, int habitaciones, int banos, int estrato, String estado, boolean amoblada, String objetivo, long valor_estimado, String cliente_documento) {
-        this.id_propiedad = id_propiedad;
-        this.direcccion = direcccion;
+    public Propiedad(int idPropiedad, String direccion, String ciudad, String barrio, String tipo, double m2, int habitaciones, int banos, int estrato, String estado, boolean amoblada, String objetivo, long valorEstimado, String clienteDocumento) {
+        this.idPropiedad = idPropiedad;
+        this.direccion = direccion;
         this.ciudad = ciudad;
         this.barrio = barrio;
         this.tipo = tipo;
@@ -29,24 +29,24 @@ public class Propiedad {
         this.estado = estado;
         this.amoblada = amoblada;
         this.objetivo = objetivo;
-        this.valor_estimado = valor_estimado;
-        this.cliente_documento = cliente_documento;
+        this.valorEstimado = valorEstimado;
+        this.clienteDocumento = clienteDocumento;
     }
 
-    public int getId_propiedad() {
-        return id_propiedad;
+    public int getIdPropiedad() {
+        return idPropiedad;
     }
 
-    public void setId_propiedad(int id_propiedad) {
-        this.id_propiedad = id_propiedad;
+    public void setIdPropiedad(int idPropiedad) {
+        this.idPropiedad = idPropiedad;
     }
 
-    public String getDirecccion() {
-        return direcccion;
+    public String getDireccion() {
+        return direccion;
     }
 
-    public void setDirecccion(String direcccion) {
-        this.direcccion = direcccion;
+    public void setDireccion(String direccion) {
+        this.direccion = direccion;
     }
 
     public String getCiudad() {
@@ -129,19 +129,19 @@ public class Propiedad {
         this.objetivo = objetivo;
     }
 
-    public long getValor_estimado() {
-        return valor_estimado;
+    public long getValorEstimado() {
+        return valorEstimado;
     }
 
-    public void setValor_estimado(long valor_estimado) {
-        this.valor_estimado = valor_estimado;
+    public void setValorEstimado(long valorEstimado) {
+        this.valorEstimado = valorEstimado;
     }
 
-    public String getCliente_documento() {
-        return cliente_documento;
+    public String getClienteDocumento() {
+        return clienteDocumento;
     }
 
-    public void setCliente_documento(String cliente_documento) {
-        this.cliente_documento = cliente_documento;
+    public void setClienteDocumento(String clienteDocumento) {
+        this.clienteDocumento = clienteDocumento;
     }
 }

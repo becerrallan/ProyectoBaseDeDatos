@@ -9,22 +9,22 @@ public class Disenadora {
     private String especialidad;
     private String telefono;
     private String email;
-    private LocalDate fecha_ingreso;
-    private int tarifa_hora;
+    private LocalDate fechaIngreso;
+    private int tarifaHora;
 
     public Disenadora(){
     }
 
 
-    public Disenadora(String documento, String nombre, String apellido, String especialidad, String telefono, String email, LocalDate fecha_ingreso, int tarifa_hora) {
+    public Disenadora(String documento, String nombre, String apellido, String especialidad, String telefono, String email, LocalDate fechaIngreso, int tarifaHora) {
         this.documento = documento;
         this.nombre = nombre;
         this.apellido = apellido;
         this.especialidad = especialidad;
         this.telefono = telefono;
         this.email = email;
-        this.fecha_ingreso = fecha_ingreso;
-        this.tarifa_hora = tarifa_hora;
+        this.fechaIngreso = fechaIngreso;
+        this.tarifaHora = tarifaHora;
     }
 
     public String getDocumento() {
@@ -75,19 +75,19 @@ public class Disenadora {
         this.email = email;
     }
 
-    public LocalDate getFecha_ingreso() {
-        return fecha_ingreso;
+    public LocalDate getFechaIngreso() {
+        return fechaIngreso;
     }
 
-    public void setFecha_ingreso(LocalDate fecha_ingreso) {
-        this.fecha_ingreso = fecha_ingreso;
+    public void setFechaIngreso(LocalDate fechaIngreso) {
+        this.fechaIngreso = fechaIngreso;
     }
 
-    public int getTarifa_hora() {
-        return tarifa_hora;
+    public int getTarifaHora() {
+        return tarifaHora;
     }
 
-    public void setTarifa_hora(int tarifa_hora) {
-        this.tarifa_hora = tarifa_hora;
+    public void setTarifaHora(int tarifaHora) {
+        this.tarifaHora = tarifaHora;
     }
 }
