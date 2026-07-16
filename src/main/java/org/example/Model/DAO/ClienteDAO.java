@@ -6,7 +6,6 @@ import org.example.Model.Entity.TipoCliente;
 
 
 import java.sql.*;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,7 +30,8 @@ public class ClienteDAO {
                 c.setTelefono(result.getString("telefono"));
                 c.setEmail(result.getString("email"));
                 c.setCiudad(result.getString("ciudad"));
-                c.setFecha(result.getDate("fecha_ingreso").toLocalDate());
+                c.setDireccion(result.getString("direccion"));
+                c.setFecha(result.getDate("fecha_registro").toLocalDate());
                 clientes.add(c);
 
             }
@@ -44,7 +44,7 @@ public class ClienteDAO {
 
     public boolean insertarCliente(Cliente cliente) {
 
-        String sql = "CALL insertar_cliente(?,?, ?, ?, ?::tipo_cliente_enum, ?, ?, ?, ?)";
+        String sql = "CALL insertar_cliente(?,?, ?, ?, ?::tipo_cliente_enum, ?, ?, ?, ?, ?)";
 
         try (Connection conexion = ConexionDB.obtenerConexion();
              CallableStatement stmt = conexion.prepareCall(sql)) {
@@ -57,7 +57,8 @@ public class ClienteDAO {
             stmt.setString(6, cliente.getTelefono());
             stmt.setString(7, cliente.getEmail());
             stmt.setString(8, cliente.getCiudad());
-            stmt.setDate(9, Date.valueOf(cliente.getFecha()));
+            stmt.setString(9, cliente.getDireccion());
+            stmt.setDate(10, Date.valueOf(cliente.getFecha()));
 
             // Ejecutamos el procedimiento
             stmt.execute();
@@ -72,7 +73,7 @@ public class ClienteDAO {
 
     public boolean actualizarCliente(Cliente cliente) {
 
-        String sql = "CALL actualizar_cliente(?, ?, ?, ?, ?::tipo_cliente_enum, ?, ?, ?, ?)";
+        String sql = "CALL actualizar_cliente(?, ?, ?, ?, ?::tipo_cliente_enum, ?, ?, ?, ?, ?)";
 
         try (Connection conexion = ConexionDB.obtenerConexion();
              CallableStatement stmt = conexion.prepareCall(sql)) {
@@ -89,10 +90,11 @@ public class ClienteDAO {
             stmt.setString(6, cliente.getTelefono());
             stmt.setString(7, cliente.getEmail());
             stmt.setString(8, cliente.getCiudad());
+            stmt.setString(9, cliente.getDireccion());
 
             // PASAR LA FECHA:
             // Convertimos el LocalDate moderno de Java a un java.sql.Date nativo de JDBC
-            stmt.setDate(9, Date.valueOf(cliente.getFecha()));
+            stmt.setDate(10, Date.valueOf(cliente.getFecha()));
 
             // Ejecutamos el procedimiento
             stmt.execute();
@@ -104,12 +106,12 @@ public class ClienteDAO {
         }
     }
 
-    public boolean deleteCliente(int id_cliente) {
+    public boolean deleteCliente(String documento) {
         String sql = "CALL eliminar_cliente(?)";
         try (Connection conexion = ConexionDB.obtenerConexion();
              CallableStatement stmt = conexion.prepareCall(sql)) {
 
-            stmt.setInt(1, id_cliente);
+            stmt.setString(1, documento);
             stmt.execute();
             return true;
 

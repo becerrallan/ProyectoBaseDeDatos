@@ -3,7 +3,7 @@ package org.example.Model.Entity;
 import java.time.LocalDate;
 
 public class Disenadora {
-    private int documento;
+    private String documento;
     private String nombre;
     private String apellido;
     private String especialidad;
@@ -12,7 +12,11 @@ public class Disenadora {
     private LocalDate fecha_ingreso;
     private int tarifa_hora;
 
-    public Disenadora(int documento, String nombre, String apellido, String especialidad, String telefono, String email, LocalDate fecha_ingreso, int tarifa_hora) {
+    public Disenadora(){
+    }
+
+
+    public Disenadora(String documento, String nombre, String apellido, String especialidad, String telefono, String email, LocalDate fecha_ingreso, int tarifa_hora) {
         this.documento = documento;
         this.nombre = nombre;
         this.apellido = apellido;
@@ -23,11 +27,11 @@ public class Disenadora {
         this.tarifa_hora = tarifa_hora;
     }
 
-    public int getDocumento() {
+    public String getDocumento() {
         return documento;
     }
 
-    public void setDocumento(int documento) {
+    public void setDocumento(String documento) {
         this.documento = documento;
     }
 

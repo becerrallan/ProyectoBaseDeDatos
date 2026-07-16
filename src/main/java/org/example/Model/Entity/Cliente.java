@@ -11,13 +11,14 @@ public class Cliente {
     private String telefono;
     private String email;
     private String ciudad;
+    private String direccion;
     private LocalDate fecha;
 
     public Cliente(){
 
     }
 
-    public Cliente(String documento, String tipo_documento, String nombre, String apellido, TipoCliente tipo_cliente, String telefono, String email, String ciudad, LocalDate fecha) {
+    public Cliente(String documento, String tipo_documento, String nombre, String apellido, TipoCliente tipo_cliente, String telefono, String email, String ciudad, String direccion, LocalDate fecha) {
         this.documento = documento;
         this.tipo_documento = tipo_documento;
         this.nombre = nombre;
@@ -26,6 +27,7 @@ public class Cliente {
         this.telefono = telefono;
         this.email = email;
         this.ciudad = ciudad;
+        this.direccion = direccion;
         this.fecha = fecha;
     }
 
@@ -41,6 +43,7 @@ public class Cliente {
                 ", telefono='" + telefono + '\'' +
                 ", email='" + email + '\'' +
                 ", ciudad='" + ciudad + '\'' +
+                ", direccion='" + direccion + '\'' +
                 ", fecha=" + fecha +
                 '}';
     }
@@ -107,6 +110,14 @@ public class Cliente {
 
     public void setCiudad(String ciudad) {
         this.ciudad = ciudad;
+    }
+
+    public String getDireccion() {
+        return direccion;
+    }
+
+    public void setDireccion(String direccion) {
+        this.direccion = direccion;
     }
 
     public LocalDate getFecha() {

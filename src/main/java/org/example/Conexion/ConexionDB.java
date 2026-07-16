@@ -10,7 +10,7 @@ public class ConexionDB {
     private static HikariDataSource dataSource;
     static {
         HikariConfig config = new HikariConfig();
-        config.setJdbcUrl("jdbc:postgresql://localhost:5432/ProjectDataBase");
+        config.setJdbcUrl("jdbc:postgresql://localhost:5432/HomeStaging");
         config.setUsername("postgres");
         config.setPassword("Fornite2.0");
 

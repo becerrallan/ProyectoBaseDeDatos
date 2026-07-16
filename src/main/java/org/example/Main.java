@@ -21,6 +21,7 @@ public class Main {
                 "+5939855434432",
                 "martin.lema@email.com",
                 "Manta",
+                "Av. Malecón #4-12",
                 LocalDate.now()
         );
 

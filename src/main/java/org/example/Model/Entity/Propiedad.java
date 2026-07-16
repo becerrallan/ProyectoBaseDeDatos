@@ -6,17 +6,17 @@ public class Propiedad {
     private String ciudad;
     private String barrio;
     private String tipo;
-    private int m2;
+    private double m2;
     private int habitaciones;
     private int banos;
     private int estrato;
     private String estado;
     private boolean amoblada;
     private String objetivo;
-    private int valor_estimado;
-    private int cliente_documento;
+    private long valor_estimado;
+    private String cliente_documento;
 
-    public Propiedad(int id_propiedad, String direcccion, String ciudad, String barrio, String tipo, int m2, int habitaciones, int banos, int estrato, String estado, boolean amoblada, String objetivo, int valor_estimado, int cliente_documento) {
+    public Propiedad(int id_propiedad, String direcccion, String ciudad, String barrio, String tipo, double m2, int habitaciones, int banos, int estrato, String estado, boolean amoblada, String objetivo, long valor_estimado, String cliente_documento) {
         this.id_propiedad = id_propiedad;
         this.direcccion = direcccion;
         this.ciudad = ciudad;
@@ -73,11 +73,11 @@ public class Propiedad {
         this.tipo = tipo;
     }
 
-    public int getM2() {
+    public double getM2() {
         return m2;
     }
 
-    public void setM2(int m2) {
+    public void setM2(double m2) {
         this.m2 = m2;
     }
 
@@ -129,19 +129,19 @@ public class Propiedad {
         this.objetivo = objetivo;
     }
 
-    public int getValor_estimado() {
+    public long getValor_estimado() {
         return valor_estimado;
     }
 
-    public void setValor_estimado(int valor_estimado) {
+    public void setValor_estimado(long valor_estimado) {
         this.valor_estimado = valor_estimado;
     }
 
-    public int getCliente_documento() {
+    public String getCliente_documento() {
         return cliente_documento;
     }
 
-    public void setCliente_documento(int cliente_documento) {
+    public void setCliente_documento(String cliente_documento) {
         this.cliente_documento = cliente_documento;
     }
 }
