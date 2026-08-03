@@ -1,37 +1,19 @@
 package org.example;
 
-import org.example.Model.DAO.ClienteDAO;
-import org.example.Model.Entity.Cliente;
-import org.example.Model.Entity.TipoCliente;
+import com.formdev.flatlaf.FlatDarkLaf;
+import org.example.Views.MainFrame;
 
-import java.time.LocalDate;
-import java.util.List;
-
+import javax.swing.*;
 
 public class Main {
-    public static void main(String[] args)  {
+    public static void main(String[] args) {
+        // 1. Configurar el tema oscuro moderno FlatLaf
+        FlatDarkLaf.setup();
 
-
-        Cliente nuevoCliente = new Cliente(
-                "099674232",
-                "CÉDULA",
-                "Martin",
-                "Lema",
-                TipoCliente.Inmobiliaria,
-                "+5939855434432",
-                "martin.lema@email.com",
-                "Manta",
-                "Av. Malecón #4-12",
-                LocalDate.now()
-        );
-
-        ClienteDAO clienteDao = new ClienteDAO();
-        //clienteDao.insertarCliente(nuevoCliente);
-        //clienteDao.deleteCliente(1);
-        List<Cliente> clientes = clienteDao.listarClientes();
-        for ( Cliente cliente : clientes){
-            System.out.println(cliente);
-        }
-
+        // 2. Inicializar la interfaz gráfica en el Event Dispatch Thread (EDT) de Swing
+        SwingUtilities.invokeLater(() -> {
+            MainFrame mainFrame = new MainFrame();
+            mainFrame.setVisible(true);
+        });
     }
 }

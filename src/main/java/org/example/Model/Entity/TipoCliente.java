@@ -2,5 +2,7 @@ package org.example.Model.Entity;
 
 public enum TipoCliente {
     Particular,
-    Inmobiliaria
+    Inmobiliaria,
+    Propietario,
+    Inversionista
 }
