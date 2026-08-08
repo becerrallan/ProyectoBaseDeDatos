@@ -31,6 +31,7 @@ public class ClienteView extends GenericCrudView<Cliente> {
     private TextField txtDireccion;
 
     private Stage formStage;
+    private Cliente clienteEnEdicion;
 
     public ClienteView() {
         super("Gestión de Clientes", "Ver, buscar y administrar registros");
@@ -87,6 +88,14 @@ public class ClienteView extends GenericCrudView<Cliente> {
         txtEmail = new TextField();
         txtDireccion = new TextField();
 
+        aplicarRestriccionesDeEntrada();
+        UIValidationUtils.ejemplo(txtDocumento, "Ej.: 0912345678");
+        UIValidationUtils.ejemplo(txtNombre, "Ej.: María");
+        UIValidationUtils.ejemplo(txtApellido, "Ej.: López");
+        UIValidationUtils.ejemplo(txtTelefono, "Ej.: 0987654321");
+        UIValidationUtils.ejemplo(txtEmail, "Ej.: nombre@correo.com");
+        UIValidationUtils.ejemplo(txtDireccion, "Ej.: Av. Principal 123");
+
         cbProvincia = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.getProvincias()));
         cbCiudad = new ComboBox<>();
         
@@ -100,15 +109,15 @@ public class ClienteView extends GenericCrudView<Cliente> {
         cbProvincia.getSelectionModel().selectFirst();
 
         int row = 0;
-        addFormField(grid, "Nº Documento:", txtDocumento, row++);
-        addFormField(grid, "Tipo Doc:", cbTipoDocumento, row++);
-        addFormField(grid, "Nombre:", txtNombre, row++);
-        addFormField(grid, "Apellido:", txtApellido, row++);
-        addFormField(grid, "Tipo Cliente:", cbTipoCliente, row++);
+        addFormField(grid, "Nº Documento *:", txtDocumento, row++);
+        addFormField(grid, "Tipo Doc. *:", cbTipoDocumento, row++);
+        addFormField(grid, "Nombre *:", txtNombre, row++);
+        addFormField(grid, "Apellido *:", txtApellido, row++);
+        addFormField(grid, "Tipo Cliente *:", cbTipoCliente, row++);
         addFormField(grid, "Teléfono:", txtTelefono, row++);
         addFormField(grid, "Email:", txtEmail, row++);
-        addFormField(grid, "Provincia:", cbProvincia, row++);
-        addFormField(grid, "Ciudad:", cbCiudad, row++);
+        addFormField(grid, "Provincia *:", cbProvincia, row++);
+        addFormField(grid, "Ciudad *:", cbCiudad, row++);
         addFormField(grid, "Dirección:", txtDireccion, row++);
 
         HBox btnBox = new HBox(10);
@@ -121,6 +130,9 @@ public class ClienteView extends GenericCrudView<Cliente> {
         Button btnGuardar = new Button("Guardar");
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarCliente());
+        UIValidationUtils.desactivarSiIncompleto(btnGuardar,
+                txtDocumento.textProperty(), cbTipoDocumento.valueProperty(), txtNombre.textProperty(),
+                txtApellido.textProperty(), cbTipoCliente.valueProperty(), cbProvincia.valueProperty(), cbCiudad.valueProperty());
 
         btnBox.getChildren().addAll(btnCancelar, btnGuardar);
         grid.add(btnBox, 0, row, 2, 1);
@@ -141,6 +153,7 @@ public class ClienteView extends GenericCrudView<Cliente> {
     }
 
     private void mostrarDialogoFormulario(Cliente cliente) {
+        clienteEnEdicion = cliente;
         if (cliente != null) {
             txtDocumento.setEditable(false);
             txtDocumento.setText(cliente.getDocumento());
@@ -155,11 +168,14 @@ public class ClienteView extends GenericCrudView<Cliente> {
         } else {
             txtDocumento.setEditable(true);
             txtDocumento.clear();
+            cbTipoDocumento.getSelectionModel().selectFirst();
             txtNombre.clear();
             txtApellido.clear();
+            cbTipoCliente.getSelectionModel().selectFirst();
             txtTelefono.clear();
             txtEmail.clear();
             cbProvincia.getSelectionModel().selectFirst();
+            cargarCiudadesDeProvinciaSeleccionada();
             txtDireccion.clear();
         }
         if (formStage.getOwner() == null && this.getScene() != null) {
@@ -193,14 +209,21 @@ public class ClienteView extends GenericCrudView<Cliente> {
     }
 
     private void guardarCliente() {
-        if (txtDocumento.getText().trim().isEmpty() || txtNombre.getText().trim().isEmpty()) {
-            Alert alert = new Alert(Alert.AlertType.WARNING, "Por favor complete los campos obligatorios.");
-            alert.showAndWait();
+        String errorValidacion = validarFormulario();
+        if (errorValidacion != null) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Datos no válidos", errorValidacion);
+            return;
+        }
+
+        String documento = txtDocumento.getText().trim();
+        if (clienteEnEdicion == null && documentoYaRegistrado(documento)) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Documento duplicado",
+                    "Ya existe un cliente registrado con el documento " + documento + ".");
             return;
         }
 
         Cliente cliente = new Cliente(
-                txtDocumento.getText().trim(),
+                documento,
                 cbTipoDocumento.getValue(),
                 txtNombre.getText().trim(),
                 txtApellido.getText().trim(),
@@ -209,11 +232,13 @@ public class ClienteView extends GenericCrudView<Cliente> {
                 txtEmail.getText().trim(),
                 cbCiudad.getValue() != null ? cbCiudad.getValue() : "",
                 txtDireccion.getText().trim(),
-                LocalDate.now()
+                clienteEnEdicion != null && clienteEnEdicion.getFecha() != null
+                        ? clienteEnEdicion.getFecha()
+                        : LocalDate.now()
         );
 
         boolean exito;
-        if (txtDocumento.isEditable()) {
+        if (clienteEnEdicion == null) {
             exito = clienteController.crearCliente(cliente);
         } else {
             exito = clienteController.modificarCliente(cliente);
@@ -221,22 +246,97 @@ public class ClienteView extends GenericCrudView<Cliente> {
         if (exito) {
             formStage.close();
             cargarDatosTabla();
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Operación exitosa",
+                    clienteEnEdicion == null ? "Cliente creado correctamente." : "Cliente actualizado correctamente.");
         } else {
-            new Alert(Alert.AlertType.ERROR, "Error al guardar.").showAndWait();
+            mostrarAlerta(Alert.AlertType.ERROR, "No se pudo guardar",
+                    "La base de datos rechazó la operación. Revise que los datos sean válidos y que la conexión esté activa.");
         }
     }
 
+    private void aplicarRestriccionesDeEntrada() {
+        txtDocumento.setTextFormatter(new TextFormatter<String>(change ->
+                change.getControlNewText().matches("[A-Za-z0-9-]{0,20}") ? change : null));
+        txtTelefono.setTextFormatter(new TextFormatter<String>(change ->
+                change.getControlNewText().matches("\\d{0,15}") ? change : null));
+        txtNombre.setTextFormatter(limitarLongitud(50));
+        txtApellido.setTextFormatter(limitarLongitud(50));
+        txtEmail.setTextFormatter(limitarLongitud(100));
+        txtDireccion.setTextFormatter(limitarLongitud(100));
+    }
+
+    private TextFormatter<String> limitarLongitud(int maximo) {
+        return new TextFormatter<>(change ->
+                change.getControlNewText().length() <= maximo ? change : null);
+    }
+
+    private String validarFormulario() {
+        String documento = txtDocumento.getText().trim();
+        String tipoDocumento = cbTipoDocumento.getValue();
+        String nombre = txtNombre.getText().trim();
+        String apellido = txtApellido.getText().trim();
+        String telefono = txtTelefono.getText().trim();
+        String email = txtEmail.getText().trim();
+
+        if (documento.isEmpty() || tipoDocumento == null || nombre.isEmpty()
+                || apellido.isEmpty() || cbTipoCliente.getValue() == null) {
+            return "Complete Documento, Tipo de documento, Nombre, Apellido y Tipo de cliente.";
+        }
+
+        if ("CÉDULA".equals(tipoDocumento) && !documento.matches("\\d{10}")) {
+            return "La cédula debe contener exactamente 10 dígitos.";
+        }
+        if ("RUC".equals(tipoDocumento) && !documento.matches("\\d{13}")) {
+            return "El RUC debe contener exactamente 13 dígitos.";
+        }
+        if ("PASAPORTE".equals(tipoDocumento) && !documento.matches("[A-Za-z0-9-]{5,20}")) {
+            return "El pasaporte debe contener entre 5 y 20 letras, números o guiones.";
+        }
+        if (!nombre.matches("[\\p{L} .'-]+") || !apellido.matches("[\\p{L} .'-]+")) {
+            return "El nombre y el apellido solo pueden contener letras, espacios, puntos, apóstrofes o guiones.";
+        }
+        if (!telefono.isEmpty() && !telefono.matches("\\d{7,15}")) {
+            return "El teléfono debe contener entre 7 y 15 dígitos.";
+        }
+        if (!email.isEmpty() && !email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+            return "Ingrese un correo electrónico válido, por ejemplo: nombre@correo.com.";
+        }
+        if (cbCiudad.getValue() == null || cbCiudad.getValue().isBlank()) {
+            return "Seleccione una provincia y una ciudad.";
+        }
+        return null;
+    }
+
+    private boolean documentoYaRegistrado(String documento) {
+        var clientes = clienteController.obtenerClientes();
+        return clientes != null && clientes.stream()
+                .anyMatch(cliente -> documento.equalsIgnoreCase(cliente.getDocumento()));
+    }
+
+    private void cargarCiudadesDeProvinciaSeleccionada() {
+        String provincia = cbProvincia.getValue();
+        cbCiudad.getItems().clear();
+        if (provincia != null) {
+            cbCiudad.getItems().addAll(OpcionesFormulario.getCiudadesPorProvincia(provincia));
+            cbCiudad.getSelectionModel().selectFirst();
+        }
+    }
+
+    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
+        Alert alert = new Alert(tipo, mensaje, ButtonType.OK);
+        alert.setTitle(titulo);
+        alert.setHeaderText(null);
+        alert.showAndWait();
+    }
+
     private void eliminarCliente(Cliente cliente) {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "¿Está seguro de eliminar el cliente " + cliente.getNombre() + "?", ButtonType.YES, ButtonType.NO);
-        alert.showAndWait().ifPresent(response -> {
-            if (response == ButtonType.YES) {
-                boolean exito = clienteController.eliminarCliente(cliente.getDocumento());
-                if (exito) {
-                    cargarDatosTabla();
-                } else {
-                    new Alert(Alert.AlertType.ERROR, "No se pudo eliminar.").showAndWait();
-                }
-            }
-        });
+        if (!UIValidationUtils.confirmarEliminacion(
+                "al cliente " + cliente.getNombre() + " (documento " + cliente.getDocumento() + ")")) return;
+        if (clienteController.eliminarCliente(cliente.getDocumento())) {
+            cargarDatosTabla();
+            UIValidationUtils.exito("Cliente eliminado correctamente.");
+        } else {
+            UIValidationUtils.error("No se pudo eliminar el cliente. Puede tener propiedades relacionadas.");
+        }
     }
 }

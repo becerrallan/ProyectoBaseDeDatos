@@ -49,9 +49,9 @@ public class PagoView extends GenericCrudView<Pago> {
     private void setupColumns() {
         addColumn("Nº FACTURA", "numeroFactura");
         addColumn("PROYECTO", "proyectoCodigo");
-        addColumn("MONTO", "monto");
+        addMoneyColumn("MONTO", "monto");
         addColumn("MÉTODO", "metodo");
-        addColumn("FECHA", "fecha");
+        addDateColumn("FECHA", "fecha");
         addColumn("ESTADO", "estado");
     }
 
@@ -101,15 +101,19 @@ public class PagoView extends GenericCrudView<Pago> {
         dpFecha = new DatePicker();
         cbTipo = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.TIPOS_PAGO));
         cbEstado = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.ESTADOS_PAGO));
+        UIValidationUtils.ejemplo(txtNumeroFactura, "Ej.: FAC-2026-001");
+        UIValidationUtils.ejemplo(txtMonto, "Ej.: 500,00");
+        UIValidationUtils.limitarTexto(txtNumeroFactura, 20);
+        UIValidationUtils.soloDecimales(txtMonto, 10, 2);
 
         int row = 0;
-        addFormField(grid, "Nº Factura:", txtNumeroFactura, row++);
-        addFormField(grid, "Proyecto:", cbProyectoCodigo, row++);
-        addFormField(grid, "Monto:", txtMonto, row++);
-        addFormField(grid, "Método:", cbMetodo, row++);
-        addFormField(grid, "Fecha:", dpFecha, row++);
-        addFormField(grid, "Tipo:", cbTipo, row++);
-        addFormField(grid, "Estado:", cbEstado, row++);
+        addFormField(grid, "Nº Factura *:", txtNumeroFactura, row++);
+        addFormField(grid, "Proyecto *:", cbProyectoCodigo, row++);
+        addFormField(grid, "Monto *:", txtMonto, row++);
+        addFormField(grid, "Método *:", cbMetodo, row++);
+        addFormField(grid, "Fecha *:", dpFecha, row++);
+        addFormField(grid, "Tipo *:", cbTipo, row++);
+        addFormField(grid, "Estado *:", cbEstado, row++);
 
         HBox btnBox = new HBox(10);
         btnBox.setPadding(new Insets(15, 0, 0, 0));
@@ -121,6 +125,9 @@ public class PagoView extends GenericCrudView<Pago> {
         Button btnGuardar = new Button("Guardar");
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarPago());
+        UIValidationUtils.desactivarSiIncompleto(btnGuardar, txtNumeroFactura.textProperty(),
+                cbProyectoCodigo.valueProperty(), txtMonto.textProperty(), cbMetodo.valueProperty(),
+                dpFecha.valueProperty(), cbTipo.valueProperty(), cbEstado.valueProperty());
 
         btnBox.getChildren().addAll(btnCancelar, btnGuardar);
         grid.add(btnBox, 0, row, 2, 1);
@@ -178,17 +185,19 @@ public class PagoView extends GenericCrudView<Pago> {
     }
 
     private void guardarPago() {
-        if (txtNumeroFactura.getText().trim().isEmpty() || cbProyectoCodigo.getValue() == null) {
-            new Alert(Alert.AlertType.WARNING, "Complete los campos obligatorios.").showAndWait();
-            return;
+        if (!UIValidationUtils.identificadorValido(txtNumeroFactura.getText().trim(), 3, 20)) {
+            UIValidationUtils.advertencia("La factura debe tener de 3 a 20 letras, números, guiones o guiones bajos."); return;
+        }
+        BigDecimal monto = UIValidationUtils.decimalPositivo(txtMonto.getText());
+        if (monto == null) { UIValidationUtils.advertencia("El monto debe ser mayor que cero."); return; }
+        if (dpFecha.getValue().isAfter(LocalDate.now())) {
+            UIValidationUtils.advertencia("La fecha del pago no puede estar en el futuro."); return;
         }
 
         Pago p = new Pago();
         p.setNumeroFactura(txtNumeroFactura.getText().trim());
         p.setProyectoCodigo(cbProyectoCodigo.getValue());
-        try {
-            p.setMonto(new BigDecimal(txtMonto.getText().trim()));
-        } catch(Exception e) { p.setMonto(BigDecimal.ZERO); }
+        p.setMonto(monto);
         p.setMetodo(cbMetodo.getValue());
         p.setFecha(dpFecha.getValue());
         p.setTipo(cbTipo.getValue());
@@ -204,21 +213,19 @@ public class PagoView extends GenericCrudView<Pago> {
         if (exito) {
             formStage.close();
             cargarDatosTabla();
+            UIValidationUtils.exito("Pago guardado correctamente.");
         } else {
-            new Alert(Alert.AlertType.ERROR, "Error al guardar.").showAndWait();
+            UIValidationUtils.error("No se pudo guardar el pago. Verifique que la factura no esté duplicada.");
         }
     }
 
     private void eliminarPago(Pago p) {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "¿Eliminar el pago " + p.getNumeroFactura() + "?", ButtonType.YES, ButtonType.NO);
-        alert.showAndWait().ifPresent(res -> {
-            if (res == ButtonType.YES) {
-                if (pagoController.eliminarPago(p.getNumeroFactura())) {
-                    cargarDatosTabla();
-                } else {
-                    new Alert(Alert.AlertType.ERROR, "No se pudo eliminar.").showAndWait();
-                }
-            }
-        });
+        if (!UIValidationUtils.confirmarEliminacion("el pago " + p.getNumeroFactura())) return;
+        if (pagoController.eliminarPago(p.getNumeroFactura())) {
+            cargarDatosTabla();
+            UIValidationUtils.exito("Pago eliminado correctamente.");
+        } else {
+            UIValidationUtils.error("No se pudo eliminar el pago.");
+        }
     }
 }

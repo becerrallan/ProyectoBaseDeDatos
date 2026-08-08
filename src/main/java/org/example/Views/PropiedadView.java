@@ -58,6 +58,7 @@ public class PropiedadView extends GenericCrudView<Propiedad> {
         addColumn("CIUDAD", "ciudad");
         addColumn("TIPO", "tipo");
         addColumn("ESTADO", "estado");
+        addMoneyColumn("VALOR ESTIMADO", "valorEstimado");
         addColumn("DOC. PROPIETARIO", "clienteDocumento");
     }
 
@@ -93,7 +94,8 @@ public class PropiedadView extends GenericCrudView<Propiedad> {
         grid.setHgap(10);
         grid.setStyle("-fx-background-color: #ffffff;");
 
-        txtIdPropiedad = new TextField();
+        txtIdPropiedad = new TextField("Automático");
+        txtIdPropiedad.setEditable(false);
         txtDireccion = new TextField();
         cbProvincia = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.getProvincias()));
         cbCiudad = new ComboBox<>();
@@ -102,6 +104,7 @@ public class PropiedadView extends GenericCrudView<Propiedad> {
             cbCiudad.getItems().clear();
             if (provincia != null) {
                 cbCiudad.getItems().addAll(OpcionesFormulario.getCiudadesPorProvincia(provincia));
+                cbCiudad.getSelectionModel().selectFirst();
             }
         });
         txtBarrio = new TextField();
@@ -121,23 +124,35 @@ public class PropiedadView extends GenericCrudView<Propiedad> {
                 cbClienteDocumento.getItems().add(c.getDocumento() + " - " + c.getNombre() + " " + c.getApellido());
             }
         }
+        UIValidationUtils.ejemplo(txtDireccion, "Ej.: Av. Principal 123");
+        UIValidationUtils.ejemplo(txtBarrio, "Ej.: Urdesa");
+        UIValidationUtils.ejemplo(txtM2, "Ej.: 120,50");
+        UIValidationUtils.ejemplo(txtHabitaciones, "Ej.: 3");
+        UIValidationUtils.ejemplo(txtBanos, "Ej.: 2");
+        UIValidationUtils.ejemplo(txtValorEstimado, "Ej.: 95000,00");
+        UIValidationUtils.limitarTexto(txtDireccion, 100);
+        UIValidationUtils.limitarTexto(txtBarrio, 50);
+        UIValidationUtils.soloDecimales(txtM2, 8, 2);
+        UIValidationUtils.soloEnteros(txtHabitaciones, 3);
+        UIValidationUtils.soloEnteros(txtBanos, 2);
+        UIValidationUtils.soloDecimales(txtValorEstimado, 13, 2);
 
         int row = 0;
         addFormField(grid, "ID Propiedad:", txtIdPropiedad, row++);
-        addFormField(grid, "Propietario:", cbClienteDocumento, row++);
-        addFormField(grid, "Provincia:", cbProvincia, row++);
-        addFormField(grid, "Ciudad:", cbCiudad, row++);
-        addFormField(grid, "Dirección:", txtDireccion, row++);
+        addFormField(grid, "Propietario *:", cbClienteDocumento, row++);
+        addFormField(grid, "Provincia *:", cbProvincia, row++);
+        addFormField(grid, "Ciudad *:", cbCiudad, row++);
+        addFormField(grid, "Dirección *:", txtDireccion, row++);
         addFormField(grid, "Barrio:", txtBarrio, row++);
-        addFormField(grid, "Tipo:", cbTipo, row++);
-        addFormField(grid, "Área (M2):", txtM2, row++);
-        addFormField(grid, "Habitaciones:", txtHabitaciones, row++);
-        addFormField(grid, "Baños:", txtBanos, row++);
+        addFormField(grid, "Tipo *:", cbTipo, row++);
+        addFormField(grid, "Área (m²) *:", txtM2, row++);
+        addFormField(grid, "Habitaciones *:", txtHabitaciones, row++);
+        addFormField(grid, "Baños *:", txtBanos, row++);
         addFormField(grid, "Estrato:", cbEstrato, row++);
-        addFormField(grid, "Estado:", cbEstado, row++);
-        addFormField(grid, "Amoblada:", cbAmoblada, row++);
-        addFormField(grid, "Objetivo:", cbObjetivo, row++);
-        addFormField(grid, "Valor Estimado:", txtValorEstimado, row++);
+        addFormField(grid, "Estado *:", cbEstado, row++);
+        addFormField(grid, "Amoblada *:", cbAmoblada, row++);
+        addFormField(grid, "Objetivo *:", cbObjetivo, row++);
+        addFormField(grid, "Valor Estimado *:", txtValorEstimado, row++);
 
         HBox btnBox = new HBox(10);
         btnBox.setPadding(new Insets(15, 0, 0, 0));
@@ -149,6 +164,10 @@ public class PropiedadView extends GenericCrudView<Propiedad> {
         Button btnGuardar = new Button("Guardar");
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarPropiedad());
+        UIValidationUtils.desactivarSiIncompleto(btnGuardar, cbClienteDocumento.valueProperty(), cbProvincia.valueProperty(),
+                cbCiudad.valueProperty(), txtDireccion.textProperty(), cbTipo.valueProperty(), txtM2.textProperty(),
+                txtHabitaciones.textProperty(), txtBanos.textProperty(), cbEstado.valueProperty(), cbAmoblada.valueProperty(),
+                cbObjetivo.valueProperty(), txtValorEstimado.textProperty());
 
         btnBox.getChildren().addAll(btnCancelar, btnGuardar);
         grid.add(btnBox, 0, row, 2, 1);
@@ -175,7 +194,6 @@ public class PropiedadView extends GenericCrudView<Propiedad> {
 
     private void mostrarDialogoFormulario(Propiedad p) {
         if (p != null) {
-            txtIdPropiedad.setEditable(false);
             txtIdPropiedad.setText(String.valueOf(p.getIdPropiedad()));
             txtDireccion.setText(p.getDireccion());
             seleccionarCiudadEnCascada(p.getCiudad());
@@ -191,8 +209,7 @@ public class PropiedadView extends GenericCrudView<Propiedad> {
             txtValorEstimado.setText(String.valueOf(p.getValorEstimado()));
             seleccionarClienteEnCombo(p.getClienteDocumento());
         } else {
-            txtIdPropiedad.setEditable(true);
-            txtIdPropiedad.clear();
+            txtIdPropiedad.setText("Automático");
             txtDireccion.clear();
             cbProvincia.getSelectionModel().selectFirst();
             txtBarrio.clear();
@@ -248,36 +265,41 @@ public class PropiedadView extends GenericCrudView<Propiedad> {
     }
 
     private void guardarPropiedad() {
-        if (txtDireccion.getText().trim().isEmpty() || cbClienteDocumento.getValue() == null) {
-            new Alert(Alert.AlertType.WARNING, "Complete los campos obligatorios.").showAndWait();
-            return;
+        if (txtDireccion.getText().trim().length() < 5) {
+            UIValidationUtils.advertencia("La dirección debe tener al menos 5 caracteres."); return;
         }
+        BigDecimal area = UIValidationUtils.decimalPositivo(txtM2.getText());
+        Integer habitaciones = UIValidationUtils.enteroEnRango(txtHabitaciones.getText(), 1, 100);
+        Integer banos = UIValidationUtils.enteroEnRango(txtBanos.getText(), 1, 50);
+        BigDecimal valor = UIValidationUtils.decimalPositivo(txtValorEstimado.getText());
+        if (area == null) { UIValidationUtils.advertencia("El área debe ser mayor que cero."); return; }
+        if (habitaciones == null) { UIValidationUtils.advertencia("Las habitaciones deben estar entre 1 y 100."); return; }
+        if (banos == null) { UIValidationUtils.advertencia("Los baños deben estar entre 1 y 50."); return; }
+        if (valor == null) { UIValidationUtils.advertencia("El valor estimado debe ser mayor que cero."); return; }
         
         String clienteSel = cbClienteDocumento.getValue();
         String docCliente = clienteSel.split(" - ")[0];
 
         Propiedad p = new Propiedad();
-        if (!txtIdPropiedad.getText().trim().isEmpty()) {
+        if (!txtIdPropiedad.getText().equals("Automático")) {
             p.setIdPropiedad(Integer.parseInt(txtIdPropiedad.getText().trim()));
         }
         p.setDireccion(txtDireccion.getText().trim());
         p.setCiudad(cbCiudad.getValue() != null ? cbCiudad.getValue() : "");
         p.setBarrio(txtBarrio.getText().trim());
         p.setTipo(cbTipo.getValue());
-        p.setM2(txtM2.getText().trim().isEmpty() ? 0.0 : Double.parseDouble(txtM2.getText().trim()));
-        p.setHabitaciones(txtHabitaciones.getText().trim().isEmpty() ? 0 : Integer.parseInt(txtHabitaciones.getText().trim()));
-        p.setBanos(txtBanos.getText().trim().isEmpty() ? 0 : Integer.parseInt(txtBanos.getText().trim()));
+        p.setM2(area.doubleValue());
+        p.setHabitaciones(habitaciones);
+        p.setBanos(banos);
         p.setEstrato(cbEstrato.getValue() != null ? Integer.parseInt(cbEstrato.getValue()) : 1);
         p.setEstado(cbEstado.getValue());
-        p.setAmoblada(cbAmoblada.getValue().equals("SI"));
+        p.setAmoblada("Sí".equals(cbAmoblada.getValue()));
         p.setObjetivo(cbObjetivo.getValue());
-        try {
-            p.setValorEstimado(Long.parseLong(txtValorEstimado.getText().trim()));
-        } catch(Exception e) { p.setValorEstimado(0L); }
+        p.setValorEstimado(valor.longValue());
         p.setClienteDocumento(docCliente);
 
         boolean exito;
-        if (txtIdPropiedad.isEditable() || p.getIdPropiedad() == 0) {
+        if (p.getIdPropiedad() == 0) {
             exito = propiedadController.insertarPropiedad(p);
         } else {
             exito = propiedadController.actualizarPropiedad(p);
@@ -286,21 +308,19 @@ public class PropiedadView extends GenericCrudView<Propiedad> {
         if (exito) {
             formStage.close();
             cargarDatosTabla();
+            UIValidationUtils.exito("Propiedad guardada correctamente.");
         } else {
-            new Alert(Alert.AlertType.ERROR, "Error al guardar.").showAndWait();
+            UIValidationUtils.error("No se pudo guardar la propiedad.");
         }
     }
 
     private void eliminarPropiedad(Propiedad p) {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "¿Eliminar la propiedad " + p.getDireccion() + "?", ButtonType.YES, ButtonType.NO);
-        alert.showAndWait().ifPresent(res -> {
-            if (res == ButtonType.YES) {
-                if (propiedadController.eliminarPropiedad(p.getIdPropiedad())) {
-                    cargarDatosTabla();
-                } else {
-                    new Alert(Alert.AlertType.ERROR, "No se pudo eliminar.").showAndWait();
-                }
-            }
-        });
+        if (!UIValidationUtils.confirmarEliminacion("la propiedad ubicada en " + p.getDireccion())) return;
+        if (propiedadController.eliminarPropiedad(p.getIdPropiedad())) {
+            cargarDatosTabla();
+            UIValidationUtils.exito("Propiedad eliminada correctamente.");
+        } else {
+            UIValidationUtils.error("No se pudo eliminar porque puede tener proyectos relacionados.");
+        }
     }
 }

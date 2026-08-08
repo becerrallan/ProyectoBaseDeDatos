@@ -61,7 +61,9 @@ public class ProyectoView extends GenericCrudView<Proyecto> {
         addColumn("CÓDIGO", "codigo");
         addColumn("DOC. DISEÑADORA", "disenadoraDocumento");
         addColumn("ESTADO", "estado");
-        addColumn("PRESUPUESTO", "presupuesto");
+        addMoneyColumn("PRESUPUESTO", "presupuesto");
+        addMoneyColumn("COSTO FINAL", "costoFinal");
+        addDateColumn("FECHA FIN", "fechaFin");
         addColumn("PRIORIDAD", "prioridad");
     }
 
@@ -127,19 +129,26 @@ public class ProyectoView extends GenericCrudView<Proyecto> {
         txtCostoFinal = new TextField();
         cbPrioridad = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.PRIORIDADES_PROYECTO));
         txtObservaciones = new TextField();
+        UIValidationUtils.ejemplo(txtCodigo, "Ej.: PROY-2026-001");
+        UIValidationUtils.ejemplo(txtPresupuesto, "Ej.: 5000,00");
+        UIValidationUtils.ejemplo(txtCostoFinal, "Ej.: 4750,00");
+        UIValidationUtils.ejemplo(txtObservaciones, "Ej.: Preparación para venta");
+        UIValidationUtils.limitarTexto(txtCodigo, 20);
+        UIValidationUtils.soloDecimales(txtPresupuesto, 13, 2);
+        UIValidationUtils.soloDecimales(txtCostoFinal, 13, 2);
 
         int row = 0;
-        addFormField(grid, "Código Proyecto:", txtCodigo, row++);
-        addFormField(grid, "Propiedad:", cbIdPropiedad, row++);
-        addFormField(grid, "Diseñadora:", cbDisenadoraDocumento, row++);
-        addFormField(grid, "Fecha Solicitud:", dpFechaSolicitud, row++);
+        addFormField(grid, "Código Proyecto *:", txtCodigo, row++);
+        addFormField(grid, "Propiedad *:", cbIdPropiedad, row++);
+        addFormField(grid, "Diseñadora *:", cbDisenadoraDocumento, row++);
+        addFormField(grid, "Fecha Solicitud *:", dpFechaSolicitud, row++);
         addFormField(grid, "Fecha Visita:", dpFechaVisita, row++);
         addFormField(grid, "Fecha Inicio:", dpFechaInicio, row++);
         addFormField(grid, "Fecha Fin:", dpFechaFin, row++);
-        addFormField(grid, "Estado:", cbEstado, row++);
-        addFormField(grid, "Presupuesto:", txtPresupuesto, row++);
+        addFormField(grid, "Estado *:", cbEstado, row++);
+        addFormField(grid, "Presupuesto *:", txtPresupuesto, row++);
         addFormField(grid, "Costo Final:", txtCostoFinal, row++);
-        addFormField(grid, "Prioridad:", cbPrioridad, row++);
+        addFormField(grid, "Prioridad *:", cbPrioridad, row++);
         addFormField(grid, "Observaciones:", txtObservaciones, row++);
 
         HBox btnBox = new HBox(10);
@@ -152,6 +161,9 @@ public class ProyectoView extends GenericCrudView<Proyecto> {
         Button btnGuardar = new Button("Guardar");
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarProyecto());
+        UIValidationUtils.desactivarSiIncompleto(btnGuardar, txtCodigo.textProperty(), cbIdPropiedad.valueProperty(),
+                cbDisenadoraDocumento.valueProperty(), dpFechaSolicitud.valueProperty(), cbEstado.valueProperty(),
+                txtPresupuesto.textProperty(), cbPrioridad.valueProperty());
 
         btnBox.getChildren().addAll(btnCancelar, btnGuardar);
         grid.add(btnBox, 0, row, 2, 1);
@@ -234,9 +246,20 @@ public class ProyectoView extends GenericCrudView<Proyecto> {
     }
 
     private void guardarProyecto() {
-        if (txtCodigo.getText().trim().isEmpty() || cbIdPropiedad.getValue() == null) {
-            new Alert(Alert.AlertType.WARNING, "Complete los campos obligatorios.").showAndWait();
-            return;
+        if (!UIValidationUtils.identificadorValido(txtCodigo.getText().trim(), 3, 20)) {
+            UIValidationUtils.advertencia("El código debe tener de 3 a 20 letras, números, guiones o guiones bajos."); return;
+        }
+        BigDecimal presupuesto = UIValidationUtils.decimalPositivo(txtPresupuesto.getText());
+        if (presupuesto == null) { UIValidationUtils.advertencia("El presupuesto debe ser mayor que cero."); return; }
+        BigDecimal costoFinal = BigDecimal.ZERO;
+        if (!txtCostoFinal.getText().trim().isEmpty()) {
+            try { costoFinal = new BigDecimal(txtCostoFinal.getText().trim().replace(',', '.')); }
+            catch (NumberFormatException e) { UIValidationUtils.advertencia("El costo final no es válido."); return; }
+            if (costoFinal.signum() < 0) { UIValidationUtils.advertencia("El costo final no puede ser negativo."); return; }
+        }
+        if (!UIValidationUtils.fechasEnOrden(dpFechaSolicitud.getValue(), dpFechaVisita.getValue(),
+                dpFechaInicio.getValue(), dpFechaFin.getValue())) {
+            UIValidationUtils.advertencia("Las fechas deben cumplir: solicitud ≤ visita ≤ inicio ≤ fin."); return;
         }
 
         String propSel = cbIdPropiedad.getValue().split(" - ")[0];
@@ -251,8 +274,8 @@ public class ProyectoView extends GenericCrudView<Proyecto> {
         p.setFechaInicio(dpFechaInicio.getValue());
         p.setFechaFin(dpFechaFin.getValue());
         p.setEstado(cbEstado.getValue());
-        try { p.setPresupuesto(new BigDecimal(txtPresupuesto.getText().trim())); } catch(Exception e) { p.setPresupuesto(null); }
-        try { p.setCostoFinal(new BigDecimal(txtCostoFinal.getText().trim())); } catch(Exception e) { p.setCostoFinal(null); }
+        p.setPresupuesto(presupuesto);
+        p.setCostoFinal(costoFinal);
         p.setPrioridad(cbPrioridad.getValue());
         p.setObservaciones(txtObservaciones.getText().trim());
 
@@ -266,21 +289,19 @@ public class ProyectoView extends GenericCrudView<Proyecto> {
         if (exito) {
             formStage.close();
             cargarDatosTabla();
+            UIValidationUtils.exito("Proyecto guardado correctamente.");
         } else {
-            new Alert(Alert.AlertType.ERROR, "Error al guardar.").showAndWait();
+            UIValidationUtils.error("No se pudo guardar el proyecto. Verifique que el código no esté duplicado.");
         }
     }
 
     private void eliminarProyecto(Proyecto p) {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "¿Eliminar el proyecto " + p.getCodigo() + "?", ButtonType.YES, ButtonType.NO);
-        alert.showAndWait().ifPresent(res -> {
-            if (res == ButtonType.YES) {
-                if (proyectoController.eliminarProyecto(p.getCodigo())) {
-                    cargarDatosTabla();
-                } else {
-                    new Alert(Alert.AlertType.ERROR, "No se pudo eliminar.").showAndWait();
-                }
-            }
-        });
+        if (!UIValidationUtils.confirmarEliminacion("el proyecto " + p.getCodigo())) return;
+        if (proyectoController.eliminarProyecto(p.getCodigo())) {
+            cargarDatosTabla();
+            UIValidationUtils.exito("Proyecto eliminado correctamente.");
+        } else {
+            UIValidationUtils.error("No se pudo eliminar porque tiene pagos o servicios asociados.");
+        }
     }
 }

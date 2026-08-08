@@ -101,6 +101,8 @@ public class ReportesView extends VBox {
         lblLimite.setStyle("-fx-font-weight: bold;");
         txtLimite = new TextField("50");
         txtLimite.setPrefWidth(60);
+        UIValidationUtils.ejemplo(txtLimite, "Ej.: 50");
+        UIValidationUtils.soloEnteros(txtLimite, 4);
 
         filtrosBox.getChildren().addAll(lblFechaInicio, dpFechaInicio, lblFechaFin, dpFechaFin, lblLimite, txtLimite);
 
@@ -157,10 +159,23 @@ public class ReportesView extends VBox {
     }
 
     private void cargarReporteSeleccionado() {
+        int index = cbTipoReporte.getSelectionModel().getSelectedIndex();
+        if (index == 1 && (dpFechaInicio.getValue() == null || dpFechaFin.getValue() == null)) {
+            UIValidationUtils.advertencia("Seleccione las dos fechas del reporte.");
+            return;
+        }
+        if (index == 1 && dpFechaFin.getValue().isBefore(dpFechaInicio.getValue())) {
+            UIValidationUtils.advertencia("La fecha final no puede ser anterior a la fecha inicial.");
+            return;
+        }
+        if (index == 4 && UIValidationUtils.enteroEnRango(txtLimite.getText(), 1, 1000) == null) {
+            UIValidationUtils.advertencia("El límite debe ser un número entre 1 y 1000.");
+            return;
+        }
+
         lblEstado.setText("Cargando...");
         lblEstado.setTextFill(Color.ORANGE);
         
-        int index = cbTipoReporte.getSelectionModel().getSelectedIndex();
         ReportesDAO.ReportResult result = null;
 
         try {
@@ -180,7 +195,7 @@ public class ReportesView extends VBox {
                     result = reportesDAO.obtenerReporteClientesPropiedades();
                     break;
                 case 4:
-                    int limite = Integer.parseInt(txtLimite.getText());
+                    int limite = Integer.parseInt(txtLimite.getText().trim());
                     result = reportesDAO.obtenerReporteControlCambios(limite);
                     break;
             }
@@ -196,6 +211,7 @@ public class ReportesView extends VBox {
             lblEstado.setText("Error");
             lblEstado.setTextFill(Color.RED);
             ex.printStackTrace();
+            UIValidationUtils.error("No se pudo generar el reporte: " + ex.getMessage());
         }
     }
 
@@ -208,7 +224,15 @@ public class ReportesView extends VBox {
             col.setCellValueFactory(data -> {
                 List<Object> rowValue = data.getValue();
                 if (colIndex < rowValue.size() && rowValue.get(colIndex) != null) {
-                    return new SimpleStringProperty(rowValue.get(colIndex).toString());
+                    Object value = rowValue.get(colIndex);
+                    String columnName = result.columns.get(colIndex).toLowerCase();
+                    if (esColumnaMonetaria(columnName) && value instanceof Number) {
+                        return new SimpleStringProperty(UIValidationUtils.formatearMoneda(value));
+                    }
+                    if (esColumnaFecha(columnName)) {
+                        return new SimpleStringProperty(UIValidationUtils.formatearFecha(value));
+                    }
+                    return new SimpleStringProperty(value.toString());
                 } else {
                     return new SimpleStringProperty("");
                 }
@@ -218,5 +242,14 @@ public class ReportesView extends VBox {
         
         ObservableList<List<Object>> data = FXCollections.observableArrayList(result.data);
         tablaReporte.setItems(data);
+    }
+
+    private boolean esColumnaMonetaria(String nombre) {
+        return nombre.contains("monto") || nombre.contains("costo") || nombre.contains("presupuesto")
+                || nombre.contains("saldo") || nombre.contains("valor") || nombre.contains("recaudado");
+    }
+
+    private boolean esColumnaFecha(String nombre) {
+        return nombre.contains("fecha") || nombre.endsWith("_desde") || nombre.endsWith("_hasta");
     }
 }

@@ -42,7 +42,7 @@ public class FotografoView extends GenericCrudView<Fotografo> {
         addColumn("NOMBRE", "nombre");
         addColumn("TELÉFONO", "telefono");
         addColumn("EMAIL", "email");
-        addColumn("TARIFA SESIÓN", "tarifaSesion");
+        addMoneyColumn("TARIFA SESIÓN", "tarifaSesion");
         addColumn("PORTAFOLIO", "portafolioUrl");
     }
 
@@ -80,13 +80,25 @@ public class FotografoView extends GenericCrudView<Fotografo> {
         txtEmail = new TextField();
         txtTarifaSesion = new TextField();
         txtPortafolioUrl = new TextField();
+        UIValidationUtils.ejemplo(txtDocumento, "Ej.: 0912345678");
+        UIValidationUtils.ejemplo(txtNombre, "Ej.: Andrea Pérez");
+        UIValidationUtils.ejemplo(txtTelefono, "Ej.: 0987654321");
+        UIValidationUtils.ejemplo(txtEmail, "Ej.: foto@correo.com");
+        UIValidationUtils.ejemplo(txtTarifaSesion, "Ej.: 150,00");
+        UIValidationUtils.ejemplo(txtPortafolioUrl, "Ej.: https://portafolio.com");
+        UIValidationUtils.limitarTexto(txtDocumento, 20);
+        UIValidationUtils.limitarTexto(txtNombre, 100);
+        UIValidationUtils.telefono(txtTelefono);
+        UIValidationUtils.limitarTexto(txtEmail, 100);
+        UIValidationUtils.soloDecimales(txtTarifaSesion, 10, 2);
+        UIValidationUtils.limitarTexto(txtPortafolioUrl, 100);
 
         int row = 0;
-        addFormField(grid, "Documento:", txtDocumento, row++);
-        addFormField(grid, "Nombre:", txtNombre, row++);
+        addFormField(grid, "Documento *:", txtDocumento, row++);
+        addFormField(grid, "Nombre *:", txtNombre, row++);
         addFormField(grid, "Teléfono:", txtTelefono, row++);
         addFormField(grid, "Email:", txtEmail, row++);
-        addFormField(grid, "Tarifa Sesión:", txtTarifaSesion, row++);
+        addFormField(grid, "Tarifa Sesión *:", txtTarifaSesion, row++);
         addFormField(grid, "Portafolio URL:", txtPortafolioUrl, row++);
 
         HBox btnBox = new HBox(10);
@@ -99,6 +111,8 @@ public class FotografoView extends GenericCrudView<Fotografo> {
         Button btnGuardar = new Button("Guardar");
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarFotografo());
+        UIValidationUtils.desactivarSiIncompleto(btnGuardar, txtDocumento.textProperty(),
+                txtNombre.textProperty(), txtTarifaSesion.textProperty());
 
         btnBox.getChildren().addAll(btnCancelar, btnGuardar);
         grid.add(btnBox, 0, row, 2, 1);
@@ -154,9 +168,23 @@ public class FotografoView extends GenericCrudView<Fotografo> {
     }
 
     private void guardarFotografo() {
-        if (txtDocumento.getText().trim().isEmpty() || txtNombre.getText().trim().isEmpty()) {
-            new Alert(Alert.AlertType.WARNING, "Complete los campos obligatorios.").showAndWait();
-            return;
+        if (!UIValidationUtils.identificadorValido(txtDocumento.getText().trim(), 5, 20)) {
+            UIValidationUtils.advertencia("El documento debe tener de 5 a 20 letras, números, guiones o guiones bajos."); return;
+        }
+        if (!UIValidationUtils.nombreValido(txtNombre.getText().trim())) {
+            UIValidationUtils.advertencia("El nombre solo puede contener letras y separadores habituales."); return;
+        }
+        if (!UIValidationUtils.telefonoValido(txtTelefono.getText().trim())) {
+            UIValidationUtils.advertencia("El teléfono debe contener entre 7 y 15 dígitos."); return;
+        }
+        if (!UIValidationUtils.emailValido(txtEmail.getText().trim())) {
+            UIValidationUtils.advertencia("Ingrese un correo electrónico válido."); return;
+        }
+        BigDecimal tarifa = UIValidationUtils.decimalPositivo(txtTarifaSesion.getText());
+        if (tarifa == null) { UIValidationUtils.advertencia("La tarifa debe ser mayor que cero."); return; }
+        String portafolio = txtPortafolioUrl.getText().trim();
+        if (!portafolio.isEmpty() && !portafolio.matches("https?://.+")) {
+            UIValidationUtils.advertencia("La URL del portafolio debe comenzar con http:// o https://."); return;
         }
 
         Fotografo f = new Fotografo();
@@ -164,10 +192,8 @@ public class FotografoView extends GenericCrudView<Fotografo> {
         f.setNombre(txtNombre.getText().trim());
         f.setTelefono(txtTelefono.getText().trim());
         f.setEmail(txtEmail.getText().trim());
-        try {
-            f.setTarifaSesion(new BigDecimal(txtTarifaSesion.getText().trim()));
-        } catch(Exception e) { f.setTarifaSesion(BigDecimal.ZERO); }
-        f.setPortafolioUrl(txtPortafolioUrl.getText().trim());
+        f.setTarifaSesion(tarifa);
+        f.setPortafolioUrl(portafolio);
 
         boolean exito;
         if (txtDocumento.isEditable()) {
@@ -179,21 +205,19 @@ public class FotografoView extends GenericCrudView<Fotografo> {
         if (exito) {
             formStage.close();
             cargarDatosTabla();
+            UIValidationUtils.exito("Fotógrafo guardado correctamente.");
         } else {
-            new Alert(Alert.AlertType.ERROR, "Error al guardar.").showAndWait();
+            UIValidationUtils.error("No se pudo guardar el fotógrafo. Verifique que el documento no esté duplicado.");
         }
     }
 
     private void eliminarFotografo(Fotografo f) {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "¿Eliminar el fotógrafo " + f.getNombre() + "?", ButtonType.YES, ButtonType.NO);
-        alert.showAndWait().ifPresent(res -> {
-            if (res == ButtonType.YES) {
-                if (fotografoController.eliminarFotografo(f.getDocumento())) {
-                    cargarDatosTabla();
-                } else {
-                    new Alert(Alert.AlertType.ERROR, "No se pudo eliminar.").showAndWait();
-                }
-            }
-        });
+        if (!UIValidationUtils.confirmarEliminacion("al fotógrafo " + f.getNombre())) return;
+        if (fotografoController.eliminarFotografo(f.getDocumento())) {
+            cargarDatosTabla();
+            UIValidationUtils.exito("Fotógrafo eliminado correctamente.");
+        } else {
+            UIValidationUtils.error("No se pudo eliminar porque puede estar asignado a un servicio.");
+        }
     }
 }

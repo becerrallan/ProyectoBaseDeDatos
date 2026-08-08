@@ -7,6 +7,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.*;
 import javafx.scene.text.Text;
 
@@ -14,14 +15,22 @@ import java.util.function.Consumer;
 
 public class GenericCrudView<T> extends StackPane {
 
+    private static final int PAGE_SIZE = 10;
+
     private final String titleText;
     private final String subtitleText;
     
     protected TableView<T> table;
-    protected ObservableList<T> masterData = FXCollections.observableArrayList();
+    protected final ObservableList<T> masterData = FXCollections.observableArrayList();
+    private final FilteredList<T> filteredData = new FilteredList<>(masterData, item -> true);
+    private final ObservableList<T> pageData = FXCollections.observableArrayList();
     protected TextField searchField;
     protected ComboBox<String> filterCombo;
     protected Label paginationLabel;
+    private Button btnPrev;
+    private Button btnPage;
+    private Button btnNext;
+    private int currentPage = 0;
     
     private Consumer<T> onEditAction;
     private Consumer<T> onDeleteAction;
@@ -88,7 +97,20 @@ public class GenericCrudView<T> extends StackPane {
         table = new TableView<>();
         table.getStyleClass().add("table-view");
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        table.setPlaceholder(new Label("No hay registros para mostrar"));
+        table.setRowFactory(view -> {
+            TableRow<T> row = new TableRow<>();
+            row.setOnMouseClicked(event -> {
+                if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2
+                        && !row.isEmpty() && onEditAction != null) {
+                    onEditAction.accept(row.getItem());
+                }
+            });
+            return row;
+        });
+        table.setItems(pageData);
         VBox.setVgrow(table, Priority.ALWAYS);
+        searchField.textProperty().addListener((observable, oldValue, newValue) -> aplicarFiltro(newValue));
         
         // 4. Pagination
         BorderPane paginationArea = new BorderPane();
@@ -98,13 +120,28 @@ public class GenericCrudView<T> extends StackPane {
         paginationLabel.getStyleClass().add("pagination-label");
         
         HBox pageButtons = new HBox(5);
-        Button btnPrev = new Button("<");
+        btnPrev = new Button("<");
         btnPrev.getStyleClass().add("pagination-btn");
-        Button btnPage = new Button("1");
+        btnPrev.setOnAction(event -> {
+            if (currentPage > 0) {
+                currentPage--;
+                actualizarPagina();
+            }
+        });
+
+        btnPage = new Button("1 / 1");
         btnPage.getStyleClass().add("pagination-btn");
         btnPage.setStyle("-fx-background-color: #f3f4f6; -fx-font-weight: bold;");
-        Button btnNext = new Button(">");
+        btnPage.setFocusTraversable(false);
+
+        btnNext = new Button(">");
         btnNext.getStyleClass().add("pagination-btn");
+        btnNext.setOnAction(event -> {
+            if (currentPage + 1 < calcularTotalPaginas()) {
+                currentPage++;
+                actualizarPagina();
+            }
+        });
         pageButtons.getChildren().addAll(btnPrev, btnPage, btnNext);
         
         paginationArea.setLeft(paginationLabel);
@@ -112,6 +149,7 @@ public class GenericCrudView<T> extends StackPane {
 
         mainCard.getChildren().addAll(header, filtersArea, table, paginationArea);
         this.getChildren().add(mainCard);
+        actualizarPagina();
     }
     
     public void setActions(Runnable onAdd, Consumer<T> onEdit, Consumer<T> onDelete) {
@@ -122,8 +160,34 @@ public class GenericCrudView<T> extends StackPane {
     }
     
     protected void addColumn(String header, String propertyName) {
-        TableColumn<T, String> col = new TableColumn<>(header);
+        TableColumn<T, Object> col = new TableColumn<>(header);
         col.setCellValueFactory(new PropertyValueFactory<>(propertyName));
+        table.getColumns().add(col);
+    }
+
+    protected void addMoneyColumn(String header, String propertyName) {
+        TableColumn<T, Object> col = new TableColumn<>(header);
+        col.setCellValueFactory(new PropertyValueFactory<>(propertyName));
+        col.setCellFactory(column -> new TableCell<>() {
+            @Override
+            protected void updateItem(Object item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty ? null : UIValidationUtils.formatearMoneda(item));
+            }
+        });
+        table.getColumns().add(col);
+    }
+
+    protected void addDateColumn(String header, String propertyName) {
+        TableColumn<T, Object> col = new TableColumn<>(header);
+        col.setCellValueFactory(new PropertyValueFactory<>(propertyName));
+        col.setCellFactory(column -> new TableCell<>() {
+            @Override
+            protected void updateItem(Object item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty ? null : UIValidationUtils.formatearFecha(item));
+            }
+        });
         table.getColumns().add(col);
     }
     
@@ -137,31 +201,47 @@ public class GenericCrudView<T> extends StackPane {
     }
     
     public void setData(ObservableList<T> data) {
-        this.masterData = data;
-        FilteredList<T> filteredData = new FilteredList<>(masterData, p -> true);
-        
-        searchField.textProperty().addListener((observable, oldValue, newValue) -> {
-            filteredData.setPredicate(item -> {
-                if (newValue == null || newValue.isEmpty()) {
-                    return true;
-                }
-                String lowerCaseFilter = newValue.toLowerCase();
-                // Simple generic search: check if toString contains it
-                // Override in subclasses for specific property checks if needed
-                return item.toString().toLowerCase().contains(lowerCaseFilter) || matchItem(item, lowerCaseFilter);
-            });
-            updatePagination(filteredData.size());
-        });
-        
-        table.setItems(filteredData);
-        updatePagination(filteredData.size());
+        masterData.setAll(data == null ? FXCollections.observableArrayList() : data);
+        aplicarFiltro(searchField.getText());
+    }
+
+    private void aplicarFiltro(String text) {
+        String normalized = text == null ? "" : text.trim().toLowerCase();
+        filteredData.setPredicate(item -> normalized.isEmpty()
+                || item.toString().toLowerCase().contains(normalized)
+                || matchItem(item, normalized));
+        currentPage = 0;
+        actualizarPagina();
     }
     
     protected boolean matchItem(T item, String lowerCaseFilter) {
         return false;
     }
     
-    private void updatePagination(int count) {
-        paginationLabel.setText("Mostrando " + count + " registros");
+    private int calcularTotalPaginas() {
+        return Math.max(1, (int) Math.ceil(filteredData.size() / (double) PAGE_SIZE));
+    }
+
+    private void actualizarPagina() {
+        if (paginationLabel == null || btnPrev == null || btnPage == null || btnNext == null) return;
+
+        int totalRegistros = filteredData.size();
+        int totalPaginas = calcularTotalPaginas();
+        currentPage = Math.max(0, Math.min(currentPage, totalPaginas - 1));
+
+        int desde = Math.min(currentPage * PAGE_SIZE, totalRegistros);
+        int hasta = Math.min(desde + PAGE_SIZE, totalRegistros);
+        pageData.setAll(filteredData.subList(desde, hasta));
+
+        if (totalRegistros == 0) {
+            paginationLabel.setText("Mostrando 0 registros");
+        } else {
+            paginationLabel.setText("Mostrando " + (desde + 1) + "-" + hasta
+                    + " de " + totalRegistros + " registros");
+        }
+
+        btnPage.setText((currentPage + 1) + " / " + totalPaginas);
+        btnPrev.setDisable(currentPage == 0);
+        btnNext.setDisable(currentPage >= totalPaginas - 1);
     }
 }

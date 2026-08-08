@@ -1,6 +1,7 @@
 package org.example.Views;
 
 import javafx.collections.FXCollections;
+import javafx.beans.binding.Bindings;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
@@ -87,6 +88,26 @@ public class RegistroProyectoView extends ScrollPane {
         btnRegistrarTodo = new Button("Registrar Proyecto Completo");
         btnRegistrarTodo.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-padding: 10 20 10 20; -fx-background-radius: 10;");
         btnRegistrarTodo.setOnAction(e -> ejecutarTransaccion());
+        btnRegistrarTodo.disableProperty().bind(Bindings.createBooleanBinding(
+                () -> txtCodigo.getText().trim().isEmpty()
+                        || cbPropiedad.getValue() == null
+                        || cbDisenadora.getValue() == null
+                        || dpFechaSolicitud.getValue() == null
+                        || cbEstadoProyecto.getValue() == null
+                        || txtPresupuesto.getText().trim().isEmpty()
+                        || cbPrioridad.getValue() == null
+                        || tableServicios.getItems().isEmpty()
+                        || txtNumeroFactura.getText().trim().isEmpty()
+                        || txtMontoPago.getText().trim().isEmpty()
+                        || cbMetodoPago.getValue() == null
+                        || dpFechaPago.getValue() == null
+                        || cbTipoPago.getValue() == null
+                        || cbEstadoPago.getValue() == null,
+                txtCodigo.textProperty(), cbPropiedad.valueProperty(), cbDisenadora.valueProperty(),
+                dpFechaSolicitud.valueProperty(), cbEstadoProyecto.valueProperty(), txtPresupuesto.textProperty(),
+                cbPrioridad.valueProperty(), tableServicios.getItems(), txtNumeroFactura.textProperty(),
+                txtMontoPago.textProperty(), cbMetodoPago.valueProperty(), dpFechaPago.valueProperty(),
+                cbTipoPago.valueProperty(), cbEstadoPago.valueProperty()));
         bottomBox.getChildren().add(btnRegistrarTodo);
 
         mainContainer.getChildren().add(bottomBox);
@@ -119,11 +140,21 @@ public class RegistroProyectoView extends ScrollPane {
         cbPrioridad = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.PRIORIDADES_PROYECTO));
         txtObservaciones = new TextField();
 
-        addGridRow(grid, 0, "Código Proyecto:", txtCodigo, "Propiedad:", cbPropiedad);
-        addGridRow(grid, 1, "Diseñadora:", cbDisenadora, "Estado:", cbEstadoProyecto);
-        addGridRow(grid, 2, "Presupuesto:", txtPresupuesto, "Costo Final:", txtCostoFinal);
-        addGridRow(grid, 3, "F. Solicitud:", dpFechaSolicitud, "F. Inicio:", dpFechaInicio);
-        addGridRow(grid, 4, "Prioridad:", cbPrioridad, "Observaciones:", txtObservaciones);
+        UIValidationUtils.ejemplo(txtCodigo, "Ej.: PROY-2026-001");
+        UIValidationUtils.ejemplo(txtPresupuesto, "Ej.: 5000,00");
+        UIValidationUtils.ejemplo(txtCostoFinal, "Ej.: 4750,00 (opcional)");
+        UIValidationUtils.ejemplo(txtObservaciones, "Ej.: Preparar vivienda para venta");
+        UIValidationUtils.limitarTexto(txtCodigo, 20);
+        UIValidationUtils.soloDecimales(txtPresupuesto, 13, 2);
+        UIValidationUtils.soloDecimales(txtCostoFinal, 13, 2);
+        UIValidationUtils.limitarTexto(txtObservaciones, 500);
+
+        addGridRow(grid, 0, "Código Proyecto *:", txtCodigo, "Propiedad *:", cbPropiedad);
+        addGridRow(grid, 1, "Diseñadora *:", cbDisenadora, "Estado *:", cbEstadoProyecto);
+        addGridRow(grid, 2, "Presupuesto *:", txtPresupuesto, "Costo Final:", txtCostoFinal);
+        addGridRow(grid, 3, "F. Solicitud *:", dpFechaSolicitud, "F. Visita:", dpFechaVisita);
+        addGridRow(grid, 4, "F. Inicio:", dpFechaInicio, "F. Fin:", dpFechaFin);
+        addGridRow(grid, 5, "Prioridad *:", cbPrioridad, "Observaciones:", txtObservaciones);
 
         box.getChildren().add(grid);
         return box;
@@ -146,15 +177,19 @@ public class RegistroProyectoView extends ScrollPane {
         txtCostoServicioAdd.setPrefWidth(100);
         dpFechaServicioAdd = new DatePicker();
         dpFechaServicioAdd.setPrefWidth(130);
+        UIValidationUtils.ejemplo(txtCostoServicioAdd, "Ej.: 350,00");
+        UIValidationUtils.soloDecimales(txtCostoServicioAdd, 10, 2);
         
         btnAddServicio = new Button("Añadir a lista");
         btnAddServicio.setStyle("-fx-background-color: #3b82f6; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnAddServicio.setOnAction(e -> agregarServicioATabla());
+        UIValidationUtils.desactivarSiIncompleto(btnAddServicio, cbServicioAdd.valueProperty(),
+                txtCostoServicioAdd.textProperty(), dpFechaServicioAdd.valueProperty());
 
         addBox.getChildren().addAll(
-            new Label("Servicio:"), cbServicioAdd,
-            new Label("Costo:"), txtCostoServicioAdd,
-            new Label("F. Ejecución:"), dpFechaServicioAdd,
+            new Label("Servicio *:"), cbServicioAdd,
+            new Label("Costo *:"), txtCostoServicioAdd,
+            new Label("F. Ejecución *:"), dpFechaServicioAdd,
             btnAddServicio
         );
         box.getChildren().add(addBox);
@@ -168,11 +203,23 @@ public class RegistroProyectoView extends ScrollPane {
         TableColumn<ProyectoServicioTablaItem, String> colNombre = new TableColumn<>("Servicio");
         colNombre.setCellValueFactory(new PropertyValueFactory<>("nombreServicio"));
         
-        TableColumn<ProyectoServicioTablaItem, String> colCosto = new TableColumn<>("Costo");
+        TableColumn<ProyectoServicioTablaItem, BigDecimal> colCosto = new TableColumn<>("Costo");
         colCosto.setCellValueFactory(new PropertyValueFactory<>("costo"));
+        colCosto.setCellFactory(column -> new TableCell<>() {
+            @Override protected void updateItem(BigDecimal value, boolean empty) {
+                super.updateItem(value, empty);
+                setText(empty ? null : UIValidationUtils.formatearMoneda(value));
+            }
+        });
         
-        TableColumn<ProyectoServicioTablaItem, String> colFecha = new TableColumn<>("F. Ejecución");
+        TableColumn<ProyectoServicioTablaItem, LocalDate> colFecha = new TableColumn<>("F. Ejecución");
         colFecha.setCellValueFactory(new PropertyValueFactory<>("fechaEjecucion"));
+        colFecha.setCellFactory(column -> new TableCell<>() {
+            @Override protected void updateItem(LocalDate value, boolean empty) {
+                super.updateItem(value, empty);
+                setText(empty ? null : UIValidationUtils.formatearFecha(value));
+            }
+        });
 
         tableServicios.getColumns().addAll(colId, colNombre, colCosto, colFecha);
         tableServicios.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
@@ -215,11 +262,16 @@ public class RegistroProyectoView extends ScrollPane {
         cbTipoPago.setValue("Anticipo");
         
         cbEstadoPago = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.ESTADOS_PAGO));
-        cbEstadoPago.setValue("Pagado");
+        cbEstadoPago.setValue("PAGADO");
 
-        addGridRow(grid, 0, "Nº Factura / Recibo:", txtNumeroFactura, "Monto:", txtMontoPago);
-        addGridRow(grid, 1, "Método Pago:", cbMetodoPago, "Fecha Pago:", dpFechaPago);
-        addGridRow(grid, 2, "Tipo Pago:", cbTipoPago, "Estado:", cbEstadoPago);
+        UIValidationUtils.ejemplo(txtNumeroFactura, "Ej.: FAC-2026-001");
+        UIValidationUtils.ejemplo(txtMontoPago, "Ej.: 1000,00");
+        UIValidationUtils.limitarTexto(txtNumeroFactura, 20);
+        UIValidationUtils.soloDecimales(txtMontoPago, 13, 2);
+
+        addGridRow(grid, 0, "Nº Factura / Recibo *:", txtNumeroFactura, "Monto *:", txtMontoPago);
+        addGridRow(grid, 1, "Método Pago *:", cbMetodoPago, "Fecha Pago *:", dpFechaPago);
+        addGridRow(grid, 2, "Tipo Pago *:", cbTipoPago, "Estado *:", cbEstadoPago);
 
         box.getChildren().add(grid);
         return box;
@@ -251,7 +303,9 @@ public class RegistroProyectoView extends ScrollPane {
                     cbPropiedad.getItems().add(p.getIdPropiedad() + " - " + p.getDireccion());
                 }
             }
-        } catch (Exception e) {}
+        } catch (Exception e) {
+            UIValidationUtils.error("No se pudieron cargar las propiedades: " + e.getMessage());
+        }
 
         DisenadoraDAO disDao = new DisenadoraDAO();
         try {
@@ -261,7 +315,9 @@ public class RegistroProyectoView extends ScrollPane {
                     cbDisenadora.getItems().add(d.getDocumento() + " - " + d.getNombre() + " " + d.getApellido());
                 }
             }
-        } catch (Exception e) {}
+        } catch (Exception e) {
+            UIValidationUtils.error("No se pudieron cargar las diseñadoras: " + e.getMessage());
+        }
 
         ServicioDAO servDao = new ServicioDAO();
         try {
@@ -271,51 +327,90 @@ public class RegistroProyectoView extends ScrollPane {
                     cbServicioAdd.getItems().add(s.getIdServicio() + " - " + s.getNombre());
                 }
             }
-        } catch (Exception e) {}
+        } catch (Exception e) {
+            UIValidationUtils.error("No se pudieron cargar los servicios: " + e.getMessage());
+        }
+
+        cbPropiedad.getSelectionModel().selectFirst();
+        cbDisenadora.getSelectionModel().selectFirst();
+        cbServicioAdd.getSelectionModel().selectFirst();
+        cbEstadoProyecto.getSelectionModel().selectFirst();
+        cbPrioridad.getSelectionModel().selectFirst();
+        cbMetodoPago.getSelectionModel().selectFirst();
+        dpFechaSolicitud.setValue(LocalDate.now());
+        dpFechaServicioAdd.setValue(LocalDate.now());
+        dpFechaPago.setValue(LocalDate.now());
     }
 
     private void agregarServicioATabla() {
-        if (cbServicioAdd.getValue() == null || txtCostoServicioAdd.getText().trim().isEmpty()) {
-            new Alert(Alert.AlertType.WARNING, "Seleccione un servicio y asigne un costo.").showAndWait();
-            return;
-        }
-
         String itemServicio = cbServicioAdd.getValue();
         String idServicioStr = itemServicio.split(" - ")[0];
         String nombreServicio = itemServicio.split(" - ")[1];
-        String costo = txtCostoServicioAdd.getText().trim();
+        BigDecimal costo = UIValidationUtils.decimalPositivo(txtCostoServicioAdd.getText());
         LocalDate fecha = dpFechaServicioAdd.getValue();
 
+        if (costo == null) {
+            UIValidationUtils.advertencia("El costo del servicio debe ser mayor que cero.");
+            return;
+        }
+        boolean repetido = tableServicios.getItems().stream()
+                .anyMatch(item -> item.getIdServicio().equals(idServicioStr));
+        if (repetido) {
+            UIValidationUtils.advertencia("Ese servicio ya fue agregado al proyecto.");
+            return;
+        }
+        if (!UIValidationUtils.fechasEnOrden(dpFechaSolicitud.getValue(), fecha, dpFechaFin.getValue())) {
+            UIValidationUtils.advertencia("La fecha del servicio debe estar dentro del periodo del proyecto.");
+            return;
+        }
+
         ProyectoServicioTablaItem item = new ProyectoServicioTablaItem(
-            idServicioStr, nombreServicio, costo, fecha != null ? fecha.toString() : ""
+            idServicioStr, nombreServicio, costo, fecha
         );
         tableServicios.getItems().add(item);
         
         txtCostoServicioAdd.clear();
-        dpFechaServicioAdd.setValue(null);
+        dpFechaServicioAdd.setValue(dpFechaInicio.getValue() != null ? dpFechaInicio.getValue() : LocalDate.now());
     }
 
     private void ejecutarTransaccion() {
-        if (txtCodigo.getText().trim().isEmpty()) {
-            new Alert(Alert.AlertType.ERROR, "El código del proyecto es obligatorio.").showAndWait();
+        BigDecimal presupuesto = UIValidationUtils.decimalPositivo(txtPresupuesto.getText());
+        BigDecimal montoPago = UIValidationUtils.decimalPositivo(txtMontoPago.getText());
+        if (presupuesto == null) { UIValidationUtils.advertencia("El presupuesto debe ser mayor que cero."); return; }
+        if (montoPago == null) { UIValidationUtils.advertencia("El monto del pago debe ser mayor que cero."); return; }
+        if (montoPago.compareTo(presupuesto) > 0) {
+            UIValidationUtils.advertencia("El pago inicial no puede superar el presupuesto del proyecto.");
             return;
         }
-        if (tableServicios.getItems().isEmpty()) {
-            new Alert(Alert.AlertType.ERROR, "Debe añadir al menos un servicio a la tabla.").showAndWait();
+        if (!txtCodigo.getText().trim().matches("[A-Za-z0-9_-]{3,20}")) {
+            UIValidationUtils.advertencia("El código debe tener de 3 a 20 caracteres: letras, números, guion o guion bajo.");
             return;
         }
-        if (txtMontoPago.getText().trim().isEmpty()) {
-            new Alert(Alert.AlertType.ERROR, "Debe ingresar el monto del pago inicial.").showAndWait();
+        if (!txtNumeroFactura.getText().trim().matches("[A-Za-z0-9_-]{3,20}")) {
+            UIValidationUtils.advertencia("El número de factura debe tener de 3 a 20 caracteres: letras, números, guion o guion bajo.");
             return;
+        }
+        if (!UIValidationUtils.fechasEnOrden(dpFechaSolicitud.getValue(), dpFechaVisita.getValue(),
+                dpFechaInicio.getValue(), dpFechaFin.getValue())) {
+            UIValidationUtils.advertencia("Las fechas deben cumplir: solicitud ≤ visita ≤ inicio ≤ fin.");
+            return;
+        }
+        if (dpFechaPago.getValue().isAfter(LocalDate.now())) {
+            UIValidationUtils.advertencia("La fecha del pago no puede estar en el futuro.");
+            return;
+        }
+
+        BigDecimal costoF = BigDecimal.ZERO;
+        if (!txtCostoFinal.getText().trim().isEmpty()) {
+            try { costoF = new BigDecimal(txtCostoFinal.getText().trim().replace(',', '.')); }
+            catch (NumberFormatException e) { UIValidationUtils.advertencia("El costo final no es válido."); return; }
+            if (costoF.signum() < 0) { UIValidationUtils.advertencia("El costo final no puede ser negativo."); return; }
         }
 
         // 1. CONSTRUIR PROYECTO
         String codPropStr = cbPropiedad.getValue() != null ? cbPropiedad.getValue().split(" - ")[0] : "0";
         String docDisStr = cbDisenadora.getValue() != null ? cbDisenadora.getValue().split(" - ")[0] : "";
         
-        BigDecimal presupuesto = txtPresupuesto.getText().trim().isEmpty() ? BigDecimal.ZERO : new BigDecimal(txtPresupuesto.getText().trim());
-        BigDecimal costoF = txtCostoFinal.getText().trim().isEmpty() ? BigDecimal.ZERO : new BigDecimal(txtCostoFinal.getText().trim());
-
         Proyecto p = new Proyecto();
         p.setCodigo(txtCodigo.getText().trim());
         p.setIdPropiedad(Integer.parseInt(codPropStr));
@@ -334,14 +429,11 @@ public class RegistroProyectoView extends ScrollPane {
         List<ProyectoServicio> serviciosList = new ArrayList<>();
         for (ProyectoServicioTablaItem item : tableServicios.getItems()) {
             int idServ = Integer.parseInt(item.getIdServicio());
-            BigDecimal costoServ = new BigDecimal(item.getCosto());
-            String fechaStr = item.getFechaEjecucion();
-            LocalDate fechaEjecucion = fechaStr.isEmpty() ? null : LocalDate.parse(fechaStr);
             
             ProyectoServicio ps = new ProyectoServicio();
             ps.setIdServicio(idServ);
-            ps.setCosto(costoServ);
-            ps.setFechaEjecucion(fechaEjecucion);
+            ps.setCosto(item.getCosto());
+            ps.setFechaEjecucion(item.getFechaEjecucion());
             ps.setEstado("Pendiente"); 
             serviciosList.add(ps);
         }
@@ -349,7 +441,7 @@ public class RegistroProyectoView extends ScrollPane {
         // 3. CONSTRUIR PAGO INICIAL
         Pago pago = new Pago();
         pago.setNumeroFactura(txtNumeroFactura.getText().trim());
-        pago.setMonto(new BigDecimal(txtMontoPago.getText().trim()));
+        pago.setMonto(montoPago);
         pago.setMetodo(cbMetodoPago.getValue() != null ? cbMetodoPago.getValue() : "");
         pago.setFecha(dpFechaPago.getValue());
         pago.setTipo(cbTipoPago.getValue() != null ? cbTipoPago.getValue() : "");
@@ -358,10 +450,10 @@ public class RegistroProyectoView extends ScrollPane {
         boolean exito = transaccionController.registrarProyectoCompleto(p, serviciosList, pago);
 
         if (exito) {
-            new Alert(Alert.AlertType.INFORMATION, "¡TRANSACCIÓN EXITOSA!\nEl Proyecto, sus Servicios y el Pago Inicial se registraron correctamente.").showAndWait();
+            UIValidationUtils.exito("El proyecto, sus servicios y el pago inicial se registraron correctamente.");
             limpiarTodo();
         } else {
-            new Alert(Alert.AlertType.ERROR, "FALLÓ LA TRANSACCIÓN.\nSe ha realizado un ROLLBACK automático. Ningún dato fue guardado.").showAndWait();
+            UIValidationUtils.error("Falló la transacción. PostgreSQL realizó ROLLBACK y no guardó ningún dato.");
         }
     }
     
@@ -370,23 +462,29 @@ public class RegistroProyectoView extends ScrollPane {
         txtPresupuesto.clear();
         txtCostoFinal.clear();
         txtObservaciones.clear();
-        dpFechaSolicitud.setValue(null);
+        dpFechaSolicitud.setValue(LocalDate.now());
         dpFechaVisita.setValue(null);
         dpFechaInicio.setValue(null);
         dpFechaFin.setValue(null);
         tableServicios.getItems().clear();
         txtNumeroFactura.clear();
         txtMontoPago.clear();
-        dpFechaPago.setValue(null);
+        dpFechaPago.setValue(LocalDate.now());
+        dpFechaServicioAdd.setValue(LocalDate.now());
+        cbEstadoProyecto.getSelectionModel().selectFirst();
+        cbPrioridad.getSelectionModel().selectFirst();
+        cbMetodoPago.getSelectionModel().selectFirst();
+        cbTipoPago.setValue("Anticipo");
+        cbEstadoPago.setValue("PAGADO");
     }
 
     public static class ProyectoServicioTablaItem {
         private String idServicio;
         private String nombreServicio;
-        private String costo;
-        private String fechaEjecucion;
+        private BigDecimal costo;
+        private LocalDate fechaEjecucion;
 
-        public ProyectoServicioTablaItem(String idServicio, String nombreServicio, String costo, String fechaEjecucion) {
+        public ProyectoServicioTablaItem(String idServicio, String nombreServicio, BigDecimal costo, LocalDate fechaEjecucion) {
             this.idServicio = idServicio;
             this.nombreServicio = nombreServicio;
             this.costo = costo;
@@ -395,7 +493,7 @@ public class RegistroProyectoView extends ScrollPane {
 
         public String getIdServicio() { return idServicio; }
         public String getNombreServicio() { return nombreServicio; }
-        public String getCosto() { return costo; }
-        public String getFechaEjecucion() { return fechaEjecucion; }
+        public BigDecimal getCosto() { return costo; }
+        public LocalDate getFechaEjecucion() { return fechaEjecucion; }
     }
 }

@@ -60,7 +60,8 @@ public class ProyectoServicioView extends GenericCrudView<ProyectoServicio> {
         addColumn("ID", "idProyectoServicio");
         addColumn("PROYECTO", "proyectoCodigo");
         addColumn("SERVICIO ID", "idServicio");
-        addColumn("COSTO", "costo");
+        addMoneyColumn("COSTO", "costo");
+        addDateColumn("FECHA EJECUCIÓN", "fechaEjecucion");
         addColumn("ESTADO", "estado");
     }
 
@@ -97,7 +98,8 @@ public class ProyectoServicioView extends GenericCrudView<ProyectoServicio> {
         grid.setHgap(10);
         grid.setStyle("-fx-background-color: #ffffff;");
 
-        txtIdProyectoServicio = new TextField();
+        txtIdProyectoServicio = new TextField("Automático");
+        txtIdProyectoServicio.setEditable(false);
         
         cbProyectoCodigo = new ComboBox<>();
         if (listProyectos != null) {
@@ -116,6 +118,8 @@ public class ProyectoServicioView extends GenericCrudView<ProyectoServicio> {
         txtCosto = new TextField();
         dpFechaEjecucion = new DatePicker();
         cbEstado = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.ESTADOS_PROYECTO_SERVICIO));
+        UIValidationUtils.ejemplo(txtCosto, "Ej.: 350,00");
+        UIValidationUtils.soloDecimales(txtCosto, 10, 2);
         
         cbFotografoDocumento = new ComboBox<>();
         cbFotografoDocumento.getItems().add("Ninguno");
@@ -127,11 +131,11 @@ public class ProyectoServicioView extends GenericCrudView<ProyectoServicio> {
 
         int row = 0;
         addFormField(grid, "ID:", txtIdProyectoServicio, row++);
-        addFormField(grid, "Proyecto:", cbProyectoCodigo, row++);
-        addFormField(grid, "Servicio:", cbIdServicio, row++);
-        addFormField(grid, "Costo:", txtCosto, row++);
-        addFormField(grid, "Fecha Ejecución:", dpFechaEjecucion, row++);
-        addFormField(grid, "Estado:", cbEstado, row++);
+        addFormField(grid, "Proyecto *:", cbProyectoCodigo, row++);
+        addFormField(grid, "Servicio *:", cbIdServicio, row++);
+        addFormField(grid, "Costo *:", txtCosto, row++);
+        addFormField(grid, "Fecha Ejecución *:", dpFechaEjecucion, row++);
+        addFormField(grid, "Estado *:", cbEstado, row++);
         addFormField(grid, "Fotógrafo:", cbFotografoDocumento, row++);
 
         HBox btnBox = new HBox(10);
@@ -144,6 +148,9 @@ public class ProyectoServicioView extends GenericCrudView<ProyectoServicio> {
         Button btnGuardar = new Button("Guardar");
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarProyectoServicio());
+        UIValidationUtils.desactivarSiIncompleto(btnGuardar, cbProyectoCodigo.valueProperty(),
+                cbIdServicio.valueProperty(), txtCosto.textProperty(), dpFechaEjecucion.valueProperty(),
+                cbEstado.valueProperty());
 
         btnBox.getChildren().addAll(btnCancelar, btnGuardar);
         grid.add(btnBox, 0, row, 2, 1);
@@ -165,7 +172,6 @@ public class ProyectoServicioView extends GenericCrudView<ProyectoServicio> {
 
     private void mostrarDialogoFormulario(ProyectoServicio ps) {
         if (ps != null) {
-            txtIdProyectoServicio.setEditable(false);
             txtIdProyectoServicio.setText(String.valueOf(ps.getIdProyectoServicio()));
             cbProyectoCodigo.setValue(ps.getProyectoCodigo());
             seleccionarEnCombo(cbIdServicio, String.valueOf(ps.getIdServicio()));
@@ -178,8 +184,7 @@ public class ProyectoServicioView extends GenericCrudView<ProyectoServicio> {
                 seleccionarEnCombo(cbFotografoDocumento, ps.getFotografoDocumento());
             }
         } else {
-            txtIdProyectoServicio.setEditable(true);
-            txtIdProyectoServicio.clear();
+            txtIdProyectoServicio.setText("Automático");
             cbProyectoCodigo.getSelectionModel().selectFirst();
             cbIdServicio.getSelectionModel().selectFirst();
             txtCosto.clear();
@@ -215,22 +220,28 @@ public class ProyectoServicioView extends GenericCrudView<ProyectoServicio> {
     }
 
     private void guardarProyectoServicio() {
-        if (cbProyectoCodigo.getValue() == null || cbIdServicio.getValue() == null) {
-            new Alert(Alert.AlertType.WARNING, "Complete los campos obligatorios.").showAndWait();
+        BigDecimal costo = UIValidationUtils.decimalPositivo(txtCosto.getText());
+        if (costo == null) { UIValidationUtils.advertencia("El costo debe ser un número mayor que cero."); return; }
+
+        Proyecto proyectoSeleccionado = listProyectos == null ? null : listProyectos.stream()
+                .filter(p -> p.getCodigo().equals(cbProyectoCodigo.getValue())).findFirst().orElse(null);
+        LocalDate fechaEjecucion = dpFechaEjecucion.getValue();
+        if (proyectoSeleccionado != null
+                && !UIValidationUtils.fechasEnOrden(proyectoSeleccionado.getFechaSolicitud(), fechaEjecucion,
+                proyectoSeleccionado.getFechaFin())) {
+            UIValidationUtils.advertencia("La fecha de ejecución debe estar dentro del periodo del proyecto.");
             return;
         }
 
         ProyectoServicio ps = new ProyectoServicio();
-        if (!txtIdProyectoServicio.getText().trim().isEmpty()) {
+        if (!txtIdProyectoServicio.getText().equals("Automático")) {
             ps.setIdProyectoServicio(Integer.parseInt(txtIdProyectoServicio.getText().trim()));
         }
         
         ps.setProyectoCodigo(cbProyectoCodigo.getValue());
         ps.setIdServicio(Integer.parseInt(cbIdServicio.getValue().split(" - ")[0]));
-        try {
-            ps.setCosto(new BigDecimal(txtCosto.getText().trim()));
-        } catch(Exception e) { ps.setCosto(BigDecimal.ZERO); }
-        ps.setFechaEjecucion(dpFechaEjecucion.getValue());
+        ps.setCosto(costo);
+        ps.setFechaEjecucion(fechaEjecucion);
         ps.setEstado(cbEstado.getValue());
         
         String fotoSel = cbFotografoDocumento.getValue();
@@ -241,7 +252,7 @@ public class ProyectoServicioView extends GenericCrudView<ProyectoServicio> {
         }
 
         boolean exito;
-        if (txtIdProyectoServicio.isEditable() || ps.getIdProyectoServicio() == 0) {
+        if (ps.getIdProyectoServicio() == 0) {
             exito = proyectoServicioController.insertarProyectoServicio(ps);
         } else {
             exito = proyectoServicioController.actualizarProyectoServi(ps);
@@ -250,21 +261,19 @@ public class ProyectoServicioView extends GenericCrudView<ProyectoServicio> {
         if (exito) {
             formStage.close();
             cargarDatosTabla();
+            UIValidationUtils.exito("Servicio del proyecto guardado correctamente.");
         } else {
-            new Alert(Alert.AlertType.ERROR, "Error al guardar.").showAndWait();
+            UIValidationUtils.error("No se pudo guardar. Verifique que el proyecto y el servicio sigan disponibles.");
         }
     }
 
     private void eliminarProyectoServicio(ProyectoServicio ps) {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "¿Eliminar asignación " + ps.getIdProyectoServicio() + "?", ButtonType.YES, ButtonType.NO);
-        alert.showAndWait().ifPresent(res -> {
-            if (res == ButtonType.YES) {
-                if (proyectoServicioController.eliminarProyectoServi(ps.getIdProyectoServicio())) {
-                    cargarDatosTabla();
-                } else {
-                    new Alert(Alert.AlertType.ERROR, "No se pudo eliminar.").showAndWait();
-                }
-            }
-        });
+        if (!UIValidationUtils.confirmarEliminacion("la asignación de servicio #" + ps.getIdProyectoServicio())) return;
+        if (proyectoServicioController.eliminarProyectoServi(ps.getIdProyectoServicio())) {
+            cargarDatosTabla();
+            UIValidationUtils.exito("Asignación eliminada correctamente.");
+        } else {
+            UIValidationUtils.error("No se pudo eliminar porque existen artículos asociados.");
+        }
     }
 }

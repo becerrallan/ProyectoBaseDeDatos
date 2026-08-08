@@ -46,7 +46,7 @@ public class DisenadoraView extends GenericCrudView<Disenadora> {
         addColumn("APELLIDO", "apellido");
         addColumn("ESPECIALIDAD", "especialidad");
         addColumn("TELÉFONO", "telefono");
-        addColumn("TARIFA HORA", "tarifaHora");
+        addMoneyColumn("TARIFA HORA", "tarifaHora");
     }
 
     private void setupActions() {
@@ -86,16 +86,28 @@ public class DisenadoraView extends GenericCrudView<Disenadora> {
         txtEmail = new TextField();
         dpFechaIngreso = new DatePicker();
         txtTarifaHora = new TextField();
+        UIValidationUtils.ejemplo(txtDocumento, "Ej.: 0912345678");
+        UIValidationUtils.ejemplo(txtNombre, "Ej.: Diana");
+        UIValidationUtils.ejemplo(txtApellido, "Ej.: Torres");
+        UIValidationUtils.ejemplo(txtTelefono, "Ej.: 0987654321");
+        UIValidationUtils.ejemplo(txtEmail, "Ej.: diseno@correo.com");
+        UIValidationUtils.ejemplo(txtTarifaHora, "Ej.: 25");
+        UIValidationUtils.limitarTexto(txtDocumento, 20);
+        UIValidationUtils.limitarTexto(txtNombre, 50);
+        UIValidationUtils.limitarTexto(txtApellido, 50);
+        UIValidationUtils.telefono(txtTelefono);
+        UIValidationUtils.limitarTexto(txtEmail, 100);
+        UIValidationUtils.soloEnteros(txtTarifaHora, 7);
 
         int row = 0;
-        addFormField(grid, "Documento:", txtDocumento, row++);
-        addFormField(grid, "Nombre:", txtNombre, row++);
-        addFormField(grid, "Apellido:", txtApellido, row++);
-        addFormField(grid, "Especialidad:", cbEspecialidad, row++);
+        addFormField(grid, "Documento *:", txtDocumento, row++);
+        addFormField(grid, "Nombre *:", txtNombre, row++);
+        addFormField(grid, "Apellido *:", txtApellido, row++);
+        addFormField(grid, "Especialidad *:", cbEspecialidad, row++);
         addFormField(grid, "Teléfono:", txtTelefono, row++);
         addFormField(grid, "Email:", txtEmail, row++);
-        addFormField(grid, "Fecha Ingreso:", dpFechaIngreso, row++);
-        addFormField(grid, "Tarifa Hora:", txtTarifaHora, row++);
+        addFormField(grid, "Fecha Ingreso *:", dpFechaIngreso, row++);
+        addFormField(grid, "Tarifa Hora *:", txtTarifaHora, row++);
 
         HBox btnBox = new HBox(10);
         btnBox.setPadding(new Insets(15, 0, 0, 0));
@@ -107,6 +119,8 @@ public class DisenadoraView extends GenericCrudView<Disenadora> {
         Button btnGuardar = new Button("Guardar");
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarDisenadora());
+        UIValidationUtils.desactivarSiIncompleto(btnGuardar, txtDocumento.textProperty(), txtNombre.textProperty(),
+                txtApellido.textProperty(), cbEspecialidad.valueProperty(), dpFechaIngreso.valueProperty(), txtTarifaHora.textProperty());
 
         btnBox.getChildren().addAll(btnCancelar, btnGuardar);
         grid.add(btnBox, 0, row, 2, 1);
@@ -166,9 +180,23 @@ public class DisenadoraView extends GenericCrudView<Disenadora> {
     }
 
     private void guardarDisenadora() {
-        if (txtDocumento.getText().trim().isEmpty() || txtNombre.getText().trim().isEmpty()) {
-            new Alert(Alert.AlertType.WARNING, "Complete los campos obligatorios."). showAndWait();
-            return;
+        if (!UIValidationUtils.identificadorValido(txtDocumento.getText().trim(), 5, 20)) {
+            UIValidationUtils.advertencia("El documento debe tener de 5 a 20 letras, números, guiones o guiones bajos."); return;
+        }
+        if (!UIValidationUtils.nombreValido(txtNombre.getText().trim())
+                || !UIValidationUtils.nombreValido(txtApellido.getText().trim())) {
+            UIValidationUtils.advertencia("Nombre y apellido solo pueden contener letras."); return;
+        }
+        if (!UIValidationUtils.telefonoValido(txtTelefono.getText().trim())) {
+            UIValidationUtils.advertencia("El teléfono debe contener entre 7 y 15 dígitos."); return;
+        }
+        if (!UIValidationUtils.emailValido(txtEmail.getText().trim())) {
+            UIValidationUtils.advertencia("Ingrese un correo electrónico válido."); return;
+        }
+        Integer tarifa = UIValidationUtils.enteroEnRango(txtTarifaHora.getText(), 1, 9_999_999);
+        if (tarifa == null) { UIValidationUtils.advertencia("La tarifa por hora debe ser mayor que cero."); return; }
+        if (dpFechaIngreso.getValue().isAfter(LocalDate.now())) {
+            UIValidationUtils.advertencia("La fecha de ingreso no puede estar en el futuro."); return;
         }
 
         Disenadora d = new Disenadora();
@@ -179,9 +207,7 @@ public class DisenadoraView extends GenericCrudView<Disenadora> {
         d.setTelefono(txtTelefono.getText().trim());
         d.setEmail(txtEmail.getText().trim());
         d.setFechaIngreso(dpFechaIngreso.getValue());
-        try {
-            d.setTarifaHora(Integer.parseInt(txtTarifaHora.getText().trim()));
-        } catch(Exception e) { d.setTarifaHora(0); }
+        d.setTarifaHora(tarifa);
 
         boolean exito;
         if (txtDocumento.isEditable()) {
@@ -193,21 +219,19 @@ public class DisenadoraView extends GenericCrudView<Disenadora> {
         if (exito) {
             formStage.close();
             cargarDatosTabla();
+            UIValidationUtils.exito("Diseñadora guardada correctamente.");
         } else {
-            new Alert(Alert.AlertType.ERROR, "Error al guardar.").showAndWait();
+            UIValidationUtils.error("No se pudo guardar la diseñadora. Verifique que el documento no esté duplicado.");
         }
     }
 
     private void eliminarDisenadora(Disenadora d) {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "¿Eliminar la diseñadora " + d.getNombre() + "?", ButtonType.YES, ButtonType.NO);
-        alert.showAndWait().ifPresent(res -> {
-            if (res == ButtonType.YES) {
-                if (disenadoraController.eliminarDisenadora(d.getDocumento())) {
-                    cargarDatosTabla();
-                } else {
-                    new Alert(Alert.AlertType.ERROR, "No se pudo eliminar.").showAndWait();
-                }
-            }
-        });
+        if (!UIValidationUtils.confirmarEliminacion("a la diseñadora " + d.getNombre())) return;
+        if (disenadoraController.eliminarDisenadora(d.getDocumento())) {
+            cargarDatosTabla();
+            UIValidationUtils.exito("Diseñadora eliminada correctamente.");
+        } else {
+            UIValidationUtils.error("No se pudo eliminar porque puede tener proyectos asignados.");
+        }
     }
 }

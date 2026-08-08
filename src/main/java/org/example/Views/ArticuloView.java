@@ -58,6 +58,7 @@ public class ArticuloView extends GenericCrudView<Articulo> {
         addColumn("NOMBRE", "nombre");
         addColumn("CATEGORÍA", "categoria");
         addColumn("CANTIDAD", "cantidad");
+        addMoneyColumn("PRECIO UNITARIO", "precioUnitario");
         addColumn("ESTADO COMPRA", "estadoCompra");
     }
 
@@ -97,7 +98,8 @@ public class ArticuloView extends GenericCrudView<Articulo> {
         grid.setHgap(10);
         grid.setStyle("-fx-background-color: #ffffff;");
 
-        txtIdArticulo = new TextField();
+        txtIdArticulo = new TextField("Automático");
+        txtIdArticulo.setEditable(false);
         txtNombre = new TextField();
         cbCategoria = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.CATEGORIAS_ARTICULO));
         cbAmbiente = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.AMBIENTES_ARTICULO));
@@ -118,17 +120,23 @@ public class ArticuloView extends GenericCrudView<Articulo> {
                 cbProveedorNit.getItems().add(p.getNit() + " - " + p.getNombre());
             }
         }
+        UIValidationUtils.ejemplo(txtNombre, "Ej.: Sofá de tres puestos");
+        UIValidationUtils.ejemplo(txtCantidad, "Ej.: 2");
+        UIValidationUtils.ejemplo(txtPrecioUnitario, "Ej.: 450,00");
+        UIValidationUtils.limitarTexto(txtNombre, 100);
+        UIValidationUtils.soloEnteros(txtCantidad, 6);
+        UIValidationUtils.soloDecimales(txtPrecioUnitario, 10, 2);
 
         int row = 0;
         addFormField(grid, "ID Artículo:", txtIdArticulo, row++);
-        addFormField(grid, "Nombre:", txtNombre, row++);
-        addFormField(grid, "Categoría:", cbCategoria, row++);
-        addFormField(grid, "Ambiente:", cbAmbiente, row++);
-        addFormField(grid, "Cantidad:", txtCantidad, row++);
-        addFormField(grid, "Precio Unitario:", txtPrecioUnitario, row++);
-        addFormField(grid, "Estado Compra:", cbEstadoCompra, row++);
-        addFormField(grid, "Proyecto-Servicio (ID):", cbIdProyectoServicio, row++);
-        addFormField(grid, "Proveedor:", cbProveedorNit, row++);
+        addFormField(grid, "Nombre *:", txtNombre, row++);
+        addFormField(grid, "Categoría *:", cbCategoria, row++);
+        addFormField(grid, "Ambiente *:", cbAmbiente, row++);
+        addFormField(grid, "Cantidad *:", txtCantidad, row++);
+        addFormField(grid, "Precio Unitario *:", txtPrecioUnitario, row++);
+        addFormField(grid, "Estado Compra *:", cbEstadoCompra, row++);
+        addFormField(grid, "Proyecto-Servicio (ID) *:", cbIdProyectoServicio, row++);
+        addFormField(grid, "Proveedor *:", cbProveedorNit, row++);
 
         HBox btnBox = new HBox(10);
         btnBox.setPadding(new Insets(15, 0, 0, 0));
@@ -140,6 +148,9 @@ public class ArticuloView extends GenericCrudView<Articulo> {
         Button btnGuardar = new Button("Guardar");
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarArticulo());
+        UIValidationUtils.desactivarSiIncompleto(btnGuardar, txtNombre.textProperty(), cbCategoria.valueProperty(),
+                cbAmbiente.valueProperty(), txtCantidad.textProperty(), txtPrecioUnitario.textProperty(),
+                cbEstadoCompra.valueProperty(), cbIdProyectoServicio.valueProperty(), cbProveedorNit.valueProperty());
 
         btnBox.getChildren().addAll(btnCancelar, btnGuardar);
         grid.add(btnBox, 0, row, 2, 1);
@@ -166,7 +177,6 @@ public class ArticuloView extends GenericCrudView<Articulo> {
 
     private void mostrarDialogoFormulario(Articulo a) {
         if (a != null) {
-            txtIdArticulo.setEditable(false);
             txtIdArticulo.setText(String.valueOf(a.getIdArticulo()));
             txtNombre.setText(a.getNombre());
             cbCategoria.setValue(a.getCategoria());
@@ -178,8 +188,7 @@ public class ArticuloView extends GenericCrudView<Articulo> {
             seleccionarEnCombo(cbIdProyectoServicio, String.valueOf(a.getIdProyectoServicio()));
             seleccionarEnCombo(cbProveedorNit, a.getProveedorNit());
         } else {
-            txtIdArticulo.setEditable(true);
-            txtIdArticulo.clear();
+            txtIdArticulo.setText("Automático");
             txtNombre.clear();
             cbCategoria.getSelectionModel().selectFirst();
             cbAmbiente.getSelectionModel().selectFirst();
@@ -217,20 +226,23 @@ public class ArticuloView extends GenericCrudView<Articulo> {
     }
 
     private void guardarArticulo() {
-        if (txtNombre.getText().trim().isEmpty() || cbIdProyectoServicio.getValue() == null) {
-            new Alert(Alert.AlertType.WARNING, "Complete los campos obligatorios.").showAndWait();
-            return;
+        if (txtNombre.getText().trim().length() < 2) {
+            UIValidationUtils.advertencia("El nombre del artículo debe tener al menos 2 caracteres."); return;
         }
+        Integer cantidad = UIValidationUtils.enteroEnRango(txtCantidad.getText(), 1, 999_999);
+        BigDecimal precio = UIValidationUtils.decimalPositivo(txtPrecioUnitario.getText());
+        if (cantidad == null) { UIValidationUtils.advertencia("La cantidad debe ser un entero mayor que cero."); return; }
+        if (precio == null) { UIValidationUtils.advertencia("El precio unitario debe ser mayor que cero."); return; }
 
         Articulo a = new Articulo();
-        if (!txtIdArticulo.getText().trim().isEmpty()) {
+        if (!txtIdArticulo.getText().equals("Automático")) {
             a.setIdArticulo(Integer.parseInt(txtIdArticulo.getText().trim()));
         }
         a.setNombre(txtNombre.getText().trim());
         a.setCategoria(cbCategoria.getValue());
         a.setAmbiente(cbAmbiente.getValue());
-        try { a.setCantidad(Integer.parseInt(txtCantidad.getText().trim())); } catch (Exception e) { a.setCantidad(0); }
-        try { a.setPrecioUnitario(new BigDecimal(txtPrecioUnitario.getText().trim())); } catch (Exception e) { a.setPrecioUnitario(BigDecimal.ZERO); }
+        a.setCantidad(cantidad);
+        a.setPrecioUnitario(precio);
         a.setEstadoCompra(cbEstadoCompra.getValue());
         
         a.setIdProyectoServicio(Integer.parseInt(cbIdProyectoServicio.getValue()));
@@ -238,7 +250,7 @@ public class ArticuloView extends GenericCrudView<Articulo> {
         a.setProveedorNit(provSel != null ? provSel.split(" - ")[0] : null);
 
         boolean exito;
-        if (txtIdArticulo.isEditable() || a.getIdArticulo() == 0) {
+        if (a.getIdArticulo() == 0) {
             exito = articuloController.insertarArticulo(a);
         } else {
             exito = articuloController.actualizarArticulo(a);
@@ -247,21 +259,19 @@ public class ArticuloView extends GenericCrudView<Articulo> {
         if (exito) {
             formStage.close();
             cargarDatosTabla();
+            UIValidationUtils.exito("Artículo guardado correctamente.");
         } else {
-            new Alert(Alert.AlertType.ERROR, "Error al guardar.").showAndWait();
+            UIValidationUtils.error("No se pudo guardar el artículo.");
         }
     }
 
     private void eliminarArticulo(Articulo a) {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "¿Eliminar el artículo " + a.getNombre() + "?", ButtonType.YES, ButtonType.NO);
-        alert.showAndWait().ifPresent(res -> {
-            if (res == ButtonType.YES) {
-                if (articuloController.eliminarArticulo(a.getIdArticulo())) {
-                    cargarDatosTabla();
-                } else {
-                    new Alert(Alert.AlertType.ERROR, "No se pudo eliminar.").showAndWait();
-                }
-            }
-        });
+        if (!UIValidationUtils.confirmarEliminacion("el artículo " + a.getNombre())) return;
+        if (articuloController.eliminarArticulo(a.getIdArticulo())) {
+            cargarDatosTabla();
+            UIValidationUtils.exito("Artículo eliminado correctamente.");
+        } else {
+            UIValidationUtils.error("No se pudo eliminar el artículo.");
+        }
     }
 }

@@ -40,7 +40,7 @@ public class ServicioView extends GenericCrudView<Servicio> {
         addColumn("ID", "idServicio");
         addColumn("NOMBRE", "nombre");
         addColumn("CATEGORÍA", "categoria");
-        addColumn("PRECIO BASE", "precioBase");
+        addMoneyColumn("PRECIO BASE", "precioBase");
         addColumn("DURACIÓN (DÍAS)", "duracionEstimadaDias");
     }
 
@@ -71,18 +71,25 @@ public class ServicioView extends GenericCrudView<Servicio> {
         grid.setHgap(10);
         grid.setStyle("-fx-background-color: #ffffff;");
 
-        txtIdServicio = new TextField();
+        txtIdServicio = new TextField("Automático");
+        txtIdServicio.setEditable(false);
         txtNombre = new TextField();
         cbCategoria = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.CATEGORIAS_SERVICIO));
         txtPrecioBase = new TextField();
         txtDuracionEstimadaDias = new TextField();
+        UIValidationUtils.ejemplo(txtNombre, "Ej.: Fotografía profesional");
+        UIValidationUtils.ejemplo(txtPrecioBase, "Ej.: 250,00");
+        UIValidationUtils.ejemplo(txtDuracionEstimadaDias, "Ej.: 3");
+        UIValidationUtils.limitarTexto(txtNombre, 100);
+        UIValidationUtils.soloDecimales(txtPrecioBase, 10, 2);
+        UIValidationUtils.soloEnteros(txtDuracionEstimadaDias, 3);
 
         int row = 0;
         addFormField(grid, "ID Servicio:", txtIdServicio, row++);
-        addFormField(grid, "Nombre:", txtNombre, row++);
-        addFormField(grid, "Categoría:", cbCategoria, row++);
-        addFormField(grid, "Precio Base:", txtPrecioBase, row++);
-        addFormField(grid, "Duración (Días):", txtDuracionEstimadaDias, row++);
+        addFormField(grid, "Nombre *:", txtNombre, row++);
+        addFormField(grid, "Categoría *:", cbCategoria, row++);
+        addFormField(grid, "Precio Base *:", txtPrecioBase, row++);
+        addFormField(grid, "Duración (Días) *:", txtDuracionEstimadaDias, row++);
 
         HBox btnBox = new HBox(10);
         btnBox.setPadding(new Insets(15, 0, 0, 0));
@@ -94,6 +101,8 @@ public class ServicioView extends GenericCrudView<Servicio> {
         Button btnGuardar = new Button("Guardar");
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarServicio());
+        UIValidationUtils.desactivarSiIncompleto(btnGuardar, txtNombre.textProperty(), cbCategoria.valueProperty(),
+                txtPrecioBase.textProperty(), txtDuracionEstimadaDias.textProperty());
 
         btnBox.getChildren().addAll(btnCancelar, btnGuardar);
         grid.add(btnBox, 0, row, 2, 1);
@@ -115,15 +124,13 @@ public class ServicioView extends GenericCrudView<Servicio> {
 
     private void mostrarDialogoFormulario(Servicio s) {
         if (s != null) {
-            txtIdServicio.setEditable(false);
             txtIdServicio.setText(String.valueOf(s.getIdServicio()));
             txtNombre.setText(s.getNombre());
             cbCategoria.setValue(s.getCategoria());
             txtPrecioBase.setText(s.getPrecioBase() != null ? s.getPrecioBase().toString() : "");
             txtDuracionEstimadaDias.setText(String.valueOf(s.getDuracionEstimadaDias()));
         } else {
-            txtIdServicio.setEditable(true);
-            txtIdServicio.clear();
+            txtIdServicio.setText("Automático");
             txtNombre.clear();
             cbCategoria.getSelectionModel().selectFirst();
             txtPrecioBase.clear();
@@ -147,27 +154,25 @@ public class ServicioView extends GenericCrudView<Servicio> {
     }
 
     private void guardarServicio() {
-        if (txtNombre.getText().trim().isEmpty() || cbCategoria.getValue() == null) {
-            new Alert(Alert.AlertType.WARNING, "Complete los campos obligatorios.").showAndWait();
-            return;
+        if (txtNombre.getText().trim().length() < 3) {
+            UIValidationUtils.advertencia("El nombre del servicio debe tener al menos 3 caracteres."); return;
         }
+        BigDecimal precio = UIValidationUtils.decimalPositivo(txtPrecioBase.getText());
+        Integer duracion = UIValidationUtils.enteroEnRango(txtDuracionEstimadaDias.getText(), 1, 365);
+        if (precio == null) { UIValidationUtils.advertencia("El precio base debe ser mayor que cero."); return; }
+        if (duracion == null) { UIValidationUtils.advertencia("La duración debe estar entre 1 y 365 días."); return; }
 
         Servicio s = new Servicio();
-        if (!txtIdServicio.getText().trim().isEmpty()) {
+        if (!txtIdServicio.getText().equals("Automático")) {
             s.setIdServicio(Integer.parseInt(txtIdServicio.getText().trim()));
         }
         s.setNombre(txtNombre.getText().trim());
         s.setCategoria(cbCategoria.getValue());
-        try {
-            s.setPrecioBase(new BigDecimal(txtPrecioBase.getText().trim()));
-        } catch(Exception e) { s.setPrecioBase(BigDecimal.ZERO); }
-        
-        try {
-            s.setDuracionEstimadaDias(Integer.parseInt(txtDuracionEstimadaDias.getText().trim()));
-        } catch (Exception e) { s.setDuracionEstimadaDias(0); }
+        s.setPrecioBase(precio);
+        s.setDuracionEstimadaDias(duracion);
 
         boolean exito;
-        if (txtIdServicio.isEditable() || s.getIdServicio() == 0) {
+        if (s.getIdServicio() == 0) {
             exito = servicioController.insertarServicio(s);
         } else {
             exito = servicioController.actualizarServicio(s);
@@ -176,21 +181,19 @@ public class ServicioView extends GenericCrudView<Servicio> {
         if (exito) {
             formStage.close();
             cargarDatosTabla();
+            UIValidationUtils.exito("Servicio guardado correctamente.");
         } else {
-            new Alert(Alert.AlertType.ERROR, "Error al guardar.").showAndWait();
+            UIValidationUtils.error("No se pudo guardar el servicio.");
         }
     }
 
     private void eliminarServicio(Servicio s) {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "¿Eliminar el servicio " + s.getNombre() + "?", ButtonType.YES, ButtonType.NO);
-        alert.showAndWait().ifPresent(res -> {
-            if (res == ButtonType.YES) {
-                if (servicioController.eliminarServicio(s.getIdServicio())) {
-                    cargarDatosTabla();
-                } else {
-                    new Alert(Alert.AlertType.ERROR, "No se pudo eliminar.").showAndWait();
-                }
-            }
-        });
+        if (!UIValidationUtils.confirmarEliminacion("el servicio " + s.getNombre())) return;
+        if (servicioController.eliminarServicio(s.getIdServicio())) {
+            cargarDatosTabla();
+            UIValidationUtils.exito("Servicio eliminado correctamente.");
+        } else {
+            UIValidationUtils.error("No se pudo eliminar el servicio porque puede estar asignado a un proyecto.");
+        }
     }
 }

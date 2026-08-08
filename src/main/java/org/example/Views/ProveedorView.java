@@ -85,6 +85,7 @@ public class ProveedorView extends GenericCrudView<Proveedor> {
             cbCiudad.getItems().clear();
             if (provincia != null) {
                 cbCiudad.getItems().addAll(OpcionesFormulario.getCiudadesPorProvincia(provincia));
+                cbCiudad.getSelectionModel().selectFirst();
             }
         });
         
@@ -93,16 +94,24 @@ public class ProveedorView extends GenericCrudView<Proveedor> {
         cbCalificacion = new ComboBox<>(FXCollections.observableArrayList(
             "1 - Muy Malo", "2 - Malo", "3 - Regular", "4 - Bueno", "5 - Excelente"
         ));
+        UIValidationUtils.ejemplo(txtNit, "Ej.: 1790012345001");
+        UIValidationUtils.ejemplo(txtNombre, "Ej.: Muebles del Pacífico");
+        UIValidationUtils.ejemplo(txtTelefono, "Ej.: 0987654321");
+        UIValidationUtils.ejemplo(txtEmail, "Ej.: ventas@empresa.com");
+        UIValidationUtils.limitarTexto(txtNit, 20);
+        UIValidationUtils.limitarTexto(txtNombre, 100);
+        UIValidationUtils.telefono(txtTelefono);
+        UIValidationUtils.limitarTexto(txtEmail, 100);
 
         int row = 0;
-        addFormField(grid, "NIT:", txtNit, row++);
-        addFormField(grid, "Nombre Empresa:", txtNombre, row++);
-        addFormField(grid, "Categoría:", cbCategoria, row++);
-        addFormField(grid, "Provincia:", cbProvincia, row++);
-        addFormField(grid, "Ciudad:", cbCiudad, row++);
+        addFormField(grid, "NIT/RUC *:", txtNit, row++);
+        addFormField(grid, "Nombre Empresa *:", txtNombre, row++);
+        addFormField(grid, "Categoría *:", cbCategoria, row++);
+        addFormField(grid, "Provincia *:", cbProvincia, row++);
+        addFormField(grid, "Ciudad *:", cbCiudad, row++);
         addFormField(grid, "Teléfono:", txtTelefono, row++);
         addFormField(grid, "Email:", txtEmail, row++);
-        addFormField(grid, "Calificación:", cbCalificacion, row++);
+        addFormField(grid, "Calificación *:", cbCalificacion, row++);
 
         HBox btnBox = new HBox(10);
         btnBox.setPadding(new Insets(15, 0, 0, 0));
@@ -114,6 +123,8 @@ public class ProveedorView extends GenericCrudView<Proveedor> {
         Button btnGuardar = new Button("Guardar");
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarProveedor());
+        UIValidationUtils.desactivarSiIncompleto(btnGuardar, txtNit.textProperty(), txtNombre.textProperty(),
+                cbCategoria.valueProperty(), cbProvincia.valueProperty(), cbCiudad.valueProperty(), cbCalificacion.valueProperty());
 
         btnBox.getChildren().addAll(btnCancelar, btnGuardar);
         grid.add(btnBox, 0, row, 2, 1);
@@ -200,9 +211,17 @@ public class ProveedorView extends GenericCrudView<Proveedor> {
     }
 
     private void guardarProveedor() {
-        if (txtNit.getText().trim().isEmpty() || txtNombre.getText().trim().isEmpty()) {
-            new Alert(Alert.AlertType.WARNING, "Complete los campos obligatorios.").showAndWait();
-            return;
+        if (!txtNit.getText().trim().matches("[A-Za-z0-9-]{5,20}")) {
+            UIValidationUtils.advertencia("El NIT/RUC debe contener entre 5 y 20 letras, números o guiones."); return;
+        }
+        if (!UIValidationUtils.telefonoValido(txtTelefono.getText().trim())) {
+            UIValidationUtils.advertencia("El teléfono debe contener entre 7 y 15 dígitos."); return;
+        }
+        if (!UIValidationUtils.emailValido(txtEmail.getText().trim())) {
+            UIValidationUtils.advertencia("Ingrese un correo electrónico válido."); return;
+        }
+        if (txtNombre.getText().trim().length() < 2) {
+            UIValidationUtils.advertencia("El nombre de la empresa debe tener al menos 2 caracteres."); return;
         }
 
         Proveedor p = new Proveedor();
@@ -226,21 +245,19 @@ public class ProveedorView extends GenericCrudView<Proveedor> {
         if (exito) {
             formStage.close();
             cargarDatosTabla();
+            UIValidationUtils.exito("Proveedor guardado correctamente.");
         } else {
-            new Alert(Alert.AlertType.ERROR, "Error al guardar.").showAndWait();
+            UIValidationUtils.error("No se pudo guardar el proveedor. Verifique que el NIT/RUC no esté duplicado.");
         }
     }
 
     private void eliminarProveedor(Proveedor p) {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "¿Eliminar proveedor " + p.getNombre() + "?", ButtonType.YES, ButtonType.NO);
-        alert.showAndWait().ifPresent(res -> {
-            if (res == ButtonType.YES) {
-                if (proveedorController.eliminarProveedor(p.getNit())) {
-                    cargarDatosTabla();
-                } else {
-                    new Alert(Alert.AlertType.ERROR, "No se pudo eliminar.").showAndWait();
-                }
-            }
-        });
+        if (!UIValidationUtils.confirmarEliminacion("al proveedor " + p.getNombre())) return;
+        if (proveedorController.eliminarProveedor(p.getNit())) {
+            cargarDatosTabla();
+            UIValidationUtils.exito("Proveedor eliminado correctamente.");
+        } else {
+            UIValidationUtils.error("No se pudo eliminar porque puede tener artículos relacionados.");
+        }
     }
 }
