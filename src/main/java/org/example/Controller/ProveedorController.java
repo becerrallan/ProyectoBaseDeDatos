@@ -13,7 +13,7 @@ public class ProveedorController {
     }
 
     public List<Proveedor> listarProveedor(){
-        return proveedorDao.listarProveedores();
+        return proveedorDao.listarProveedor();
     }
 
     public boolean insertarProveedor(Proveedor proveedor){

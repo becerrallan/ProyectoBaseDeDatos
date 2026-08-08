@@ -4,6 +4,7 @@ import org.example.Conexion.ConexionDB;
 import org.example.Model.Entity.Pago;
 import org.example.Model.Entity.Proyecto;
 import org.example.Model.Entity.ProyectoServicio;
+import org.example.Model.Entity.enums.*;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -49,10 +50,10 @@ public class TransaccionDAO {
             psProyecto.setDate(5, proyecto.getFechaVisita() != null ? java.sql.Date.valueOf(proyecto.getFechaVisita()) : null);
             psProyecto.setDate(6, proyecto.getFechaInicio() != null ? java.sql.Date.valueOf(proyecto.getFechaInicio()) : null);
             psProyecto.setDate(7, proyecto.getFechaFin() != null ? java.sql.Date.valueOf(proyecto.getFechaFin()) : null);
-            psProyecto.setString(8, proyecto.getEstado());
+            psProyecto.setString(8, proyecto.getEstado() != null ? proyecto.getEstado().name() : null);
             psProyecto.setBigDecimal(9, proyecto.getPresupuesto());
             psProyecto.setBigDecimal(10, proyecto.getCostoFinal());
-            psProyecto.setString(11, proyecto.getPrioridad());
+            psProyecto.setString(11, proyecto.getPrioridad() != null ? proyecto.getPrioridad().name() : null);
             psProyecto.setString(12, proyecto.getObservaciones());
             psProyecto.executeUpdate();
 
@@ -64,7 +65,7 @@ public class TransaccionDAO {
                     psServicio.setInt(2, ps.getIdServicio());
                     psServicio.setBigDecimal(3, ps.getCosto());
                     psServicio.setDate(4, ps.getFechaEjecucion() != null ? java.sql.Date.valueOf(ps.getFechaEjecucion()) : null);
-                    psServicio.setString(5, ps.getEstado());
+                    psServicio.setString(5, ps.getEstado() != null ? ps.getEstado().name() : null);
                     psServicio.setString(6, ps.getFotografoDocumento() != null && !ps.getFotografoDocumento().trim().isEmpty() ? ps.getFotografoDocumento() : null);
                     psServicio.addBatch();
                 }
@@ -77,10 +78,10 @@ public class TransaccionDAO {
                 psPago.setString(1, pagoInicial.getNumeroFactura());
                 psPago.setString(2, proyecto.getCodigo()); // Vincular al proyecto
                 psPago.setBigDecimal(3, pagoInicial.getMonto());
-                psPago.setString(4, pagoInicial.getMetodo());
+                psPago.setString(4, pagoInicial.getMetodo() != null ? pagoInicial.getMetodo().name() : null);
                 psPago.setDate(5, pagoInicial.getFecha() != null ? java.sql.Date.valueOf(pagoInicial.getFecha()) : null);
-                psPago.setString(6, pagoInicial.getTipo());
-                psPago.setString(7, pagoInicial.getEstado());
+                psPago.setString(6, pagoInicial.getTipo() != null ? pagoInicial.getTipo().name() : null);
+                psPago.setString(7, pagoInicial.getEstado() != null ? pagoInicial.getEstado().name() : null);
                 psPago.executeUpdate();
             }
 

@@ -2,10 +2,8 @@
 -- PostgreSQL database dump
 --
 
-\restrict RuUuXHr1oZ27wc2uBzZk6abx0aXOR5JZSTbLsTr5XX5ysc7EDSsf9MF6aA4QShg
-
--- Dumped from database version 18.4
--- Dumped by pg_dump version 18.4
+-- Dumped from database version 17.5
+-- Dumped by pg_dump version 17.5
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -18,6 +16,232 @@ SET check_function_bodies = false;
 SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
+
+DROP DATABASE IF EXISTS "HomeStaging";
+--
+-- Name: HomeStaging; Type: DATABASE; Schema: -; Owner: postgres
+--
+
+CREATE DATABASE "HomeStaging" WITH TEMPLATE = template0 ENCODING = 'UTF8' LOCALE_PROVIDER = libc LOCALE = 'Spanish_Ecuador.1252';
+
+
+ALTER DATABASE "HomeStaging" OWNER TO postgres;
+
+\connect "HomeStaging"
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+--
+-- Name: ambiente_articulo_enum; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.ambiente_articulo_enum AS ENUM (
+    'Sala',
+    'Comedor',
+    'Cocina',
+    'Alcoba Principal',
+    'Alcoba Secundaria',
+    'Baño',
+    'Terraza',
+    'Estudio',
+    'Jardín'
+);
+
+
+ALTER TYPE public.ambiente_articulo_enum OWNER TO postgres;
+
+--
+-- Name: categoria_articulo_enum; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.categoria_articulo_enum AS ENUM (
+    'Mueble',
+    'Cuadro',
+    'Alfombra',
+    'Iluminación',
+    'Accesorio',
+    'Textil',
+    'Electrodoméstico'
+);
+
+
+ALTER TYPE public.categoria_articulo_enum OWNER TO postgres;
+
+--
+-- Name: categoria_proveedor_enum; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.categoria_proveedor_enum AS ENUM (
+    'Muebles',
+    'Decoración',
+    'Iluminación',
+    'Textiles',
+    'Electrodomésticos',
+    'Ferretería',
+    'Otros'
+);
+
+
+ALTER TYPE public.categoria_proveedor_enum OWNER TO postgres;
+
+--
+-- Name: categoria_servicio_enum; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.categoria_servicio_enum AS ENUM (
+    'Diseño Interior',
+    'Fotografía',
+    'Limpieza',
+    'Pintura',
+    'Transporte',
+    'Jardinería',
+    'Plomería',
+    'Electricidad'
+);
+
+
+ALTER TYPE public.categoria_servicio_enum OWNER TO postgres;
+
+--
+-- Name: especialidad_disenadora_enum; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.especialidad_disenadora_enum AS ENUM (
+    'Minimalista',
+    'Clásico',
+    'Moderno',
+    'Escandinavo',
+    'Industrial',
+    'Bohemio',
+    'Contemporáneo',
+    'Rústico'
+);
+
+
+ALTER TYPE public.especialidad_disenadora_enum OWNER TO postgres;
+
+--
+-- Name: estado_compra_articulo_enum; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.estado_compra_articulo_enum AS ENUM (
+    'PENDIENTE',
+    'COMPRADO',
+    'ALQUILADO',
+    'DEVUELTO'
+);
+
+
+ALTER TYPE public.estado_compra_articulo_enum OWNER TO postgres;
+
+--
+-- Name: estado_pago_enum; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.estado_pago_enum AS ENUM (
+    'PENDIENTE',
+    'PAGADO',
+    'ANULADO'
+);
+
+
+ALTER TYPE public.estado_pago_enum OWNER TO postgres;
+
+--
+-- Name: estado_propiedad_enum; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.estado_propiedad_enum AS ENUM (
+    'Disponible',
+    'Ocupada',
+    'En Remodelación',
+    'Vendida'
+);
+
+
+ALTER TYPE public.estado_propiedad_enum OWNER TO postgres;
+
+--
+-- Name: estado_proyecto_enum; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.estado_proyecto_enum AS ENUM (
+    'SOLICITADO',
+    'EN_VISITA',
+    'EN_EJECUCION',
+    'FINALIZADO',
+    'CANCELADO'
+);
+
+
+ALTER TYPE public.estado_proyecto_enum OWNER TO postgres;
+
+--
+-- Name: estado_proyecto_servicio_enum; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.estado_proyecto_servicio_enum AS ENUM (
+    'PENDIENTE',
+    'EN_PROGRESO',
+    'COMPLETADO',
+    'CANCELADO'
+);
+
+
+ALTER TYPE public.estado_proyecto_servicio_enum OWNER TO postgres;
+
+--
+-- Name: metodo_pago_enum; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.metodo_pago_enum AS ENUM (
+    'Efectivo',
+    'Transferencia',
+    'Tarjeta Crédito',
+    'Tarjeta Débito',
+    'Cheque'
+);
+
+
+ALTER TYPE public.metodo_pago_enum OWNER TO postgres;
+
+--
+-- Name: objetivo_propiedad_enum; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.objetivo_propiedad_enum AS ENUM (
+    'Venta',
+    'Arriendo',
+    'Airbnb',
+    'Vitrinismo'
+);
+
+
+ALTER TYPE public.objetivo_propiedad_enum OWNER TO postgres;
+
+--
+-- Name: prioridad_proyecto_enum; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.prioridad_proyecto_enum AS ENUM (
+    'BAJA',
+    'MEDIA',
+    'ALTA',
+    'URGENTE'
+);
+
+
+ALTER TYPE public.prioridad_proyecto_enum OWNER TO postgres;
 
 --
 -- Name: tipo_cliente_enum; Type: TYPE; Schema: public; Owner: postgres
@@ -34,6 +258,49 @@ CREATE TYPE public.tipo_cliente_enum AS ENUM (
 ALTER TYPE public.tipo_cliente_enum OWNER TO postgres;
 
 --
+-- Name: tipo_documento_enum; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.tipo_documento_enum AS ENUM (
+    'CÉDULA',
+    'RUC',
+    'PASAPORTE'
+);
+
+
+ALTER TYPE public.tipo_documento_enum OWNER TO postgres;
+
+--
+-- Name: tipo_pago_enum; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.tipo_pago_enum AS ENUM (
+    'Abono',
+    'Pago Total',
+    'Anticipo'
+);
+
+
+ALTER TYPE public.tipo_pago_enum OWNER TO postgres;
+
+--
+-- Name: tipo_propiedad_enum; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.tipo_propiedad_enum AS ENUM (
+    'Casa',
+    'Apartamento',
+    'Loft',
+    'Penthouse',
+    'Local Comercial',
+    'Oficina',
+    'Finca'
+);
+
+
+ALTER TYPE public.tipo_propiedad_enum OWNER TO postgres;
+
+--
 -- Name: actualizar_articulo(integer, character varying, character varying, character varying, integer, numeric, character varying, integer, character varying); Type: PROCEDURE; Schema: public; Owner: postgres
 --
 
@@ -41,12 +308,42 @@ CREATE PROCEDURE public.actualizar_articulo(IN p_id_articulo integer, IN p_nombr
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    UPDATE articulo SET nombre = p_nombre, categoria = p_categoria, ambiente = p_ambiente, cantidad = p_cantidad, precio_unitario = p_precio_unitario, estado_compra = p_estado_compra, id_proyecto_servicio = p_id_proyecto_servicio, proveedor_nit = p_proveedor_nit WHERE id_articulo = p_id_articulo;
+    UPDATE articulo
+    SET nombre = p_nombre, categoria = p_categoria::public.categoria_articulo_enum,
+        ambiente = p_ambiente::public.ambiente_articulo_enum, cantidad = p_cantidad,
+        precio_unitario = p_precio_unitario, estado_compra = p_estado_compra::public.estado_compra_articulo_enum,
+        id_proyecto_servicio = p_id_proyecto_servicio, proveedor_nit = p_proveedor_nit
+    WHERE id_articulo = p_id_articulo;
 END;
 $$;
 
 
 ALTER PROCEDURE public.actualizar_articulo(IN p_id_articulo integer, IN p_nombre character varying, IN p_categoria character varying, IN p_ambiente character varying, IN p_cantidad integer, IN p_precio_unitario numeric, IN p_estado_compra character varying, IN p_id_proyecto_servicio integer, IN p_proveedor_nit character varying) OWNER TO postgres;
+
+--
+-- Name: actualizar_cliente(character varying, character varying, character varying, character varying, character varying, character varying, character varying, character varying, character varying, date); Type: PROCEDURE; Schema: public; Owner: postgres
+--
+
+CREATE PROCEDURE public.actualizar_cliente(IN p_documento character varying, IN p_tipo_documento character varying, IN p_nombre character varying, IN p_apellido character varying, IN p_tipo_cliente character varying, IN p_telefono character varying, IN p_email character varying, IN p_ciudad character varying, IN p_direccion character varying, IN p_fecha_registro date)
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    UPDATE cliente
+    SET tipo_documento = p_tipo_documento::public.tipo_documento_enum,
+        nombre         = p_nombre,
+        apellido       = p_apellido,
+        tipo_cliente   = p_tipo_cliente::public.tipo_cliente_enum,
+        telefono       = p_telefono,
+        email          = p_email,
+        ciudad         = p_ciudad,
+        direccion      = p_direccion,
+        fecha_registro = p_fecha_registro
+    WHERE documento = p_documento;
+END;
+$$;
+
+
+ALTER PROCEDURE public.actualizar_cliente(IN p_documento character varying, IN p_tipo_documento character varying, IN p_nombre character varying, IN p_apellido character varying, IN p_tipo_cliente character varying, IN p_telefono character varying, IN p_email character varying, IN p_ciudad character varying, IN p_direccion character varying, IN p_fecha_registro date) OWNER TO postgres;
 
 --
 -- Name: actualizar_cliente(character varying, character varying, character varying, character varying, public.tipo_cliente_enum, character varying, character varying, character varying, character varying, date); Type: PROCEDURE; Schema: public; Owner: postgres
@@ -82,13 +379,9 @@ CREATE PROCEDURE public.actualizar_disenadora(IN p_documento character varying, 
     AS $$
 BEGIN
     UPDATE disenadora
-    SET nombre        = p_nombre,
-        apellido      = p_apellido,
-        especialidad  = p_especialidad,
-        telefono      = p_telefono,
-        email         = p_email,
-        fecha_ingreso = p_fecha_ingreso,
-        tarifa_hora   = p_tarifa_hora
+    SET nombre = p_nombre, apellido = p_apellido,
+        especialidad = p_especialidad::public.especialidad_disenadora_enum,
+        telefono = p_telefono, email = p_email, fecha_ingreso = p_fecha_ingreso, tarifa_hora = p_tarifa_hora
     WHERE documento = p_documento;
 END;
 $$;
@@ -119,7 +412,11 @@ CREATE PROCEDURE public.actualizar_pago(IN p_numero_factura character varying, I
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    UPDATE pago SET proyecto_codigo = p_proyecto_codigo, monto = p_monto, metodo = p_metodo, fecha = p_fecha, tipo = p_tipo, estado = p_estado WHERE numero_factura = p_numero_factura;
+    UPDATE pago
+    SET proyecto_codigo = p_proyecto_codigo, monto = p_monto,
+        metodo = p_metodo::public.metodo_pago_enum, fecha = p_fecha,
+        tipo = p_tipo::public.tipo_pago_enum, estado = p_estado::public.estado_pago_enum
+    WHERE numero_factura = p_numero_factura;
 END;
 $$;
 
@@ -142,6 +439,27 @@ $$;
 ALTER PROCEDURE public.actualizar_propiedad(IN p_id_propiedad integer, IN p_direccion character varying, IN p_ciudad character varying, IN p_barrio character varying, IN p_tipo character varying, IN p_m2 numeric, IN p_habitaciones smallint, IN p_banos smallint, IN p_estrato smallint, IN p_estado character varying, IN p_amoblada boolean, IN p_objetivo character varying, IN p_valor_estimado numeric) OWNER TO postgres;
 
 --
+-- Name: actualizar_propiedad(integer, character varying, character varying, character varying, character varying, numeric, integer, integer, integer, character varying, boolean, character varying, bigint, character varying); Type: PROCEDURE; Schema: public; Owner: postgres
+--
+
+CREATE PROCEDURE public.actualizar_propiedad(IN p_id_propiedad integer, IN p_direccion character varying, IN p_ciudad character varying, IN p_barrio character varying, IN p_tipo character varying, IN p_m2 numeric, IN p_habitaciones integer, IN p_banos integer, IN p_estrato integer, IN p_estado character varying, IN p_amoblada boolean, IN p_objetivo character varying, IN p_valor_estimado bigint, IN p_cliente_documento character varying)
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    UPDATE propiedad
+    SET direccion = p_direccion, ciudad = p_ciudad, barrio = p_barrio,
+        tipo = p_tipo::public.tipo_propiedad_enum, m2 = p_m2, habitaciones = p_habitaciones,
+        banos = p_banos, estrato = p_estrato, estado = p_estado::public.estado_propiedad_enum,
+        amoblada = p_amoblada, objetivo = p_objetivo::public.objetivo_propiedad_enum,
+        valor_estimado = p_valor_estimado, cliente_documento = p_cliente_documento
+    WHERE id_propiedad = p_id_propiedad;
+END;
+$$;
+
+
+ALTER PROCEDURE public.actualizar_propiedad(IN p_id_propiedad integer, IN p_direccion character varying, IN p_ciudad character varying, IN p_barrio character varying, IN p_tipo character varying, IN p_m2 numeric, IN p_habitaciones integer, IN p_banos integer, IN p_estrato integer, IN p_estado character varying, IN p_amoblada boolean, IN p_objetivo character varying, IN p_valor_estimado bigint, IN p_cliente_documento character varying) OWNER TO postgres;
+
+--
 -- Name: actualizar_proveedor(character varying, character varying, character varying, character varying, character varying, character varying, smallint); Type: PROCEDURE; Schema: public; Owner: postgres
 --
 
@@ -149,7 +467,10 @@ CREATE PROCEDURE public.actualizar_proveedor(IN p_nit character varying, IN p_no
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    UPDATE proveedor SET nombre = p_nombre, categoria = p_categoria, ciudad = p_ciudad, telefono = p_telefono, email = p_email, calificacion = p_calificacion WHERE nit = p_nit;
+    UPDATE proveedor
+    SET nombre = p_nombre, categoria = p_categoria::public.categoria_proveedor_enum,
+        ciudad = p_ciudad, telefono = p_telefono, email = p_email, calificacion = p_calificacion
+    WHERE nit = p_nit;
 END;
 $$;
 
@@ -164,7 +485,14 @@ CREATE PROCEDURE public.actualizar_proyecto(IN p_codigo character varying, IN p_
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    UPDATE proyecto SET id_propiedad = p_id_propiedad, disenadora_documento = p_disenadora_documento, fecha_solicitud = p_fecha_solicitud, fecha_visita = p_fecha_visita, fecha_inicio = p_fecha_inicio, fecha_fin = p_fecha_fin, estado = p_estado, presupuesto = p_presupuesto, costo_final = p_costo_final, prioridad = p_prioridad, observaciones = p_observaciones WHERE codigo = p_codigo;
+    UPDATE proyecto
+    SET id_propiedad = p_id_propiedad, disenadora_documento = p_disenadora_documento,
+        fecha_solicitud = p_fecha_solicitud, fecha_visita = p_fecha_visita,
+        fecha_inicio = p_fecha_inicio, fecha_fin = p_fecha_fin,
+        estado = p_estado::public.estado_proyecto_enum, presupuesto = p_presupuesto,
+        costo_final = p_costo_final, prioridad = p_prioridad::public.prioridad_proyecto_enum,
+        observaciones = p_observaciones
+    WHERE codigo = p_codigo;
 END;
 $$;
 
@@ -179,7 +507,11 @@ CREATE PROCEDURE public.actualizar_proyecto_servicio(IN p_id_proyecto_servicio i
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    UPDATE proyecto_servicio SET proyecto_codigo = p_proyecto_codigo, id_servicio = p_id_servicio, costo = p_costo, fecha_ejecucion = p_fecha_ejecucion, estado = p_estado, fotografo_documento = p_fotografo_documento WHERE id_proyecto_servicio = p_id_proyecto_servicio;
+    UPDATE proyecto_servicio
+    SET proyecto_codigo = p_proyecto_codigo, id_servicio = p_id_servicio,
+        costo = p_costo, fecha_ejecucion = p_fecha_ejecucion,
+        estado = p_estado::public.estado_proyecto_servicio_enum, fotografo_documento = p_fotografo_documento
+    WHERE id_proyecto_servicio = p_id_proyecto_servicio;
 END;
 $$;
 
@@ -200,6 +532,80 @@ $$;
 
 
 ALTER PROCEDURE public.actualizar_servicio(IN p_id_servicio integer, IN p_nombre character varying, IN p_categoria character varying, IN p_precio_base numeric, IN p_duracion_estimada_dias smallint) OWNER TO postgres;
+
+--
+-- Name: actualizar_servicio(integer, character varying, character varying, numeric, integer); Type: PROCEDURE; Schema: public; Owner: postgres
+--
+
+CREATE PROCEDURE public.actualizar_servicio(IN p_id_servicio integer, IN p_nombre character varying, IN p_categoria character varying, IN p_precio_base numeric, IN p_duracion_estimada_dias integer)
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    UPDATE servicio
+    SET nombre = p_nombre, categoria = p_categoria::public.categoria_servicio_enum,
+        precio_base = p_precio_base, duracion_estimada_dias = p_duracion_estimada_dias
+    WHERE id_servicio = p_id_servicio;
+END;
+$$;
+
+
+ALTER PROCEDURE public.actualizar_servicio(IN p_id_servicio integer, IN p_nombre character varying, IN p_categoria character varying, IN p_precio_base numeric, IN p_duracion_estimada_dias integer) OWNER TO postgres;
+
+--
+-- Name: contar_clientes(); Type: FUNCTION; Schema: public; Owner: postgres
+--
+
+CREATE FUNCTION public.contar_clientes() RETURNS integer
+    LANGUAGE plpgsql
+    AS $$
+DECLARE 
+    total_clientes integer;
+BEGIN
+    SELECT COUNT(documento) INTO total_clientes FROM cliente;
+    RETURN total_clientes;
+END;
+$$;
+
+
+ALTER FUNCTION public.contar_clientes() OWNER TO postgres;
+
+--
+-- Name: contar_propiedades(); Type: FUNCTION; Schema: public; Owner: postgres
+--
+
+CREATE FUNCTION public.contar_propiedades() RETURNS integer
+    LANGUAGE plpgsql
+    AS $$
+DECLARE 
+    total_propiedades integer;
+BEGIN
+    SELECT COUNT(id_propiedad) INTO total_propiedades FROM propiedad;
+    RETURN total_propiedades;
+END;
+$$;
+
+
+ALTER FUNCTION public.contar_propiedades() OWNER TO postgres;
+
+--
+-- Name: contar_proyectos_en_progreso(); Type: FUNCTION; Schema: public; Owner: postgres
+--
+
+CREATE FUNCTION public.contar_proyectos_en_progreso() RETURNS integer
+    LANGUAGE plpgsql
+    AS $$
+DECLARE 
+    total_proyectos integer;
+BEGIN
+    SELECT COUNT(codigo) INTO total_proyectos 
+    FROM proyecto
+    WHERE UPPER(estado::text) IN ('EN_PROCESO', 'EN_EJECUCION', 'EN_VISITA', 'PLANIFICACION', 'SOLICITADO');
+    RETURN total_proyectos;
+END;
+$$;
+
+
+ALTER FUNCTION public.contar_proyectos_en_progreso() OWNER TO postgres;
 
 --
 -- Name: eliminar_articulo(integer); Type: PROCEDURE; Schema: public; Owner: postgres
@@ -363,12 +769,12 @@ BEGIN
     SELECT 
         p.codigo AS codigo_proyecto,
         (c.nombre || ' ' || c.apellido)::TEXT AS nombre_cliente,
-        p.presupuesto,
-        p.costo_final,
-        COALESCE(SUM(pg.monto), 0) AS total_recaudado,
-        (p.costo_final - COALESCE(SUM(pg.monto), 0)) AS saldo_pendiente,
-        p.estado AS estado_proyecto,
-        ROUND(((p.costo_final - p.presupuesto) / NULLIF(p.presupuesto, 0)) * 100, 2) AS porcentaje_desviacion
+        p.presupuesto::numeric,
+        p.costo_final::numeric,
+        COALESCE(SUM(pg.monto), 0)::numeric AS total_recaudado,
+        (p.costo_final - COALESCE(SUM(pg.monto), 0))::numeric AS saldo_pendiente,
+        p.estado::character varying AS estado_proyecto,
+        ROUND(((p.costo_final - p.presupuesto) / NULLIF(p.presupuesto, 0)) * 100, 2)::numeric AS porcentaje_desviacion
     FROM proyecto p
     JOIN propiedad pr ON p.id_propiedad = pr.id_propiedad
     JOIN cliente c ON pr.cliente_documento = c.documento
@@ -392,10 +798,10 @@ BEGIN
     SELECT 
         c.documento AS documento_cliente,
         (c.nombre || ' ' || c.apellido)::TEXT AS nombre_completo,
-        c.tipo_cliente::VARCHAR AS tipo_cliente,
-        COUNT(DISTINCT pr.id_propiedad) AS cantidad_propiedades,
-        COALESCE(SUM(DISTINCT pr.valor_estimado), 0) AS valor_total_inmuebles,
-        COUNT(DISTINCT p.codigo) AS total_proyectos
+        c.tipo_cliente::character varying AS tipo_cliente,
+        COUNT(DISTINCT pr.id_propiedad)::bigint AS cantidad_propiedades,
+        COALESCE(SUM(DISTINCT pr.valor_estimado), 0)::numeric AS valor_total_inmuebles,
+        COUNT(DISTINCT p.codigo)::bigint AS total_proyectos
     FROM cliente c
     LEFT JOIN propiedad pr ON c.documento = pr.cliente_documento
     LEFT JOIN proyecto p ON pr.id_propiedad = p.id_propiedad
@@ -440,12 +846,12 @@ CREATE FUNCTION public.fn_reporte_inventario_articulos() RETURNS TABLE(categoria
 BEGIN
     RETURN QUERY
     SELECT 
-        a.categoria,
-        a.ambiente,
-        COUNT(a.id_articulo) AS total_articulos,
+        a.categoria::character varying,
+        a.ambiente::character varying,
+        COUNT(a.id_articulo)::bigint AS total_articulos,
         SUM(a.cantidad)::BIGINT AS stock_unidades,
-        SUM(a.cantidad * a.precio_unitario) AS valor_total_inventario,
-        ROUND(AVG(a.precio_unitario), 2) AS precio_promedio
+        SUM(a.cantidad * a.precio_unitario)::numeric AS valor_total_inventario,
+        ROUND(AVG(a.precio_unitario), 2)::numeric AS precio_promedio
     FROM articulo a
     GROUP BY a.categoria, a.ambiente
     ORDER BY valor_total_inventario DESC;
@@ -467,10 +873,10 @@ BEGIN
     SELECT 
         d.documento AS documento_disenadora,
         (d.nombre || ' ' || d.apellido)::TEXT AS nombre_disenadora,
-        COUNT(p.codigo) AS total_proyectos,
-        COUNT(CASE WHEN UPPER(p.estado) = 'FINALIZADO' THEN 1 END) AS proyectos_completados,
-        ROUND(COALESCE(AVG(p.fecha_fin - p.fecha_inicio), 0), 1) AS promedio_dias_ejecucion,
-        COALESCE(SUM(p.costo_final), 0) AS monto_total_gestionado
+        COUNT(p.codigo)::bigint AS total_proyectos,
+        COUNT(CASE WHEN UPPER(p.estado::text) IN ('FINALIZADO', 'COMPLETADO') THEN 1 END)::bigint AS proyectos_completados,
+        ROUND(COALESCE(AVG(p.fecha_fin - p.fecha_inicio), 0), 1)::numeric AS promedio_dias_ejecucion,
+        COALESCE(SUM(p.costo_final), 0)::numeric AS monto_total_gestionado
     FROM disenadora d
     LEFT JOIN proyecto p ON d.documento = p.disenadora_documento
         AND (p.fecha_solicitud BETWEEN p_fecha_inicio AND p_fecha_fin OR p.fecha_solicitud IS NULL)
@@ -490,12 +896,28 @@ CREATE PROCEDURE public.insertar_articulo(IN p_nombre character varying, IN p_ca
     AS $$
 BEGIN
     INSERT INTO articulo (nombre, categoria, ambiente, cantidad, precio_unitario, estado_compra, id_proyecto_servicio, proveedor_nit)
-    VALUES (p_nombre, p_categoria, p_ambiente, p_cantidad, p_precio_unitario, p_estado_compra, p_id_proyecto_servicio, p_proveedor_nit);
+    VALUES (p_nombre, p_categoria::public.categoria_articulo_enum, p_ambiente::public.ambiente_articulo_enum, p_cantidad, p_precio_unitario, p_estado_compra::public.estado_compra_articulo_enum, p_id_proyecto_servicio, p_proveedor_nit);
 END;
 $$;
 
 
 ALTER PROCEDURE public.insertar_articulo(IN p_nombre character varying, IN p_categoria character varying, IN p_ambiente character varying, IN p_cantidad integer, IN p_precio_unitario numeric, IN p_estado_compra character varying, IN p_id_proyecto_servicio integer, IN p_proveedor_nit character varying) OWNER TO postgres;
+
+--
+-- Name: insertar_cliente(character varying, character varying, character varying, character varying, character varying, character varying, character varying, character varying, character varying, date); Type: PROCEDURE; Schema: public; Owner: postgres
+--
+
+CREATE PROCEDURE public.insertar_cliente(IN p_documento character varying, IN p_tipo_documento character varying, IN p_nombre character varying, IN p_apellido character varying, IN p_tipo_cliente character varying, IN p_telefono character varying, IN p_email character varying, IN p_ciudad character varying, IN p_direccion character varying, IN p_fecha_registro date)
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    INSERT INTO cliente (documento, tipo_documento, nombre, apellido, tipo_cliente, telefono, email, ciudad, direccion, fecha_registro)
+    VALUES (p_documento, p_tipo_documento::public.tipo_documento_enum, p_nombre, p_apellido, p_tipo_cliente::public.tipo_cliente_enum, p_telefono, p_email, p_ciudad, p_direccion, p_fecha_registro);
+END;
+$$;
+
+
+ALTER PROCEDURE public.insertar_cliente(IN p_documento character varying, IN p_tipo_documento character varying, IN p_nombre character varying, IN p_apellido character varying, IN p_tipo_cliente character varying, IN p_telefono character varying, IN p_email character varying, IN p_ciudad character varying, IN p_direccion character varying, IN p_fecha_registro date) OWNER TO postgres;
 
 --
 -- Name: insertar_cliente(character varying, character varying, character varying, character varying, public.tipo_cliente_enum, character varying, character varying, character varying, character varying, date); Type: PROCEDURE; Schema: public; Owner: postgres
@@ -540,7 +962,7 @@ CREATE PROCEDURE public.insertar_pago(IN p_numero_factura character varying, IN 
     AS $$
 BEGIN
     INSERT INTO pago (numero_factura, proyecto_codigo, monto, metodo, fecha, tipo, estado)
-    VALUES (p_numero_factura, p_proyecto_codigo, p_monto, p_metodo, p_fecha, p_tipo, p_estado);
+    VALUES (p_numero_factura, p_proyecto_codigo, p_monto, p_metodo::public.metodo_pago_enum, p_fecha, p_tipo::public.tipo_pago_enum, p_estado::public.estado_pago_enum);
 END;
 $$;
 
@@ -564,6 +986,22 @@ $$;
 ALTER PROCEDURE public.insertar_propiedad(IN p_direccion character varying, IN p_ciudad character varying, IN p_barrio character varying, IN p_tipo character varying, IN p_m2 numeric, IN p_habitaciones smallint, IN p_banos smallint, IN p_estrato smallint, IN p_estado character varying, IN p_amoblada boolean, IN p_objetivo character varying, IN p_valor_estimado numeric, IN p_cliente_documento character varying) OWNER TO postgres;
 
 --
+-- Name: insertar_propiedad(character varying, character varying, character varying, character varying, numeric, integer, integer, integer, character varying, boolean, character varying, bigint, character varying); Type: PROCEDURE; Schema: public; Owner: postgres
+--
+
+CREATE PROCEDURE public.insertar_propiedad(IN p_direccion character varying, IN p_ciudad character varying, IN p_barrio character varying, IN p_tipo character varying, IN p_m2 numeric, IN p_habitaciones integer, IN p_banos integer, IN p_estrato integer, IN p_estado character varying, IN p_amoblada boolean, IN p_objetivo character varying, IN p_valor_estimado bigint, IN p_cliente_documento character varying)
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    INSERT INTO propiedad (direccion, ciudad, barrio, tipo, m2, habitaciones, banos, estrato, estado, amoblada, objetivo, valor_estimado, cliente_documento)
+    VALUES (p_direccion, p_ciudad, p_barrio, p_tipo::public.tipo_propiedad_enum, p_m2, p_habitaciones, p_banos, p_estrato, p_estado::public.estado_propiedad_enum, p_amoblada, p_objetivo::public.objetivo_propiedad_enum, p_valor_estimado, p_cliente_documento);
+END;
+$$;
+
+
+ALTER PROCEDURE public.insertar_propiedad(IN p_direccion character varying, IN p_ciudad character varying, IN p_barrio character varying, IN p_tipo character varying, IN p_m2 numeric, IN p_habitaciones integer, IN p_banos integer, IN p_estrato integer, IN p_estado character varying, IN p_amoblada boolean, IN p_objetivo character varying, IN p_valor_estimado bigint, IN p_cliente_documento character varying) OWNER TO postgres;
+
+--
 -- Name: insertar_proveedor(character varying, character varying, character varying, character varying, character varying, character varying, smallint); Type: PROCEDURE; Schema: public; Owner: postgres
 --
 
@@ -572,7 +1010,7 @@ CREATE PROCEDURE public.insertar_proveedor(IN p_nit character varying, IN p_nomb
     AS $$
 BEGIN
     INSERT INTO proveedor (nit, nombre, categoria, ciudad, telefono, email, calificacion)
-    VALUES (p_nit, p_nombre, p_categoria, p_ciudad, p_telefono, p_email, p_calificacion);
+    VALUES (p_nit, p_nombre, p_categoria::public.categoria_proveedor_enum, p_ciudad, p_telefono, p_email, p_calificacion);
 END;
 $$;
 
@@ -588,7 +1026,7 @@ CREATE PROCEDURE public.insertar_proyecto(IN p_codigo character varying, IN p_id
     AS $$
 BEGIN
     INSERT INTO proyecto (codigo, id_propiedad, disenadora_documento, fecha_solicitud, fecha_visita, fecha_inicio, fecha_fin, estado, presupuesto, costo_final, prioridad, observaciones)
-    VALUES (p_codigo, p_id_propiedad, p_disenadora_documento, p_fecha_solicitud, p_fecha_visita, p_fecha_inicio, p_fecha_fin, p_estado, p_presupuesto, p_costo_final, p_prioridad, p_observaciones);
+    VALUES (p_codigo, p_id_propiedad, p_disenadora_documento, p_fecha_solicitud, p_fecha_visita, p_fecha_inicio, p_fecha_fin, p_estado::public.estado_proyecto_enum, p_presupuesto, p_costo_final, p_prioridad::public.prioridad_proyecto_enum, p_observaciones);
 END;
 $$;
 
@@ -604,7 +1042,7 @@ CREATE PROCEDURE public.insertar_proyecto_servicio(IN p_proyecto_codigo characte
     AS $$
 BEGIN
     INSERT INTO proyecto_servicio (proyecto_codigo, id_servicio, costo, fecha_ejecucion, estado, fotografo_documento)
-    VALUES (p_proyecto_codigo, p_id_servicio, p_costo, p_fecha_ejecucion, p_estado, p_fotografo_documento);
+    VALUES (p_proyecto_codigo, p_id_servicio, p_costo, p_fecha_ejecucion, p_estado::public.estado_proyecto_servicio_enum, p_fotografo_documento);
 END;
 $$;
 
@@ -628,6 +1066,22 @@ $$;
 ALTER PROCEDURE public.insertar_servicio(IN p_nombre character varying, IN p_categoria character varying, IN p_precio_base numeric, IN p_duracion_estimada_dias smallint) OWNER TO postgres;
 
 --
+-- Name: insertar_servicio(character varying, character varying, numeric, integer); Type: PROCEDURE; Schema: public; Owner: postgres
+--
+
+CREATE PROCEDURE public.insertar_servicio(IN p_nombre character varying, IN p_categoria character varying, IN p_precio_base numeric, IN p_duracion_estimada_dias integer)
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    INSERT INTO servicio (nombre, categoria, precio_base, duracion_estimada_dias)
+    VALUES (p_nombre, p_categoria::public.categoria_servicio_enum, p_precio_base, p_duracion_estimada_dias);
+END;
+$$;
+
+
+ALTER PROCEDURE public.insertar_servicio(IN p_nombre character varying, IN p_categoria character varying, IN p_precio_base numeric, IN p_duracion_estimada_dias integer) OWNER TO postgres;
+
+--
 -- Name: insertardisenadora(character varying, character varying, character varying, character varying, character varying, character varying, date, numeric); Type: PROCEDURE; Schema: public; Owner: postgres
 --
 
@@ -635,10 +1089,8 @@ CREATE PROCEDURE public.insertardisenadora(IN p_documento character varying, IN 
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    INSERT INTO disenadora (documento, nombre, apellido, especialidad,
-                            telefono, email, fecha_ingreso, tarifa_hora)
-    VALUES (p_documento, p_nombre, p_apellido, p_especialidad,
-            p_telefono, p_email, p_fecha_ingreso, p_tarifa_hora);
+    INSERT INTO disenadora (documento, nombre, apellido, especialidad, telefono, email, fecha_ingreso, tarifa_hora)
+    VALUES (p_documento, p_nombre, p_apellido, p_especialidad::public.especialidad_disenadora_enum, p_telefono, p_email, p_fecha_ingreso, p_tarifa_hora);
 END;
 $$;
 
@@ -653,7 +1105,11 @@ CREATE FUNCTION public.listar_articulos() RETURNS TABLE(id_articulo integer, nom
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    RETURN QUERY SELECT a.id_articulo, a.nombre, a.categoria, a.ambiente, a.cantidad, a.precio_unitario, a.estado_compra, a.id_proyecto_servicio, a.proveedor_nit FROM articulo a;
+    RETURN QUERY
+    SELECT a.id_articulo, a.nombre, a.categoria::character varying, a.ambiente::character varying,
+           a.cantidad::integer, a.precio_unitario::numeric, a.estado_compra::character varying,
+           a.id_proyecto_servicio, a.proveedor_nit
+    FROM articulo a;
 END;
 $$;
 
@@ -669,8 +1125,8 @@ CREATE FUNCTION public.listar_clientes() RETURNS TABLE(documento character varyi
     AS $$
 BEGIN
     RETURN QUERY
-    SELECT c.documento, c.tipo_documento, c.nombre, c.apellido,
-           c.tipo_cliente, c.telefono, c.email, c.ciudad, c.direccion, c.fecha_registro
+    SELECT c.documento, c.tipo_documento::character varying, c.nombre, c.apellido,
+           c.tipo_cliente::character varying, c.telefono, c.email, c.ciudad, c.direccion, c.fecha_registro
     FROM cliente c;
 END;
 $$;
@@ -702,8 +1158,8 @@ CREATE FUNCTION public.listar_disenadoras() RETURNS TABLE(documento character va
     AS $$
 BEGIN
     RETURN QUERY
-    SELECT d.documento, d.nombre, d.apellido, d.especialidad,
-           d.telefono, d.email, d.fecha_ingreso, d.tarifa_hora
+    SELECT d.documento, d.nombre, d.apellido, d.especialidad::character varying,
+           d.telefono, d.email, d.fecha_ingreso, d.tarifa_hora::numeric
     FROM disenadora d;
 END;
 $$;
@@ -734,7 +1190,10 @@ CREATE FUNCTION public.listar_pagos() RETURNS TABLE(numero_factura character var
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    RETURN QUERY SELECT p.numero_factura, p.proyecto_codigo, p.monto, p.metodo, p.fecha, p.tipo, p.estado FROM pago p;
+    RETURN QUERY
+    SELECT p.numero_factura, p.proyecto_codigo, p.monto::numeric, p.metodo::character varying,
+           p.fecha, p.tipo::character varying, p.estado::character varying
+    FROM pago p;
 END;
 $$;
 
@@ -745,11 +1204,15 @@ ALTER FUNCTION public.listar_pagos() OWNER TO postgres;
 -- Name: listar_propiedades(); Type: FUNCTION; Schema: public; Owner: postgres
 --
 
-CREATE FUNCTION public.listar_propiedades() RETURNS TABLE(id_propiedad integer, direccion character varying, ciudad character varying, barrio character varying, tipo character varying, m2 numeric, habitaciones smallint, banos smallint, estrato smallint, estado character varying, amoblada boolean, objetivo character varying, valor_estimado numeric, cliente_documento character varying)
+CREATE FUNCTION public.listar_propiedades() RETURNS TABLE(id_propiedad integer, direccion character varying, ciudad character varying, barrio character varying, tipo character varying, m2 numeric, habitaciones integer, banos integer, estrato integer, estado character varying, amoblada boolean, objetivo character varying, valor_estimado bigint, cliente_documento character varying)
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    RETURN QUERY SELECT p.id_propiedad, p.direccion, p.ciudad, p.barrio, p.tipo, p.m2, p.habitaciones, p.banos, p.estrato, p.estado, p.amoblada, p.objetivo, p.valor_estimado, p.cliente_documento FROM propiedad p;
+    RETURN QUERY
+    SELECT p.id_propiedad, p.direccion, p.ciudad, p.barrio, p.tipo::character varying,
+           p.m2::numeric, p.habitaciones::integer, p.banos::integer, p.estrato::integer, p.estado::character varying,
+           p.amoblada, p.objetivo::character varying, p.valor_estimado::bigint, p.cliente_documento
+    FROM propiedad p;
 END;
 $$;
 
@@ -764,7 +1227,9 @@ CREATE FUNCTION public.listar_proveedores() RETURNS TABLE(nit character varying,
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    RETURN QUERY SELECT p.nit, p.nombre, p.categoria, p.ciudad, p.telefono, p.email, p.calificacion FROM proveedor p;
+    RETURN QUERY
+    SELECT p.nit, p.nombre, p.categoria::character varying, p.ciudad, p.telefono, p.email, p.calificacion::smallint
+    FROM proveedor p;
 END;
 $$;
 
@@ -779,7 +1244,10 @@ CREATE FUNCTION public.listar_proyecto_servicios() RETURNS TABLE(id_proyecto_ser
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    RETURN QUERY SELECT p.id_proyecto_servicio, p.proyecto_codigo, p.id_servicio, p.costo, p.fecha_ejecucion, p.estado, p.fotografo_documento FROM proyecto_servicio p;
+    RETURN QUERY
+    SELECT p.id_proyecto_servicio, p.proyecto_codigo, p.id_servicio, p.costo::numeric,
+           p.fecha_ejecucion, p.estado::character varying, p.fotografo_documento
+    FROM proyecto_servicio p;
 END;
 $$;
 
@@ -794,7 +1262,11 @@ CREATE FUNCTION public.listar_proyectos() RETURNS TABLE(codigo character varying
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    RETURN QUERY SELECT p.codigo, p.id_propiedad, p.disenadora_documento, p.fecha_solicitud, p.fecha_visita, p.fecha_inicio, p.fecha_fin, p.estado, p.presupuesto, p.costo_final, p.prioridad, p.observaciones FROM proyecto p;
+    RETURN QUERY
+    SELECT p.codigo, p.id_propiedad, p.disenadora_documento, p.fecha_solicitud, p.fecha_visita,
+           p.fecha_inicio, p.fecha_fin, p.estado::character varying, p.presupuesto::numeric, p.costo_final::numeric,
+           p.prioridad::character varying, p.observaciones
+    FROM proyecto p;
 END;
 $$;
 
@@ -805,11 +1277,13 @@ ALTER FUNCTION public.listar_proyectos() OWNER TO postgres;
 -- Name: listar_servicios(); Type: FUNCTION; Schema: public; Owner: postgres
 --
 
-CREATE FUNCTION public.listar_servicios() RETURNS TABLE(id_servicio integer, nombre character varying, categoria character varying, precio_base numeric, duracion_estimada_dias smallint)
+CREATE FUNCTION public.listar_servicios() RETURNS TABLE(id_servicio integer, nombre character varying, categoria character varying, precio_base numeric, duracion_estimada_dias integer)
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    RETURN QUERY SELECT s.id_servicio, s.nombre, s.categoria, s.precio_base, s.duracion_estimada_dias FROM servicio s;
+    RETURN QUERY
+    SELECT s.id_servicio, s.nombre, s.categoria::character varying, s.precio_base::numeric, s.duracion_estimada_dias::integer
+    FROM servicio s;
 END;
 $$;
 
@@ -849,11 +1323,11 @@ SET default_table_access_method = heap;
 CREATE TABLE public.articulo (
     id_articulo integer NOT NULL,
     nombre character varying(100) NOT NULL,
-    categoria character varying(30),
-    ambiente character varying(50),
+    categoria public.categoria_articulo_enum,
+    ambiente public.ambiente_articulo_enum,
     cantidad integer DEFAULT 1 NOT NULL,
     precio_unitario numeric(12,0),
-    estado_compra character varying(20),
+    estado_compra public.estado_compra_articulo_enum,
     id_proyecto_servicio integer NOT NULL,
     proveedor_nit character varying(20)
 );
@@ -889,7 +1363,7 @@ ALTER SEQUENCE public.articulo_id_articulo_seq OWNED BY public.articulo.id_artic
 
 CREATE TABLE public.cliente (
     documento character varying(20) NOT NULL,
-    tipo_documento character varying(10) NOT NULL,
+    tipo_documento public.tipo_documento_enum NOT NULL,
     nombre character varying(50) NOT NULL,
     apellido character varying(50) NOT NULL,
     tipo_cliente character varying(20) NOT NULL,
@@ -948,7 +1422,7 @@ CREATE TABLE public.disenadora (
     documento character varying(20) NOT NULL,
     nombre character varying(50) NOT NULL,
     apellido character varying(50) NOT NULL,
-    especialidad character varying(50),
+    especialidad public.especialidad_disenadora_enum,
     telefono character varying(15),
     email character varying(100),
     fecha_ingreso date,
@@ -982,10 +1456,10 @@ CREATE TABLE public.pago (
     numero_factura character varying(20) NOT NULL,
     proyecto_codigo character varying(20) NOT NULL,
     monto numeric(15,0) NOT NULL,
-    metodo character varying(20),
+    metodo public.metodo_pago_enum,
     fecha date,
-    tipo character varying(15),
-    estado character varying(15)
+    tipo public.tipo_pago_enum,
+    estado public.estado_pago_enum
 );
 
 
@@ -1000,14 +1474,14 @@ CREATE TABLE public.propiedad (
     direccion character varying(100) NOT NULL,
     ciudad character varying(50) NOT NULL,
     barrio character varying(50),
-    tipo character varying(30) NOT NULL,
+    tipo public.tipo_propiedad_enum NOT NULL,
     m2 numeric(8,2),
     habitaciones smallint,
     banos smallint,
     estrato smallint,
-    estado character varying(20),
+    estado public.estado_propiedad_enum,
     amoblada boolean,
-    objetivo character varying(20),
+    objetivo public.objetivo_propiedad_enum,
     valor_estimado numeric(15,0),
     cliente_documento character varying(20) NOT NULL
 );
@@ -1044,7 +1518,7 @@ ALTER SEQUENCE public.propiedad_id_propiedad_seq OWNED BY public.propiedad.id_pr
 CREATE TABLE public.proveedor (
     nit character varying(20) NOT NULL,
     nombre character varying(100) NOT NULL,
-    categoria character varying(50),
+    categoria public.categoria_proveedor_enum,
     ciudad character varying(50),
     telefono character varying(15),
     email character varying(100),
@@ -1067,10 +1541,10 @@ CREATE TABLE public.proyecto (
     fecha_visita date,
     fecha_inicio date,
     fecha_fin date,
-    estado character varying(20) NOT NULL,
+    estado public.estado_proyecto_enum NOT NULL,
     presupuesto numeric(15,0),
     costo_final numeric(15,0),
-    prioridad character varying(10),
+    prioridad public.prioridad_proyecto_enum,
     observaciones text
 );
 
@@ -1087,7 +1561,7 @@ CREATE TABLE public.proyecto_servicio (
     id_servicio integer NOT NULL,
     costo numeric(12,0),
     fecha_ejecucion date,
-    estado character varying(20),
+    estado public.estado_proyecto_servicio_enum,
     fotografo_documento character varying(20)
 );
 
@@ -1123,7 +1597,7 @@ ALTER SEQUENCE public.proyecto_servicio_id_proyecto_servicio_seq OWNED BY public
 CREATE TABLE public.servicio (
     id_servicio integer NOT NULL,
     nombre character varying(50) NOT NULL,
-    categoria character varying(30),
+    categoria public.categoria_servicio_enum,
     precio_base numeric(12,0) NOT NULL,
     duracion_estimada_dias smallint
 );
@@ -1193,9 +1667,9 @@ ALTER TABLE ONLY public.servicio ALTER COLUMN id_servicio SET DEFAULT nextval('p
 --
 
 COPY public.articulo (id_articulo, nombre, categoria, ambiente, cantidad, precio_unitario, estado_compra, id_proyecto_servicio, proveedor_nit) FROM stdin;
-1	Sofá Minimalista 3 Cuerpos	Mobiliario	Sala	5	450	COMPRADO	1	0991234567001
-2	Mesa de Comedor Vidrio	Mobiliario	Comedor	3	220	COMPRADO	1	0991234567001
-3	Alfombra Geométrica	Textiles	Sala	10	85	COMPRADO	3	1791234567001
+1	Sofá Minimalista 3 Cuerpos	Mueble	Sala	5	450	COMPRADO	1	0991234567001
+2	Mesa de Comedor Vidrio	Mueble	Comedor	3	220	COMPRADO	1	0991234567001
+3	Alfombra Geométrica	Textil	Sala	10	85	COMPRADO	3	1791234567001
 \.
 
 
@@ -1204,9 +1678,9 @@ COPY public.articulo (id_articulo, nombre, categoria, ambiente, cantidad, precio
 --
 
 COPY public.cliente (documento, tipo_documento, nombre, apellido, tipo_cliente, telefono, email, ciudad, direccion, fecha_registro) FROM stdin;
-0912345678	CEDULA	Carlos	Mendoza	Propietario	0991234567	carlos.mendoza@email.com	Guayaquil	Samanes 7 Mz 400	2026-07-01
-1712345678	CEDULA	María	López	Inmobiliaria	0987654321	maria.inmuebles@email.com	Quito	Av. Amazonas y Naciones Unidas	2026-07-11
-0102345678	CEDULA	Juan	Pérez	Inversionista	0971122334	juan.perez@email.com	Cuenca	Calle Larga 10-20	2026-07-21
+0912345678	CÉDULA	Carlos	Mendoza	Propietario	0991234567	carlos.mendoza@email.com	Guayaquil	Samanes 7 Mz 400	2026-07-01
+1712345678	CÉDULA	María	López	Inmobiliaria	0987654321	maria.inmuebles@email.com	Quito	Av. Amazonas y Naciones Unidas	2026-07-11
+0102345678	CÉDULA	Juan	Pérez	Inversionista	0971122334	juan.perez@email.com	Cuenca	Calle Larga 10-20	2026-07-21
 0909987976	CÉDULA	Rafaella	BJGVCJHBHKD	Particular	0987809	ebehgvjchabcjvkAN	Cuenca	Coknewjnvwjvpo	2026-07-31
 0954733200	CÉDULA	Allan	Becerra	Particular	0987808877	becerraallan2005@gmail.com	Cuenca	Coop. 7 lagos	2026-07-31
 \.
@@ -1254,8 +1728,8 @@ COPY public.control_cambio (id_cambio, usuario, fecha, accion, objeto) FROM stdi
 --
 
 COPY public.disenadora (documento, nombre, apellido, especialidad, telefono, email, fecha_ingreso, tarifa_hora) FROM stdin;
-0923456781	Ana	García	Estilo Minimalista	0981112222	ana.diseno@email.com	2025-07-31	45
-1723456782	Sofía	Ramírez	Estilo Clásico	0993334444	sofia.r@email.com	2026-01-12	50
+0923456781	Ana	García	Minimalista	0981112222	ana.diseno@email.com	2025-07-31	45
+1723456782	Sofía	Ramírez	Clásico	0993334444	sofia.r@email.com	2026-01-12	50
 \.
 
 
@@ -1274,9 +1748,9 @@ COPY public.fotografo (documento, nombre, telefono, email, tarifa_sesion, portaf
 --
 
 COPY public.pago (numero_factura, proyecto_codigo, monto, metodo, fecha, tipo, estado) FROM stdin;
-FAC-001	PRJ-2023-001	400	TRANSFERENCIA	2026-07-19	ANTICIPO	PAGADO
-FAC-002	PRJ-2023-003	1000	TARJETA_CREDITO	2026-06-21	ANTICIPO	PAGADO
-FAC-003	PRJ-2023-003	1100	TRANSFERENCIA	2026-07-11	SALDO_FINAL	PAGADO
+FAC-001	PRJ-2023-001	400	Transferencia	2026-07-19	Anticipo	PAGADO
+FAC-002	PRJ-2023-003	1000	Tarjeta Crédito	2026-06-21	Anticipo	PAGADO
+FAC-003	PRJ-2023-003	1100	Transferencia	2026-07-11	Abono	PAGADO
 \.
 
 
@@ -1285,9 +1759,9 @@ FAC-003	PRJ-2023-003	1100	TRANSFERENCIA	2026-07-11	SALDO_FINAL	PAGADO
 --
 
 COPY public.propiedad (id_propiedad, direccion, ciudad, barrio, tipo, m2, habitaciones, banos, estrato, estado, amoblada, objetivo, valor_estimado, cliente_documento) FROM stdin;
-101	Samanes 7 Mz 400 Villa 1	Guayaquil	Samanes	CASA	120.50	3	2	4	DISPONIBLE	f	Vender	85000	0912345678
-102	Av. Amazonas Edificio Zafiro Piso 4	Quito	La Carolina	DEPARTAMENTO	85.00	2	2	5	DISPONIBLE	f	Alquilar	110000	1712345678
-103	Challuabamba Sector Centro	Cuenca	Challuabamba	QUINTA	350.00	4	4	5	DISPONIBLE	t	Vender	250000	0102345678
+101	Samanes 7 Mz 400 Villa 1	Guayaquil	Samanes	Casa	120.50	3	2	4	Disponible	f	Venta	85000	0912345678
+102	Av. Amazonas Edificio Zafiro Piso 4	Quito	La Carolina	Apartamento	85.00	2	2	5	Disponible	f	Arriendo	110000	1712345678
+103	Challuabamba Sector Centro	Cuenca	Challuabamba	Finca	350.00	4	4	5	Disponible	t	Venta	250000	0102345678
 \.
 
 
@@ -1296,8 +1770,8 @@ COPY public.propiedad (id_propiedad, direccion, ciudad, barrio, tipo, m2, habita
 --
 
 COPY public.proveedor (nit, nombre, categoria, ciudad, telefono, email, calificacion) FROM stdin;
-0991234567001	Muebles Express	Mobiliario	Guayaquil	042123456	ventas@muebles.com	4
-1791234567001	DecoHogar	Accesorios	Quito	022987654	info@decohogar.com	5
+0991234567001	Muebles Express	Muebles	Guayaquil	042123456	ventas@muebles.com	4
+1791234567001	DecoHogar	Decoración	Quito	022987654	info@decohogar.com	5
 \.
 
 
@@ -1306,8 +1780,8 @@ COPY public.proveedor (nit, nombre, categoria, ciudad, telefono, email, califica
 --
 
 COPY public.proyecto (codigo, id_propiedad, disenadora_documento, fecha_solicitud, fecha_visita, fecha_inicio, fecha_fin, estado, presupuesto, costo_final, prioridad, observaciones) FROM stdin;
-PRJ-2023-001	101	0923456781	2026-07-16	2026-07-21	2026-07-26	2026-08-02	EN_PROCESO	800	0	ALTA	Cliente urgente por vender.
-PRJ-2023-002	102	1723456782	2026-07-26	2026-07-29	\N	\N	PLANIFICACION	1500	0	MEDIA	Esperando confirmación de presupuesto.
+PRJ-2023-001	101	0923456781	2026-07-16	2026-07-21	2026-07-26	2026-08-02	EN_EJECUCION	800	0	ALTA	Cliente urgente por vender.
+PRJ-2023-002	102	1723456782	2026-07-26	2026-07-29	\N	\N	EN_EJECUCION	1500	0	MEDIA	Esperando confirmación de presupuesto.
 PRJ-2023-003	103	0923456781	2026-06-16	2026-06-21	2026-06-26	2026-07-11	FINALIZADO	2000	2100	ALTA	Se vendió en 2 semanas.
 \.
 
@@ -1328,8 +1802,8 @@ COPY public.proyecto_servicio (id_proyecto_servicio, proyecto_codigo, id_servici
 --
 
 COPY public.servicio (id_servicio, nombre, categoria, precio_base, duracion_estimada_dias) FROM stdin;
-1	Staging Básico	Amoblamiento Ligero	500	3
-2	Staging Completo	Amoblamiento Total	1200	7
+1	Staging Básico	Diseño Interior	500	3
+2	Staging Completo	Diseño Interior	1200	7
 3	Fotografía Pro	Fotografía	150	2
 \.
 
@@ -1602,6 +2076,4 @@ ALTER TABLE ONLY public.proyecto_servicio
 --
 -- PostgreSQL database dump complete
 --
-
-\unrestrict RuUuXHr1oZ27wc2uBzZk6abx0aXOR5JZSTbLsTr5XX5ysc7EDSsf9MF6aA4QShg
 

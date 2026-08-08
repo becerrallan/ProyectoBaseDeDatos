@@ -1,6 +1,13 @@
 package org.example.Views;
 
-import com.formdev.flatlaf.FlatClientProperties;
+import javafx.collections.FXCollections;
+import javafx.geometry.Insets;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 import org.example.Controller.ProyectoController;
 import org.example.Model.DAO.DisenadoraDAO;
 import org.example.Model.DAO.PropiedadDAO;
@@ -8,303 +15,229 @@ import org.example.Model.DAO.ProyectoDAO;
 import org.example.Model.Entity.Disenadora;
 import org.example.Model.Entity.Propiedad;
 import org.example.Model.Entity.Proyecto;
+import org.example.Model.Entity.enums.EstadoProyecto;
+import org.example.Model.Entity.enums.PrioridadProyecto;
 
-import javax.swing.*;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
-import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableRowSorter;
-import java.awt.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.List;
-import com.github.lgooddatepicker.components.DatePicker;
 
-public class ProyectoView extends JPanel {
+public class ProyectoView extends GenericCrudView<Proyecto> {
 
-    private ProyectoController proyectoController;
-    private PropiedadDAO propiedadDAO;
-    private DisenadoraDAO disenadoraDAO;
+    private final ProyectoController proyectoController;
+    private final PropiedadDAO propiedadDAO;
+    private final DisenadoraDAO disenadoraDAO;
 
-    private JTable tableProyectos;
-    private DefaultTableModel tableModel;
-    private TableRowSorter<DefaultTableModel> rowSorter;
-    private JTextField txtSearch;
-
-    // Campos del formulario
-    private JTextField txtCodigo;
-    private JComboBox<String> cbIdPropiedad;
-    private JComboBox<String> cbDisenadoraDocumento;
+    private TextField txtCodigo;
+    private ComboBox<String> cbIdPropiedad;
+    private ComboBox<String> cbDisenadoraDocumento;
     private DatePicker dpFechaSolicitud;
     private DatePicker dpFechaVisita;
     private DatePicker dpFechaInicio;
     private DatePicker dpFechaFin;
-    private JComboBox<String> cbEstado;
-    private JTextField txtPresupuesto;
-    private JTextField txtCostoFinal;
-    private JComboBox<String> cbPrioridad;
-    private JTextField txtObservaciones;
+    private ComboBox<EstadoProyecto> cbEstado;
+    private TextField txtPresupuesto;
+    private TextField txtCostoFinal;
+    private ComboBox<PrioridadProyecto> cbPrioridad;
+    private TextField txtObservaciones;
 
-    private JButton btnGuardar;
-    private JButton btnEliminar;
-    private JButton btnLimpiar;
+    private Stage formStage;
 
     public ProyectoView() {
+        super("Gestión de Proyectos", "Administra los proyectos de Home Staging");
         this.proyectoController = new ProyectoController(new ProyectoDAO());
         this.propiedadDAO = new PropiedadDAO();
         this.disenadoraDAO = new DisenadoraDAO();
-        initUI();
+
+        setupColumns();
+        setupActions();
+        crearDialogoFormulario();
         cargarDatosTabla();
     }
 
-    private void initUI() {
-        setLayout(new BorderLayout(15, 15));
-        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-
-        // 1. Header + Buscador Superior
-        JPanel topPanel = createTopPanel();
-        add(topPanel, BorderLayout.NORTH);
-
-        // 2. Formulario Lateral Izquierdo
-        JPanel formPanel = createFormPanel();
-        add(formPanel, BorderLayout.WEST);
-
-        // 3. Tabla Central con los registros
-        JPanel tablePanel = createTablePanel();
-        add(tablePanel, BorderLayout.CENTER);
+    private void setupColumns() {
+        addColumn("CÓDIGO", "codigo");
+        addColumn("PROPIEDAD ID", "idPropiedad");
+        addColumn("DISEÑADORA", "disenadoraDocumento");
+        addColumn("ESTADO", "estado");
+        addColumn("PRESUPUESTO", "presupuesto");
+        addColumn("PRIORIDAD", "prioridad");
     }
 
-    private JPanel createTopPanel() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setOpaque(false);
-
-        JLabel lblTitle = new JLabel("📁 Gestión de Proyectos");
-        lblTitle.setFont(new Font("SansSerif", Font.BOLD, 22));
-
-        txtSearch = new JTextField();
-        txtSearch.setPreferredSize(new Dimension(350, 38));
-        txtSearch.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "🔍 Buscar proyecto...");
-        txtSearch.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, null);
-
-        // Filtro en tiempo real
-        txtSearch.getDocument().addDocumentListener(new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent e) { filter(); }
-            @Override
-            public void removeUpdate(DocumentEvent e) { filter(); }
-            @Override
-            public void changedUpdate(DocumentEvent e) { filter(); }
-
-            private void filter() {
-                String text = txtSearch.getText().trim();
-                if (text.isEmpty()) {
-                    rowSorter.setRowFilter(null);
-                } else {
-                    rowSorter.setRowFilter(RowFilter.regexFilter("(?i)" + text));
-                }
-            }
-        });
-
-        panel.add(lblTitle, BorderLayout.WEST);
-        panel.add(txtSearch, BorderLayout.EAST);
-        return panel;
+    private void setupActions() {
+        setActions(
+            () -> mostrarDialogoFormulario(null),
+            p -> mostrarDialogoFormulario(p),
+            p -> eliminarProyecto(p)
+        );
     }
 
-    private JPanel createFormPanel() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new GridBagLayout());
-        panel.setPreferredSize(new Dimension(350, 0));
-        panel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createTitledBorder(" Datos del Proyecto "),
-                BorderFactory.createEmptyBorder(10, 10, 10, 10)
-        ));
-        panel.putClientProperty(FlatClientProperties.STYLE, "arc: 12");
+    @Override
+    protected boolean matchItem(Proyecto p, String filter) {
+        if (p.getCodigo().toLowerCase().contains(filter)) return true;
+        if (p.getEstado() != null && p.getEstado().name().toLowerCase().contains(filter)) return true;
+        if (p.getPrioridad() != null && p.getPrioridad().name().toLowerCase().contains(filter)) return true;
+        if (p.getDisenadoraDocumento() != null && p.getDisenadoraDocumento().toLowerCase().contains(filter)) return true;
+        return false;
+    }
 
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(6, 4, 6, 4);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.gridx = 0;
-        gbc.gridy = 0;
+    private void crearDialogoFormulario() {
+        formStage = new Stage();
+        formStage.initModality(Modality.APPLICATION_MODAL);
+        formStage.setTitle("Formulario de Proyecto");
+        formStage.setResizable(false);
 
-        txtCodigo = new JTextField();
-        cbIdPropiedad = new JComboBox<>();
-        cargarOpcionesPropiedad();
+        GridPane grid = new GridPane();
+        grid.setPadding(new Insets(20));
+        grid.setVgap(12);
+        grid.setHgap(10);
+        grid.setStyle("-fx-background-color: #ffffff;");
 
-        cbDisenadoraDocumento = new JComboBox<>();
-        cargarOpcionesDisenadora();
+        txtCodigo = new TextField();
+        cbIdPropiedad = new ComboBox<>();
+        cargarPropiedadesEnCombo();
 
-        dpFechaSolicitud = new DatePicker();
+        cbDisenadoraDocumento = new ComboBox<>();
+        cargarDisenadorasEnCombo();
 
+        dpFechaSolicitud = new DatePicker(LocalDate.now());
         dpFechaVisita = new DatePicker();
-
         dpFechaInicio = new DatePicker();
-
         dpFechaFin = new DatePicker();
 
-        cbEstado = new JComboBox<>(OpcionesFormulario.ESTADOS_PROYECTO);
-        txtPresupuesto = new JTextField();
-        UIUtils.aplicarFiltroDecimal(txtPresupuesto);
-        txtCostoFinal = new JTextField();
-        UIUtils.aplicarFiltroDecimal(txtCostoFinal);
-        cbPrioridad = new JComboBox<>(OpcionesFormulario.PRIORIDADES_PROYECTO);
-        txtObservaciones = new JTextField();
+        cbEstado = new ComboBox<>(FXCollections.observableArrayList(EstadoProyecto.values()));
+        txtPresupuesto = new TextField();
+        txtCostoFinal = new TextField();
+        cbPrioridad = new ComboBox<>(FXCollections.observableArrayList(PrioridadProyecto.values()));
+        txtObservaciones = new TextField();
 
-        addFormField(panel, gbc, "Código:", txtCodigo);
-        addFormField(panel, gbc, "Propiedad:", cbIdPropiedad);
-        addFormField(panel, gbc, "Diseñadora:", cbDisenadoraDocumento);
-        addFormField(panel, gbc, "Fecha Solicitud:", dpFechaSolicitud);
-        addFormField(panel, gbc, "Fecha Visita:", dpFechaVisita);
-        addFormField(panel, gbc, "Fecha Inicio:", dpFechaInicio);
-        addFormField(panel, gbc, "Fecha Fin:", dpFechaFin);
-        addFormField(panel, gbc, "Estado:", cbEstado);
-        addFormField(panel, gbc, "Presupuesto:", txtPresupuesto);
-        addFormField(panel, gbc, "Costo Final:", txtCostoFinal);
-        addFormField(panel, gbc, "Prioridad:", cbPrioridad);
-        addFormField(panel, gbc, "Observaciones:", txtObservaciones);
+        UIValidationUtils.ejemplo(txtCodigo, "Ej.: PRY-2024-01");
+        UIValidationUtils.ejemplo(txtPresupuesto, "Ej.: 3500.00");
+        UIValidationUtils.ejemplo(txtCostoFinal, "Ej.: 3200.00 (Opcional)");
+        UIValidationUtils.ejemplo(txtObservaciones, "Ej.: Proyecto urgente para venta rápida.");
 
-        // Botones de Acción
-        JPanel btnPanel = new JPanel(new GridLayout(1, 3, 6, 0));
-        btnPanel.setOpaque(false);
+        int row = 0;
+        addFormField(grid, "Código Proyecto *:", txtCodigo, row++);
+        addFormField(grid, "Propiedad *:", cbIdPropiedad, row++);
+        addFormField(grid, "Diseñadora *:", cbDisenadoraDocumento, row++);
+        addFormField(grid, "Fecha Solicitud *:", dpFechaSolicitud, row++);
+        addFormField(grid, "Fecha Visita:", dpFechaVisita, row++);
+        addFormField(grid, "Fecha Inicio:", dpFechaInicio, row++);
+        addFormField(grid, "Fecha Fin:", dpFechaFin, row++);
+        addFormField(grid, "Estado *:", cbEstado, row++);
+        addFormField(grid, "Presupuesto *:", txtPresupuesto, row++);
+        addFormField(grid, "Costo Final:", txtCostoFinal, row++);
+        addFormField(grid, "Prioridad *:", cbPrioridad, row++);
+        addFormField(grid, "Observaciones:", txtObservaciones, row++);
 
-        btnGuardar = new JButton("Guardar");
-        btnGuardar.putClientProperty(FlatClientProperties.STYLE, "background: #27ae60; foreground: #ffffff; bold: true");
-        btnGuardar.addActionListener(e -> guardarProyecto());
+        HBox btnBox = new HBox(10);
+        btnBox.setPadding(new Insets(15, 0, 0, 0));
+        
+        Button btnCancelar = new Button("Cancelar");
+        btnCancelar.setStyle("-fx-background-color: #7f8c8d; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
+        btnCancelar.setOnAction(e -> formStage.close());
+        
+        Button btnGuardar = new Button("Guardar");
+        btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
+        btnGuardar.setOnAction(e -> guardarProyecto());
+        UIValidationUtils.desactivarSiIncompleto(btnGuardar, txtCodigo.textProperty(), cbIdPropiedad.valueProperty(),
+                cbDisenadoraDocumento.valueProperty(), dpFechaSolicitud.valueProperty(), cbEstado.valueProperty(),
+                txtPresupuesto.textProperty(), cbPrioridad.valueProperty());
 
-        btnEliminar = new JButton("Eliminar");
-        btnEliminar.putClientProperty(FlatClientProperties.STYLE, "background: #c0392b; foreground: #ffffff; bold: true");
-        btnEliminar.addActionListener(e -> eliminarProyecto());
+        btnBox.getChildren().addAll(btnCancelar, btnGuardar);
+        grid.add(btnBox, 0, row, 2, 1);
 
-        btnLimpiar = new JButton("Limpiar");
-        btnLimpiar.addActionListener(e -> limpiarFormulario());
-
-        btnPanel.add(btnGuardar);
-        btnPanel.add(btnEliminar);
-        btnPanel.add(btnLimpiar);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 2;
-        gbc.insets = new Insets(15, 4, 6, 4);
-        panel.add(btnPanel, gbc);
-
-        return panel;
+        ScrollPane scroll = new ScrollPane(grid);
+        scroll.setFitToWidth(true);
+        scroll.setPrefHeight(550);
+        scroll.setStyle("-fx-background-color: #ffffff;");
+        
+        Scene scene = new Scene(scroll, 450, 550);
+        formStage.setScene(scene);
     }
 
-    private void addFormField(JPanel panel, GridBagConstraints gbc, String labelText, JComponent comp) {
-        gbc.gridwidth = 1;
-        gbc.weightx = 0.35;
-        JLabel label = new JLabel(labelText);
-        label.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        panel.add(label, gbc);
-
-        gbc.gridx = 1;
-        gbc.weightx = 0.65;
-        panel.add(comp, gbc);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-    }
-
-    private void cargarOpcionesPropiedad() {
-        cbIdPropiedad.removeAllItems();
-        List<Propiedad> propiedades = propiedadDAO.listarPropiedades();
-        if (propiedades != null) {
-            for (Propiedad p : propiedades) {
-                cbIdPropiedad.addItem(p.getIdPropiedad() + " - " + p.getDireccion());
-            }
+    private void addFormField(GridPane grid, String label, Control control, int row) {
+        Label lbl = new Label(label);
+        lbl.setStyle("-fx-font-size: 13px;");
+        control.setPrefWidth(280);
+        if (control instanceof TextField || control instanceof ComboBox || control instanceof DatePicker) {
+            control.setStyle("-fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: #e5e7eb; -fx-background-color: #ffffff;");
         }
+        grid.add(lbl, 0, row);
+        grid.add(control, 1, row);
     }
 
-    private void cargarOpcionesDisenadora() {
-        cbDisenadoraDocumento.removeAllItems();
-        List<Disenadora> disenadoras = disenadoraDAO.listarDisenadoras();
-        if (disenadoras != null) {
-            for (Disenadora d : disenadoras) {
-                cbDisenadoraDocumento.addItem(d.getDocumento() + " - " + d.getNombre() + " " + d.getApellido());
-            }
+    private void mostrarDialogoFormulario(Proyecto p) {
+        if (p != null) {
+            txtCodigo.setEditable(false);
+            txtCodigo.setText(p.getCodigo());
+            seleccionarEnCombo(cbIdPropiedad, String.valueOf(p.getIdPropiedad()));
+            seleccionarEnCombo(cbDisenadoraDocumento, p.getDisenadoraDocumento());
+            dpFechaSolicitud.setValue(p.getFechaSolicitud());
+            dpFechaVisita.setValue(p.getFechaVisita());
+            dpFechaInicio.setValue(p.getFechaInicio());
+            dpFechaFin.setValue(p.getFechaFin());
+            cbEstado.setValue(p.getEstado());
+            txtPresupuesto.setText(p.getPresupuesto() != null ? p.getPresupuesto().toString() : "");
+            txtCostoFinal.setText(p.getCostoFinal() != null ? p.getCostoFinal().toString() : "");
+            cbPrioridad.setValue(p.getPrioridad());
+            txtObservaciones.setText(p.getObservaciones());
+        } else {
+            txtCodigo.setEditable(true);
+            txtCodigo.clear();
+            cbIdPropiedad.getSelectionModel().selectFirst();
+            cbDisenadoraDocumento.getSelectionModel().selectFirst();
+            dpFechaSolicitud.setValue(LocalDate.now());
+            dpFechaVisita.setValue(null);
+            dpFechaInicio.setValue(null);
+            dpFechaFin.setValue(null);
+            cbEstado.getSelectionModel().selectFirst();
+            txtPresupuesto.clear();
+            txtCostoFinal.clear();
+            cbPrioridad.getSelectionModel().selectFirst();
+            txtObservaciones.clear();
         }
+        if (formStage.getOwner() == null && this.getScene() != null) {
+            formStage.initOwner(this.getScene().getWindow());
+        }
+        formStage.showAndWait();
     }
 
-    private JPanel createTablePanel() {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(BorderFactory.createTitledBorder(" Listado de Proyectos "));
-
-        String[] columnas = {"Código", "ID Propiedad", "Diseñadora", "F. Solicitud", "F. Visita", "F. Inicio", "F. Fin", "Estado", "Presupuesto", "Costo Final", "Prioridad", "Observaciones"};
-        tableModel = new DefaultTableModel(columnas, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-
-        tableProyectos = new JTable(tableModel);
-        tableProyectos.setRowHeight(28);
-        tableProyectos.getTableHeader().setReorderingAllowed(false);
-        tableProyectos.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        tableProyectos.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
-
-        rowSorter = new TableRowSorter<>(tableModel);
-        tableProyectos.setRowSorter(rowSorter);
-
-        // Selección de fila llena el formulario
-        tableProyectos.getSelectionModel().addListSelectionListener(e -> {
-            int selectedRow = tableProyectos.getSelectedRow();
-            if (selectedRow != -1) {
-                int modelRow = tableProyectos.convertRowIndexToModel(selectedRow);
-                txtCodigo.setText(tableModel.getValueAt(modelRow, 0) != null ? tableModel.getValueAt(modelRow, 0).toString() : "");
-                seleccionarItemComboBox(cbIdPropiedad, tableModel.getValueAt(modelRow, 1).toString());
-                seleccionarItemComboBox(cbDisenadoraDocumento, tableModel.getValueAt(modelRow, 2).toString());
-                if (tableModel.getValueAt(modelRow, 3) != null && !tableModel.getValueAt(modelRow, 3).toString().isEmpty()) dpFechaSolicitud.setDate(LocalDate.parse(tableModel.getValueAt(modelRow, 3).toString())); else dpFechaSolicitud.clear();
-                if (tableModel.getValueAt(modelRow, 4) != null && !tableModel.getValueAt(modelRow, 4).toString().isEmpty()) dpFechaVisita.setDate(LocalDate.parse(tableModel.getValueAt(modelRow, 4).toString())); else dpFechaVisita.clear();
-                if (tableModel.getValueAt(modelRow, 5) != null && !tableModel.getValueAt(modelRow, 5).toString().isEmpty()) dpFechaInicio.setDate(LocalDate.parse(tableModel.getValueAt(modelRow, 5).toString())); else dpFechaInicio.clear();
-                if (tableModel.getValueAt(modelRow, 6) != null && !tableModel.getValueAt(modelRow, 6).toString().isEmpty()) dpFechaFin.setDate(LocalDate.parse(tableModel.getValueAt(modelRow, 6).toString())); else dpFechaFin.clear();
-                cbEstado.setSelectedItem(tableModel.getValueAt(modelRow, 7) != null ? tableModel.getValueAt(modelRow, 7).toString() : "");
-                txtPresupuesto.setText(tableModel.getValueAt(modelRow, 8) != null ? tableModel.getValueAt(modelRow, 8).toString() : "");
-                txtCostoFinal.setText(tableModel.getValueAt(modelRow, 9) != null ? tableModel.getValueAt(modelRow, 9).toString() : "");
-                cbPrioridad.setSelectedItem(tableModel.getValueAt(modelRow, 10) != null ? tableModel.getValueAt(modelRow, 10).toString() : "");
-                txtObservaciones.setText(tableModel.getValueAt(modelRow, 11) != null ? tableModel.getValueAt(modelRow, 11).toString() : "");
-            }
-        });
-
-        JScrollPane scrollPane = new JScrollPane(tableProyectos);
-        panel.add(scrollPane, BorderLayout.CENTER);
-
-        return panel;
-    }
-
-    private void seleccionarItemComboBox(JComboBox<String> comboBox, String prefix) {
-        if (prefix == null || prefix.isEmpty()) return;
-        for (int i = 0; i < comboBox.getItemCount(); i++) {
-            String item = comboBox.getItemAt(i);
-            if (item != null && item.startsWith(prefix)) {
-                comboBox.setSelectedIndex(i);
+    private void seleccionarEnCombo(ComboBox<String> combo, String id) {
+        if (id == null) return;
+        for (String item : combo.getItems()) {
+            if (item.startsWith(id)) {
+                combo.setValue(item);
                 return;
             }
         }
     }
 
+    private void cargarPropiedadesEnCombo() {
+        cbIdPropiedad.getItems().clear();
+        List<Propiedad> props = propiedadDAO.listarPropiedad();
+        if (props != null) {
+            for (Propiedad p : props) {
+                cbIdPropiedad.getItems().add(p.getIdPropiedad() + " - " + p.getDireccion() + " (" + p.getCiudad() + ")");
+            }
+        }
+    }
+
+    private void cargarDisenadorasEnCombo() {
+        cbDisenadoraDocumento.getItems().clear();
+        List<Disenadora> disenadoras = disenadoraDAO.listarDisenadoras();
+        if (disenadoras != null) {
+            for (Disenadora d : disenadoras) {
+                cbDisenadoraDocumento.getItems().add(d.getDocumento() + " - " + d.getNombre() + " " + d.getApellido());
+            }
+        }
+    }
+
     private void cargarDatosTabla() {
-        tableModel.setRowCount(0);
         try {
-            List<Proyecto> proyectos = proyectoController.listarProyectos();
+            var proyectos = proyectoController.listarProyectos();
             if (proyectos != null) {
-                for (Proyecto p : proyectos) {
-                    tableModel.addRow(new Object[]{
-                            p.getCodigo(),
-                            p.getIdPropiedad(),
-                            p.getDisenadoraDocumento(),
-                            p.getFechaSolicitud(),
-                            p.getFechaVisita(),
-                            p.getFechaInicio(),
-                            p.getFechaFin(),
-                            p.getEstado(),
-                            p.getPresupuesto(),
-                            p.getCostoFinal(),
-                            p.getPrioridad(),
-                            p.getObservaciones()
-                    });
-                }
+                setData(FXCollections.observableArrayList(proyectos));
             }
         } catch (Exception e) {
             System.err.println("Error al cargar proyectos: " + e.getMessage());
@@ -312,86 +245,62 @@ public class ProyectoView extends JPanel {
     }
 
     private void guardarProyecto() {
-        if (txtCodigo.getText().trim().isEmpty() || cbIdPropiedad.getSelectedItem() == null || cbDisenadoraDocumento.getSelectedItem() == null) {
-            JOptionPane.showMessageDialog(this, "Por favor complete los campos obligatorios (Código, Propiedad, Diseñadora).", "Atención", JOptionPane.WARNING_MESSAGE);
-            return;
+        if (!UIValidationUtils.identificadorValido(txtCodigo.getText().trim(), 3, 20)) {
+            UIValidationUtils.advertencia("El código debe tener de 3 a 20 letras, números, guiones o guiones bajos."); return;
+        }
+        BigDecimal presupuesto = UIValidationUtils.decimalPositivo(txtPresupuesto.getText());
+        if (presupuesto == null) { UIValidationUtils.advertencia("El presupuesto debe ser mayor que cero."); return; }
+        BigDecimal costoFinal = BigDecimal.ZERO;
+        if (!txtCostoFinal.getText().trim().isEmpty()) {
+            try { costoFinal = new BigDecimal(txtCostoFinal.getText().trim().replace(',', '.')); }
+            catch (NumberFormatException e) { UIValidationUtils.advertencia("El costo final no es válido."); return; }
+            if (costoFinal.signum() < 0) { UIValidationUtils.advertencia("El costo final no puede ser negativo."); return; }
+        }
+        if (!UIValidationUtils.fechasEnOrden(dpFechaSolicitud.getValue(), dpFechaVisita.getValue(),
+                dpFechaInicio.getValue(), dpFechaFin.getValue())) {
+            UIValidationUtils.advertencia("Las fechas deben cumplir: solicitud ≤ visita ≤ inicio ≤ fin."); return;
         }
 
-        try {
-            String codigo = txtCodigo.getText().trim();
-            int idPropiedad = Integer.parseInt(((String) cbIdPropiedad.getSelectedItem()).split(" - ")[0]);
-            String disenadoraDoc = ((String) cbDisenadoraDocumento.getSelectedItem()).split(" - ")[0];
-            
-            LocalDate fSolicitud = dpFechaSolicitud.getDate();
-            LocalDate fVisita = dpFechaVisita.getDate();
-            LocalDate fInicio = dpFechaInicio.getDate();
-            LocalDate fFin = dpFechaFin.getDate();
+        String propSel = cbIdPropiedad.getValue().split(" - ")[0];
+        String disSel = cbDisenadoraDocumento.getValue() != null ? cbDisenadoraDocumento.getValue().split(" - ")[0] : null;
 
-            String estado = cbEstado.getSelectedItem().toString();
-            BigDecimal presupuesto = txtPresupuesto.getText().trim().isEmpty() ? BigDecimal.ZERO : new BigDecimal(txtPresupuesto.getText().trim());
-            BigDecimal costoFinal = txtCostoFinal.getText().trim().isEmpty() ? BigDecimal.ZERO : new BigDecimal(txtCostoFinal.getText().trim());
-            String prioridad = cbPrioridad.getSelectedItem().toString();
-            String observaciones = txtObservaciones.getText().trim();
+        Proyecto p = new Proyecto();
+        p.setCodigo(txtCodigo.getText().trim());
+        p.setIdPropiedad(Integer.parseInt(propSel));
+        p.setDisenadoraDocumento(disSel);
+        p.setFechaSolicitud(dpFechaSolicitud.getValue());
+        p.setFechaVisita(dpFechaVisita.getValue());
+        p.setFechaInicio(dpFechaInicio.getValue());
+        p.setFechaFin(dpFechaFin.getValue());
+        p.setEstado(cbEstado.getValue());
+        p.setPresupuesto(presupuesto);
+        p.setCostoFinal(costoFinal);
+        p.setPrioridad(cbPrioridad.getValue());
+        p.setObservaciones(txtObservaciones.getText().trim());
 
-            Proyecto proyecto = new Proyecto(codigo, idPropiedad, disenadoraDoc, fSolicitud, fVisita, fInicio, fFin, estado, presupuesto, costoFinal, prioridad, observaciones);
-
-            // Intentamos insertar o actualizar. Para simplicidad, podemos usar actualizar si ya existe o manejarlo por DAO,
-            // pero dado que no hay validación de existencia en la interfaz explícitamente y el código es manual, usamos la UI del ejemplo
-            // En un flujo real habría que verificar si ya existe. Asumimos que insertar sirve. 
-            // Podríamos intentar insertar y si falla actualizar, o usar los métodos del controlador dependiendo del caso de uso
-            boolean exito = proyectoController.insertarProyecto(proyecto);
-            if (!exito) {
-                // Si la inserción falló, probemos con actualización (común si la PK ya existe)
-                exito = proyectoController.actualizarProyecto(proyecto);
-            }
-
-            if (exito) {
-                JOptionPane.showMessageDialog(this, "Proyecto guardado con éxito.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
-                limpiarFormulario();
-                cargarDatosTabla();
-            } else {
-                JOptionPane.showMessageDialog(this, "Error al guardar el proyecto en la base de datos.", "Error", JOptionPane.ERROR_MESSAGE);
-            }
-        } catch (DateTimeParseException e) {
-            JOptionPane.showMessageDialog(this, "Formato de fecha inválido. Utilice YYYY-MM-DD.", "Error", JOptionPane.ERROR_MESSAGE);
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Por favor ingrese valores numéricos válidos en presupuesto y costo.", "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    private void eliminarProyecto() {
-        String codigo = txtCodigo.getText().trim();
-        if (codigo.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Seleccione o ingrese un código de proyecto a eliminar.", "Atención", JOptionPane.WARNING_MESSAGE);
-            return;
+        boolean exito;
+        if (txtCodigo.isEditable()) {
+            exito = proyectoController.insertarProyecto(p);
+        } else {
+            exito = proyectoController.actualizarProyecto(p);
         }
 
-        int confirm = JOptionPane.showConfirmDialog(this, "¿Está seguro de eliminar el proyecto con código: " + codigo + "?", "Confirmar Eliminación", JOptionPane.YES_NO_OPTION);
-        if (confirm == JOptionPane.YES_OPTION) {
-            boolean exito = proyectoController.eliminarProyecto(codigo);
-            if (exito) {
-                JOptionPane.showMessageDialog(this, "Proyecto eliminado exitosamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
-                limpiarFormulario();
-                cargarDatosTabla();
-            } else {
-                JOptionPane.showMessageDialog(this, "No se pudo eliminar el proyecto.", "Error", JOptionPane.ERROR_MESSAGE);
-            }
+        if (exito) {
+            formStage.close();
+            cargarDatosTabla();
+            UIValidationUtils.exito("Proyecto guardado correctamente.");
+        } else {
+            UIValidationUtils.error("No se pudo guardar el proyecto. Verifique que el código no esté duplicado.");
         }
     }
 
-    private void limpiarFormulario() {
-        txtCodigo.setText("");
-        if (cbIdPropiedad.getItemCount() > 0) cbIdPropiedad.setSelectedIndex(0);
-        if (cbDisenadoraDocumento.getItemCount() > 0) cbDisenadoraDocumento.setSelectedIndex(0);
-        dpFechaSolicitud.clear();
-        dpFechaVisita.clear();
-        dpFechaInicio.clear();
-        dpFechaFin.clear();
-        if (cbEstado.getItemCount() > 0) cbEstado.setSelectedIndex(0);
-        txtPresupuesto.setText("");
-        txtCostoFinal.setText("");
-        if (cbPrioridad.getItemCount() > 0) cbPrioridad.setSelectedIndex(0);
-        txtObservaciones.setText("");
-        tableProyectos.clearSelection();
+    private void eliminarProyecto(Proyecto p) {
+        if (!UIValidationUtils.confirmarEliminacion("el proyecto " + p.getCodigo())) return;
+        if (proyectoController.eliminarProyecto(p.getCodigo())) {
+            cargarDatosTabla();
+            UIValidationUtils.exito("Proyecto eliminado correctamente.");
+        } else {
+            UIValidationUtils.error("No se pudo eliminar el proyecto.");
+        }
     }
 }

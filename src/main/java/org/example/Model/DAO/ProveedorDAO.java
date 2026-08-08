@@ -2,6 +2,7 @@ package org.example.Model.DAO;
 
 import org.example.Conexion.ConexionDB;
 import org.example.Model.Entity.Proveedor;
+import org.example.Model.Entity.enums.CategoriaProveedor;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -9,7 +10,7 @@ import java.util.List;
 
 public class ProveedorDAO {
 
-    public List<Proveedor> listarProveedores() {
+    public List<Proveedor> listarProveedor() {
         List<Proveedor> proveedores = new ArrayList<>();
         String sql = "SELECT * FROM listar_proveedores()";
 
@@ -21,7 +22,13 @@ public class ProveedorDAO {
                 Proveedor p = new Proveedor();
                 p.setNit(result.getString("nit"));
                 p.setNombre(result.getString("nombre"));
-                p.setCategoria(result.getString("categoria"));
+
+                String cat = result.getString("categoria");
+                if (cat != null) {
+                    try { p.setCategoria(CategoriaProveedor.valueOf(cat.trim().replace(" ", "_"))); }
+                    catch (Exception e) { p.setCategoria(CategoriaProveedor.Muebles); }
+                }
+
                 p.setCiudad(result.getString("ciudad"));
                 p.setTelefono(result.getString("telefono"));
                 p.setEmail(result.getString("email"));
@@ -36,13 +43,12 @@ public class ProveedorDAO {
 
     public boolean insertarProveedor(Proveedor proveedor) {
         String sql = "CALL insertar_proveedor(?, ?, ?, ?, ?, ?, ?)";
-
         try (Connection conexion = ConexionDB.obtenerConexion();
              CallableStatement stmt = conexion.prepareCall(sql)) {
 
             stmt.setString(1, proveedor.getNit());
             stmt.setString(2, proveedor.getNombre());
-            stmt.setString(3, proveedor.getCategoria());
+            stmt.setString(3, proveedor.getCategoria() != null ? proveedor.getCategoria().name() : CategoriaProveedor.Muebles.name());
             stmt.setString(4, proveedor.getCiudad());
             stmt.setString(5, proveedor.getTelefono());
             stmt.setString(6, proveedor.getEmail());
@@ -59,13 +65,12 @@ public class ProveedorDAO {
 
     public boolean actualizarProveedor(Proveedor proveedor) {
         String sql = "CALL actualizar_proveedor(?, ?, ?, ?, ?, ?, ?)";
-
         try (Connection conexion = ConexionDB.obtenerConexion();
              CallableStatement stmt = conexion.prepareCall(sql)) {
 
             stmt.setString(1, proveedor.getNit());
             stmt.setString(2, proveedor.getNombre());
-            stmt.setString(3, proveedor.getCategoria());
+            stmt.setString(3, proveedor.getCategoria() != null ? proveedor.getCategoria().name() : CategoriaProveedor.Muebles.name());
             stmt.setString(4, proveedor.getCiudad());
             stmt.setString(5, proveedor.getTelefono());
             stmt.setString(6, proveedor.getEmail());
@@ -82,7 +87,6 @@ public class ProveedorDAO {
 
     public boolean eliminarProveedor(String nit) {
         String sql = "CALL eliminar_proveedor(?)";
-
         try (Connection conexion = ConexionDB.obtenerConexion();
              CallableStatement stmt = conexion.prepareCall(sql)) {
 

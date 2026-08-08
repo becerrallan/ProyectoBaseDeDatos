@@ -1,5 +1,9 @@
 package org.example.Model.Entity;
 
+import org.example.Model.Entity.enums.EstadoPago;
+import org.example.Model.Entity.enums.MetodoPago;
+import org.example.Model.Entity.enums.TipoPago;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -7,16 +11,16 @@ public class Pago {
     private String numeroFactura;
     private String proyectoCodigo;
     private BigDecimal monto;
-    private String metodo;
+    private MetodoPago metodo;
     private LocalDate fecha;
-    private String tipo;
-    private String estado;
+    private TipoPago tipo;
+    private EstadoPago estado;
 
     public Pago() {
     }
 
-    public Pago(String numeroFactura, String proyectoCodigo, BigDecimal monto, String metodo,
-                LocalDate fecha, String tipo, String estado) {
+    public Pago(String numeroFactura, String proyectoCodigo, BigDecimal monto, MetodoPago metodo,
+                LocalDate fecha, TipoPago tipo, EstadoPago estado) {
         this.numeroFactura = numeroFactura;
         this.proyectoCodigo = proyectoCodigo;
         this.monto = monto;
@@ -32,10 +36,10 @@ public class Pago {
                 "numeroFactura='" + numeroFactura + '\'' +
                 ", proyectoCodigo='" + proyectoCodigo + '\'' +
                 ", monto=" + monto +
-                ", metodo='" + metodo + '\'' +
+                ", metodo=" + metodo +
                 ", fecha=" + fecha +
-                ", tipo='" + tipo + '\'' +
-                ", estado='" + estado + '\'' +
+                ", tipo=" + tipo +
+                ", estado=" + estado +
                 '}';
     }
 
@@ -63,11 +67,11 @@ public class Pago {
         this.monto = monto;
     }
 
-    public String getMetodo() {
+    public MetodoPago getMetodo() {
         return metodo;
     }
 
-    public void setMetodo(String metodo) {
+    public void setMetodo(MetodoPago metodo) {
         this.metodo = metodo;
     }
 
@@ -79,19 +83,19 @@ public class Pago {
         this.fecha = fecha;
     }
 
-    public String getTipo() {
+    public TipoPago getTipo() {
         return tipo;
     }
 
-    public void setTipo(String tipo) {
+    public void setTipo(TipoPago tipo) {
         this.tipo = tipo;
     }
 
-    public String getEstado() {
+    public EstadoPago getEstado() {
         return estado;
     }
 
-    public void setEstado(String estado) {
+    public void setEstado(EstadoPago estado) {
         this.estado = estado;
     }
 }

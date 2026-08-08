@@ -2,6 +2,7 @@ package org.example.Model.DAO;
 
 import org.example.Conexion.ConexionDB;
 import org.example.Model.Entity.Disenadora;
+import org.example.Model.Entity.enums.EspecialidadDisenadora;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -18,83 +19,83 @@ public class DisenadoraDAO {
              ResultSet result = stmt.executeQuery()) {
 
             while (result.next()) {
-
                 Disenadora d = new Disenadora();
                 d.setDocumento(result.getString("documento"));
                 d.setNombre(result.getString("nombre"));
                 d.setApellido(result.getString("apellido"));
-                d.setEspecialidad(result.getString("especialidad"));
+
+                String esp = result.getString("especialidad");
+                if (esp != null) {
+                    try { d.setEspecialidad(EspecialidadDisenadora.valueOf(esp.trim().replace(" ", "_"))); }
+                    catch (Exception e) { d.setEspecialidad(EspecialidadDisenadora.Minimalista); }
+                }
+
                 d.setTelefono(result.getString("telefono"));
                 d.setEmail(result.getString("email"));
-                d.setFechaIngreso(result.getDate("fecha_ingreso").toLocalDate());
+                
+                Date fechaIng = result.getDate("fecha_ingreso");
+                if (fechaIng != null) {
+                    d.setFechaIngreso(fechaIng.toLocalDate());
+                }
+
                 d.setTarifaHora(result.getInt("tarifa_hora"));
                 disenadoras.add(d);
-
             }
+
         } catch (SQLException e) {
-            System.err.println("Error al listar disenadoras: " + e.getMessage());
+            System.err.println("Error al listar diseñadoras: " + e.getMessage());
         }
         return disenadoras;
     }
 
-
-    public boolean insertarDisenadora(Disenadora disenadora) {
-
-        String sql = "CALL insertardisenadora(?, ?, ?, ?, ?, ?, ?, ?)";
-
+    public boolean insertarDisenadora(Disenadora d) {
+        String sql = "CALL insertar_disenadora(?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conexion = ConexionDB.obtenerConexion();
              CallableStatement stmt = conexion.prepareCall(sql)) {
 
-            stmt.setString(1, disenadora.getDocumento());
-            stmt.setString(2, disenadora.getNombre());
-            stmt.setString(3, disenadora.getApellido());
-            stmt.setString(4, disenadora.getEspecialidad());
-            stmt.setString(5, disenadora.getTelefono());
-            stmt.setString(6, disenadora.getEmail());
-            stmt.setDate(7, Date.valueOf(disenadora.getFechaIngreso()));
-            stmt.setInt(8, disenadora.getTarifaHora());
+            stmt.setString(1, d.getDocumento());
+            stmt.setString(2, d.getNombre());
+            stmt.setString(3, d.getApellido());
+            stmt.setString(4, d.getEspecialidad() != null ? d.getEspecialidad().name() : EspecialidadDisenadora.Minimalista.name());
+            stmt.setString(5, d.getTelefono());
+            stmt.setString(6, d.getEmail());
+            stmt.setDate(7, d.getFechaIngreso() != null ? Date.valueOf(d.getFechaIngreso()) : new Date(System.currentTimeMillis()));
+            stmt.setInt(8, d.getTarifaHora());
 
-            // Ejecutamos el procedimiento
             stmt.execute();
             return true;
 
         } catch (SQLException e) {
-            System.err.println("Error al insertar disenadora: " + e.getMessage());
+            System.err.println("Error al insertar diseñadora: " + e.getMessage());
             return false;
         }
     }
 
-
-    public boolean actualizarDisenadora(Disenadora disenadora) {
-
+    public boolean actualizarDisenadora(Disenadora d) {
         String sql = "CALL actualizar_disenadora(?, ?, ?, ?, ?, ?, ?, ?)";
-
         try (Connection conexion = ConexionDB.obtenerConexion();
              CallableStatement stmt = conexion.prepareCall(sql)) {
 
-            // Asignamos los parámetros respetando el orden del procedimiento
-            stmt.setString(1, disenadora.getDocumento());
-            stmt.setString(2, disenadora.getNombre());
-            stmt.setString(3, disenadora.getApellido());
-            stmt.setString(4, disenadora.getEspecialidad());
-            stmt.setString(5, disenadora.getTelefono());
-            stmt.setString(6, disenadora.getEmail());
-            stmt.setDate(7, Date.valueOf(disenadora.getFechaIngreso()));
-            stmt.setInt(8, disenadora.getTarifaHora());
+            stmt.setString(1, d.getDocumento());
+            stmt.setString(2, d.getNombre());
+            stmt.setString(3, d.getApellido());
+            stmt.setString(4, d.getEspecialidad() != null ? d.getEspecialidad().name() : EspecialidadDisenadora.Minimalista.name());
+            stmt.setString(5, d.getTelefono());
+            stmt.setString(6, d.getEmail());
+            stmt.setDate(7, d.getFechaIngreso() != null ? Date.valueOf(d.getFechaIngreso()) : new Date(System.currentTimeMillis()));
+            stmt.setInt(8, d.getTarifaHora());
 
-            // Ejecutamos el procedimiento
             stmt.execute();
             return true;
 
         } catch (SQLException e) {
-            System.err.println("Error al actualizar disenadora: " + e.getMessage());
+            System.err.println("Error al actualizar diseñadora: " + e.getMessage());
             return false;
         }
     }
-
 
     public boolean eliminarDisenadora(String documento) {
-        String sql = "CALL eliminardisenadora(?)";
+        String sql = "CALL eliminar_disenadora(?)";
         try (Connection conexion = ConexionDB.obtenerConexion();
              CallableStatement stmt = conexion.prepareCall(sql)) {
 
@@ -103,7 +104,7 @@ public class DisenadoraDAO {
             return true;
 
         } catch (SQLException e) {
-            System.err.println("Error al eliminar disenadora: " + e.getMessage());
+            System.err.println("Error al eliminar diseñadora: " + e.getMessage());
             return false;
         }
     }

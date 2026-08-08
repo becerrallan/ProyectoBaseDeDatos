@@ -1,22 +1,23 @@
 package org.example.Model.Entity;
 
+import org.example.Model.Entity.enums.EspecialidadDisenadora;
+
 import java.time.LocalDate;
 
 public class Disenadora {
     private String documento;
     private String nombre;
     private String apellido;
-    private String especialidad;
+    private EspecialidadDisenadora especialidad;
     private String telefono;
     private String email;
     private LocalDate fechaIngreso;
     private int tarifaHora;
 
-    public Disenadora(){
+    public Disenadora() {
     }
 
-
-    public Disenadora(String documento, String nombre, String apellido, String especialidad, String telefono, String email, LocalDate fechaIngreso, int tarifaHora) {
+    public Disenadora(String documento, String nombre, String apellido, EspecialidadDisenadora especialidad, String telefono, String email, LocalDate fechaIngreso, int tarifaHora) {
         this.documento = documento;
         this.nombre = nombre;
         this.apellido = apellido;
@@ -51,11 +52,11 @@ public class Disenadora {
         this.apellido = apellido;
     }
 
-    public String getEspecialidad() {
+    public EspecialidadDisenadora getEspecialidad() {
         return especialidad;
     }
 
-    public void setEspecialidad(String especialidad) {
+    public void setEspecialidad(EspecialidadDisenadora especialidad) {
         this.especialidad = especialidad;
     }
 

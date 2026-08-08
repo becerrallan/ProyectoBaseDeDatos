@@ -1,349 +1,321 @@
 package org.example.Views;
 
-import com.formdev.flatlaf.FlatClientProperties;
+import javafx.collections.FXCollections;
+import javafx.geometry.Insets;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 import org.example.Controller.ClienteController;
 import org.example.Model.DAO.ClienteDAO;
 import org.example.Model.Entity.Cliente;
-import org.example.Model.Entity.TipoCliente;
+import org.example.Model.Entity.enums.TipoCliente;
+import org.example.Model.Entity.enums.TipoDocumento;
 
-import javax.swing.*;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
-import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableRowSorter;
-import java.awt.*;
 import java.time.LocalDate;
-import java.util.List;
 
-public class ClienteView extends JPanel {
+public class ClienteView extends GenericCrudView<Cliente> {
 
-    private ClienteController clienteController;
+    private final ClienteController clienteController;
 
-    private JTable tableClientes;
-    private DefaultTableModel tableModel;
-    private TableRowSorter<DefaultTableModel> rowSorter;
-    private JTextField txtSearch;
+    private TextField txtDocumento;
+    private ComboBox<TipoDocumento> cbTipoDocumento;
+    private TextField txtNombre;
+    private TextField txtApellido;
+    private ComboBox<TipoCliente> cbTipoCliente;
+    private TextField txtTelefono;
+    private TextField txtEmail;
+    private ComboBox<String> cbProvincia;
+    private ComboBox<String> cbCiudad;
+    private TextField txtDireccion;
 
-    // Campos del formulario
-    private JTextField txtDocumento;
-    private JComboBox<String> cbTipoDocumento;
-    private JTextField txtNombre;
-    private JTextField txtApellido;
-    private JComboBox<TipoCliente> cbTipoCliente;
-    private JTextField txtTelefono;
-    private JTextField txtEmail;
-    private JComboBox<String> cbProvincia;
-    private JComboBox<String> cbCiudad;
-    private JTextField txtDireccion;
-
-    private JButton btnGuardar;
-    private JButton btnEliminar;
-    private JButton btnLimpiar;
+    private Stage formStage;
+    private Cliente clienteEnEdicion;
 
     public ClienteView() {
+        super("Gestión de Clientes", "Ver, buscar y administrar registros");
         this.clienteController = new ClienteController(new ClienteDAO());
-        initUI();
+
+        setupColumns();
+        setupActions();
+        crearDialogoFormulario();
         cargarDatosTabla();
     }
 
-    private void initUI() {
-        setLayout(new BorderLayout(15, 15));
-        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-
-        // 1. Header + Buscador Superior
-        JPanel topPanel = createTopPanel();
-        add(topPanel, BorderLayout.NORTH);
-
-        // 2. Formulario Lateral Izquierdo
-        JPanel formPanel = createFormPanel();
-        add(formPanel, BorderLayout.WEST);
-
-        // 3. Tabla Central con los registros
-        JPanel tablePanel = createTablePanel();
-        add(tablePanel, BorderLayout.CENTER);
+    private void setupColumns() {
+        addColumn("DOCUMENTO", "documento");
+        addColumn("NOMBRE", "nombre");
+        addColumn("APELLIDO", "apellido");
+        addColumn("TIPO CLIENTE", "tipoCliente");
+        addColumn("TELÉFONO", "telefono");
     }
 
-    private JPanel createTopPanel() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setOpaque(false);
-
-        JLabel lblTitle = new JLabel("👥 Gestión de Clientes");
-        lblTitle.setFont(new Font("SansSerif", Font.BOLD, 22));
-
-        txtSearch = new JTextField();
-        txtSearch.setPreferredSize(new Dimension(350, 38));
-        txtSearch.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "🔍 Buscar cliente por nombre, documento o email...");
-        txtSearch.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, null);
-
-        // Filtro en tiempo real
-        txtSearch.getDocument().addDocumentListener(new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent e) { filter(); }
-            @Override
-            public void removeUpdate(DocumentEvent e) { filter(); }
-            @Override
-            public void changedUpdate(DocumentEvent e) { filter(); }
-
-            private void filter() {
-                String text = txtSearch.getText().trim();
-                if (text.isEmpty()) {
-                    rowSorter.setRowFilter(null);
-                } else {
-                    rowSorter.setRowFilter(RowFilter.regexFilter("(?i)" + text));
-                }
-            }
-        });
-
-        panel.add(lblTitle, BorderLayout.WEST);
-        panel.add(txtSearch, BorderLayout.EAST);
-        return panel;
+    private void setupActions() {
+        setActions(
+            () -> mostrarDialogoFormulario(null),
+            cliente -> mostrarDialogoFormulario(cliente),
+            cliente -> eliminarCliente(cliente)
+        );
     }
 
-    private JPanel createFormPanel() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new GridBagLayout());
-        panel.setPreferredSize(new Dimension(320, 0));
-        panel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createTitledBorder(" Datos del Cliente "),
-                BorderFactory.createEmptyBorder(10, 10, 10, 10)
-        ));
-        panel.putClientProperty(FlatClientProperties.STYLE, "arc: 12");
-
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(6, 4, 6, 4);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-
-        txtDocumento = new JTextField();
-        cbTipoDocumento = new JComboBox<>(OpcionesFormulario.TIPOS_DOCUMENTO);
-        txtNombre = new JTextField();
-        txtApellido = new JTextField();
-        cbTipoCliente = new JComboBox<>(TipoCliente.values());
-        txtTelefono = new JTextField();
-        UIUtils.aplicarFiltroNumerico(txtTelefono);
-        txtEmail = new JTextField();
-        txtDireccion = new JTextField();
-
-        // Cascada Provincia → Ciudad
-        cbProvincia = new JComboBox<>(OpcionesFormulario.getProvincias());
-        cbCiudad = new JComboBox<>();
-        cbProvincia.addActionListener(e -> {
-            String provinciaSeleccionada = (String) cbProvincia.getSelectedItem();
-            cbCiudad.removeAllItems();
-            if (provinciaSeleccionada != null) {
-                for (String ciudad : OpcionesFormulario.getCiudadesPorProvincia(provinciaSeleccionada)) {
-                    cbCiudad.addItem(ciudad);
-                }
-            }
-        });
-        // Cargar ciudades de la primera provincia por defecto
-        cbProvincia.setSelectedIndex(0);
-
-        addFormField(panel, gbc, "Nº Documento:", txtDocumento);
-        addFormField(panel, gbc, "Tipo Doc:", cbTipoDocumento);
-        addFormField(panel, gbc, "Nombre:", txtNombre);
-        addFormField(panel, gbc, "Apellido:", txtApellido);
-        addFormField(panel, gbc, "Tipo Cliente:", cbTipoCliente);
-        addFormField(panel, gbc, "Teléfono:", txtTelefono);
-        addFormField(panel, gbc, "Email:", txtEmail);
-        addFormField(panel, gbc, "Provincia:", cbProvincia);
-        addFormField(panel, gbc, "Ciudad:", cbCiudad);
-        addFormField(panel, gbc, "Dirección:", txtDireccion);
-
-        // Botones de Acción
-        JPanel btnPanel = new JPanel(new GridLayout(1, 3, 6, 0));
-        btnPanel.setOpaque(false);
-
-        btnGuardar = new JButton("Guardar");
-        btnGuardar.putClientProperty(FlatClientProperties.STYLE, "background: #27ae60; foreground: #ffffff; bold: true");
-        btnGuardar.addActionListener(e -> guardarCliente());
-
-        btnEliminar = new JButton("Eliminar");
-        btnEliminar.putClientProperty(FlatClientProperties.STYLE, "background: #c0392b; foreground: #ffffff; bold: true");
-        btnEliminar.addActionListener(e -> eliminarCliente());
-
-        btnLimpiar = new JButton("Limpiar");
-        btnLimpiar.addActionListener(e -> limpiarFormulario());
-
-        btnPanel.add(btnGuardar);
-        btnPanel.add(btnEliminar);
-        btnPanel.add(btnLimpiar);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 2;
-        gbc.insets = new Insets(15, 4, 6, 4);
-        panel.add(btnPanel, gbc);
-
-        return panel;
+    @Override
+    protected boolean matchItem(Cliente item, String lowerCaseFilter) {
+        if (item.getDocumento().toLowerCase().contains(lowerCaseFilter)) return true;
+        if (item.getNombre().toLowerCase().contains(lowerCaseFilter)) return true;
+        if (item.getApellido().toLowerCase().contains(lowerCaseFilter)) return true;
+        return false;
     }
 
-    private void addFormField(JPanel panel, GridBagConstraints gbc, String labelText, JComponent comp) {
-        gbc.gridwidth = 1;
-        gbc.weightx = 0.3;
-        JLabel label = new JLabel(labelText);
-        label.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        panel.add(label, gbc);
+    private void crearDialogoFormulario() {
+        formStage = new Stage();
+        formStage.initModality(Modality.APPLICATION_MODAL);
+        formStage.setTitle("Formulario de Cliente");
+        formStage.setResizable(false);
 
-        gbc.gridx = 1;
-        gbc.weightx = 0.7;
-        panel.add(comp, gbc);
+        GridPane grid = new GridPane();
+        grid.setPadding(new Insets(20));
+        grid.setVgap(15);
+        grid.setHgap(10);
+        grid.setStyle("-fx-background-color: #ffffff;");
 
-        gbc.gridx = 0;
-        gbc.gridy++;
+        txtDocumento = new TextField();
+        cbTipoDocumento = new ComboBox<>(FXCollections.observableArrayList(TipoDocumento.values()));
+        txtNombre = new TextField();
+        txtApellido = new TextField();
+        cbTipoCliente = new ComboBox<>(FXCollections.observableArrayList(TipoCliente.values()));
+        txtTelefono = new TextField();
+        txtEmail = new TextField();
+        txtDireccion = new TextField();
+
+        aplicarRestriccionesDeEntrada();
+        UIValidationUtils.ejemplo(txtDocumento, "Ej.: 0912345678");
+        UIValidationUtils.ejemplo(txtNombre, "Ej.: María");
+        UIValidationUtils.ejemplo(txtApellido, "Ej.: López");
+        UIValidationUtils.ejemplo(txtTelefono, "Ej.: 0987654321");
+        UIValidationUtils.ejemplo(txtEmail, "Ej.: nombre@correo.com");
+        UIValidationUtils.ejemplo(txtDireccion, "Ej.: Av. Principal 123");
+
+        cbProvincia = new ComboBox<>(FXCollections.observableArrayList(UbicacionEcuador.getProvincias()));
+        cbCiudad = new ComboBox<>();
+
+        cbProvincia.setOnAction(e -> cargarCiudadesDeProvinciaSeleccionada());
+
+        int row = 0;
+        addFormField(grid, "Número de Documento *:", txtDocumento, row++);
+        addFormField(grid, "Tipo de Documento *:", cbTipoDocumento, row++);
+        addFormField(grid, "Nombre *:", txtNombre, row++);
+        addFormField(grid, "Apellido *:", txtApellido, row++);
+        addFormField(grid, "Tipo de Cliente *:", cbTipoCliente, row++);
+        addFormField(grid, "Teléfono:", txtTelefono, row++);
+        addFormField(grid, "Correo Electrónico:", txtEmail, row++);
+        addFormField(grid, "Provincia *:", cbProvincia, row++);
+        addFormField(grid, "Ciudad *:", cbCiudad, row++);
+        addFormField(grid, "Dirección:", txtDireccion, row++);
+
+        HBox btnBox = new HBox(10);
+        btnBox.setPadding(new Insets(15, 0, 0, 0));
+
+        Button btnCancelar = new Button("Cancelar");
+        btnCancelar.setStyle("-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-background-radius: 5;");
+        btnCancelar.setOnAction(e -> formStage.close());
+
+        Button btnGuardar = new Button("Guardar");
+        btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
+        btnGuardar.setOnAction(e -> guardarCliente());
+        UIValidationUtils.desactivarSiIncompleto(btnGuardar,
+                txtDocumento.textProperty(), cbTipoDocumento.valueProperty(), txtNombre.textProperty(),
+                txtApellido.textProperty(), cbTipoCliente.valueProperty(), cbProvincia.valueProperty(), cbCiudad.valueProperty());
+
+        btnBox.getChildren().addAll(btnCancelar, btnGuardar);
+        grid.add(btnBox, 0, row, 2, 1);
+
+        Scene scene = new Scene(grid, 400, 550);
+        formStage.setScene(scene);
     }
 
-    private JPanel createTablePanel() {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(BorderFactory.createTitledBorder(" Listado de Clientes Registrados "));
-
-        String[] columnas = {"Documento", "Tipo Doc", "Nombre", "Apellido", "Tipo Cliente", "Teléfono", "Email", "Ciudad", "Dirección", "Fecha"};
-        tableModel = new DefaultTableModel(columnas, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false; // Tabla no editable directamente
-            }
-        };
-
-        tableClientes = new JTable(tableModel);
-        tableClientes.setRowHeight(28);
-        tableClientes.getTableHeader().setReorderingAllowed(false);
-        tableClientes.setFont(new Font("SansSerif", Font.PLAIN, 13));
-
-        rowSorter = new TableRowSorter<>(tableModel);
-        tableClientes.setRowSorter(rowSorter);
-
-        // Selección de fila llena el formulario
-        tableClientes.getSelectionModel().addListSelectionListener(e -> {
-            int selectedRow = tableClientes.getSelectedRow();
-            if (selectedRow != -1) {
-                int modelRow = tableClientes.convertRowIndexToModel(selectedRow);
-                txtDocumento.setText(tableModel.getValueAt(modelRow, 0).toString());
-                cbTipoDocumento.setSelectedItem(tableModel.getValueAt(modelRow, 1).toString());
-                txtNombre.setText(tableModel.getValueAt(modelRow, 2).toString());
-                txtApellido.setText(tableModel.getValueAt(modelRow, 3).toString());
-                cbTipoCliente.setSelectedItem(TipoCliente.valueOf(tableModel.getValueAt(modelRow, 4).toString()));
-                txtTelefono.setText(tableModel.getValueAt(modelRow, 5).toString());
-                txtEmail.setText(tableModel.getValueAt(modelRow, 6).toString());
-
-                // Intentar seleccionar la ciudad existente en los combos
-                String ciudadExistente = tableModel.getValueAt(modelRow, 7).toString();
-                seleccionarCiudadEnCascada(ciudadExistente);
-
-                txtDireccion.setText(tableModel.getValueAt(modelRow, 8).toString());
-            }
-        });
-
-        JScrollPane scrollPane = new JScrollPane(tableClientes);
-        panel.add(scrollPane, BorderLayout.CENTER);
-
-        return panel;
+    private void addFormField(GridPane grid, String label, Control control, int row) {
+        Label lbl = new Label(label);
+        lbl.setStyle("-fx-font-size: 13px;");
+        control.setPrefWidth(250);
+        if (control instanceof TextField || control instanceof ComboBox) {
+            control.setStyle("-fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: #e5e7eb; -fx-background-color: #ffffff;");
+        }
+        grid.add(lbl, 0, row);
+        grid.add(control, 1, row);
     }
 
-    /**
-     * Busca la ciudad en todos los departamentos y selecciona
-     * automáticamente el departamento y ciudad correspondientes.
-     */
+    private void mostrarDialogoFormulario(Cliente cliente) {
+        clienteEnEdicion = cliente;
+        if (cliente != null) {
+            txtDocumento.setEditable(false);
+            txtDocumento.setText(cliente.getDocumento());
+            cbTipoDocumento.setValue(cliente.getTipoDocumento());
+            txtNombre.setText(cliente.getNombre());
+            txtApellido.setText(cliente.getApellido());
+            cbTipoCliente.setValue(cliente.getTipoCliente());
+            txtTelefono.setText(cliente.getTelefono());
+            txtEmail.setText(cliente.getEmail());
+            seleccionarCiudadEnCascada(cliente.getCiudad());
+            txtDireccion.setText(cliente.getDireccion());
+        } else {
+            txtDocumento.setEditable(true);
+            txtDocumento.clear();
+            cbTipoDocumento.getSelectionModel().selectFirst();
+            txtNombre.clear();
+            txtApellido.clear();
+            cbTipoCliente.getSelectionModel().selectFirst();
+            txtTelefono.clear();
+            txtEmail.clear();
+            cbProvincia.getSelectionModel().selectFirst();
+            cargarCiudadesDeProvinciaSeleccionada();
+            txtDireccion.clear();
+        }
+        if (formStage.getOwner() == null && this.getScene() != null) {
+            formStage.initOwner(this.getScene().getWindow());
+        }
+        formStage.showAndWait();
+    }
+
     private void seleccionarCiudadEnCascada(String ciudad) {
-        for (String prov : OpcionesFormulario.getProvincias()) {
-            for (String c : OpcionesFormulario.getCiudadesPorProvincia(prov)) {
+        if (ciudad == null || ciudad.isEmpty()) return;
+        for (String prov : UbicacionEcuador.getProvincias()) {
+            for (String c : UbicacionEcuador.getCiudadesPorProvincia(prov)) {
                 if (c.equalsIgnoreCase(ciudad)) {
-                    cbProvincia.setSelectedItem(prov);
-                    cbCiudad.setSelectedItem(c);
+                    cbProvincia.setValue(prov);
+                    cbCiudad.setValue(c);
                     return;
                 }
             }
         }
-        // Si no se encontró, seleccionar el primero por defecto
-        cbProvincia.setSelectedIndex(0);
     }
 
     private void cargarDatosTabla() {
-        tableModel.setRowCount(0);
-        try {
-            List<Cliente> clientes = clienteController.obtenerClientes();
-            if (clientes != null) {
-                for (Cliente c : clientes) {
-                    tableModel.addRow(new Object[]{
-                            c.getDocumento(),
-                            c.getTipoDocumento(),
-                            c.getNombre(),
-                            c.getApellido(),
-                            c.getTipoCliente() != null ? c.getTipoCliente().name() : "",
-                            c.getTelefono(),
-                            c.getEmail(),
-                            c.getCiudad(),
-                            c.getDireccion(),
-                            c.getFecha()
-                    });
-                }
+        setData(FXCollections.observableArrayList(clienteController.obtenerClientes()));
+    }
+
+    private void cargarCiudadesDeProvinciaSeleccionada() {
+        String provSeleccionada = cbProvincia.getValue();
+        if (provSeleccionada != null) {
+            String[] ciudades = UbicacionEcuador.getCiudadesPorProvincia(provSeleccionada);
+            cbCiudad.setItems(FXCollections.observableArrayList(ciudades));
+            if (ciudades.length > 0) {
+                cbCiudad.getSelectionModel().selectFirst();
             }
-        } catch (Exception e) {
-            System.err.println("Error al cargar clientes: " + e.getMessage());
+        } else {
+            cbCiudad.getItems().clear();
         }
     }
 
     private void guardarCliente() {
-        if (txtDocumento.getText().trim().isEmpty() || txtNombre.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Por favor complete los campos obligatorios (Documento y Nombre).", "Atención", JOptionPane.WARNING_MESSAGE);
+        String documento = txtDocumento.getText().trim();
+        String email = txtEmail.getText().trim();
+        String telefono = txtTelefono.getText().trim();
+
+        if (documento.length() < 5) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Documento inválido",
+                    "El número de documento debe tener al menos 5 caracteres.");
             return;
         }
 
-        // Ciudad se toma del JComboBox en vez de un JTextField libre
-        String ciudadSeleccionada = cbCiudad.getSelectedItem() != null ? cbCiudad.getSelectedItem().toString() : "";
+        if (!email.isEmpty() && !UIValidationUtils.emailValido(email)) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Correo electrónico inválido",
+                    "Ingrese un correo válido como usuario@dominio.com.");
+            return;
+        }
+
+        if (!telefono.isEmpty() && !UIValidationUtils.telefonoValido(telefono)) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Teléfono inválido",
+                    "El teléfono debe contener entre 7 y 15 dígitos numéricos.");
+            return;
+        }
+
+        boolean docExiste = clienteController.obtenerClientes().stream().anyMatch(c -> c.getDocumento().equals(documento));
+        if (clienteEnEdicion == null && docExiste) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Documento duplicado",
+                    "Ya existe un cliente registrado con el documento " + documento + ".");
+            return;
+        }
 
         Cliente cliente = new Cliente(
-                txtDocumento.getText().trim(),
-                cbTipoDocumento.getSelectedItem().toString(),
+                documento,
+                cbTipoDocumento.getValue(),
                 txtNombre.getText().trim(),
                 txtApellido.getText().trim(),
-                (TipoCliente) cbTipoCliente.getSelectedItem(),
+                cbTipoCliente.getValue(),
                 txtTelefono.getText().trim(),
                 txtEmail.getText().trim(),
-                ciudadSeleccionada,
+                cbCiudad.getValue() != null ? cbCiudad.getValue() : "",
                 txtDireccion.getText().trim(),
-                LocalDate.now()
+                clienteEnEdicion != null && clienteEnEdicion.getFecha() != null
+                        ? clienteEnEdicion.getFecha()
+                        : LocalDate.now()
         );
 
-        boolean exito = clienteController.crearCliente(cliente);
-        if (exito) {
-            JOptionPane.showMessageDialog(this, "Cliente guardado con éxito.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
-            limpiarFormulario();
-            cargarDatosTabla();
+        boolean exito;
+        if (clienteEnEdicion == null) {
+            exito = clienteController.crearCliente(cliente);
         } else {
-            JOptionPane.showMessageDialog(this, "Error al guardar el cliente en la base de datos.", "Error", JOptionPane.ERROR_MESSAGE);
+            exito = clienteController.modificarCliente(cliente);
+        }
+        if (exito) {
+            formStage.close();
+            cargarDatosTabla();
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Operación exitosa",
+                    clienteEnEdicion == null ? "Cliente creado correctamente." : "Cliente actualizado correctamente.");
+        } else {
+            mostrarAlerta(Alert.AlertType.ERROR, "No se pudo guardar",
+                    "La base de datos rechazó la operación. Revise que los datos sean válidos y que la conexión esté activa.");
         }
     }
 
-    private void eliminarCliente() {
-        String doc = txtDocumento.getText().trim();
-        if (doc.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Seleccione o ingrese un número de documento a eliminar.", "Atención", JOptionPane.WARNING_MESSAGE);
-            return;
+    private void aplicarRestriccionesDeEntrada() {
+        txtDocumento.setTextFormatter(new TextFormatter<String>(change ->
+                change.getControlNewText().matches("[A-Za-z0-9-]{0,20}") ? change : null));
+        txtTelefono.setTextFormatter(new TextFormatter<String>(change ->
+                change.getControlNewText().matches("[0-9+ -]{0,15}") ? change : null));
+        txtNombre.setTextFormatter(new TextFormatter<String>(change ->
+                change.getControlNewText().length() <= 50 ? change : null));
+        txtApellido.setTextFormatter(new TextFormatter<String>(change ->
+                change.getControlNewText().length() <= 50 ? change : null));
+        txtEmail.setTextFormatter(new TextFormatter<String>(change ->
+                change.getControlNewText().length() <= 100 ? change : null));
+        txtDireccion.setTextFormatter(new TextFormatter<String>(change ->
+                change.getControlNewText().length() <= 100 ? change : null));
+    }
+
+    private void eliminarCliente(Cliente cliente) {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Confirmar eliminación");
+        confirm.setHeaderText(null);
+        confirm.setContentText("¿Está seguro de eliminar al cliente " + cliente.getNombre() + " " + cliente.getApellido() + "?");
+        if (this.getScene() != null) {
+            confirm.initOwner(this.getScene().getWindow());
         }
 
-        int confirm = JOptionPane.showConfirmDialog(this, "¿Está seguro de eliminar el cliente con documento: " + doc + "?", "Confirmar Eliminación", JOptionPane.YES_NO_OPTION);
-        if (confirm == JOptionPane.YES_OPTION) {
-            boolean exito = clienteController.eliminarCliente(doc);
-            if (exito) {
-                JOptionPane.showMessageDialog(this, "Cliente eliminado exitosamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
-                limpiarFormulario();
-                cargarDatosTabla();
-            } else {
-                JOptionPane.showMessageDialog(this, "No se pudo eliminar el cliente.", "Error", JOptionPane.ERROR_MESSAGE);
+        confirm.showAndWait().ifPresent(response -> {
+            if (response == ButtonType.OK) {
+                if (clienteController.eliminarCliente(cliente.getDocumento())) {
+                    cargarDatosTabla();
+                    mostrarAlerta(Alert.AlertType.INFORMATION, "Eliminado", "El cliente fue eliminado correctamente.");
+                } else {
+                    mostrarAlerta(Alert.AlertType.ERROR, "Error", "No se pudo eliminar el cliente. Verifique que no tenga propiedades registradas.");
+                }
             }
-        }
+        });
     }
 
-    private void limpiarFormulario() {
-        txtDocumento.setText("");
-        txtNombre.setText("");
-        txtApellido.setText("");
-        txtTelefono.setText("");
-        txtEmail.setText("");
-        cbProvincia.setSelectedIndex(0);
-        txtDireccion.setText("");
-        tableClientes.clearSelection();
+    private void mostrarAlerta(Alert.AlertType type, String title, String content) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(content);
+        if (formStage != null && formStage.isShowing()) {
+            alert.initOwner(formStage);
+        } else if (this.getScene() != null) {
+            alert.initOwner(this.getScene().getWindow());
+        }
+        alert.showAndWait();
     }
 }

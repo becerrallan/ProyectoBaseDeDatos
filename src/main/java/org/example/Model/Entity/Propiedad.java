@@ -1,22 +1,29 @@
 package org.example.Model.Entity;
 
+import org.example.Model.Entity.enums.EstadoPropiedad;
+import org.example.Model.Entity.enums.ObjetivoPropiedad;
+import org.example.Model.Entity.enums.TipoPropiedad;
+
 public class Propiedad {
     private int idPropiedad;
     private String direccion;
     private String ciudad;
     private String barrio;
-    private String tipo;
+    private TipoPropiedad tipo;
     private double m2;
     private int habitaciones;
     private int banos;
     private int estrato;
-    private String estado;
+    private EstadoPropiedad estado;
     private boolean amoblada;
-    private String objetivo;
+    private ObjetivoPropiedad objetivo;
     private long valorEstimado;
     private String clienteDocumento;
 
-    public Propiedad(int idPropiedad, String direccion, String ciudad, String barrio, String tipo, double m2, int habitaciones, int banos, int estrato, String estado, boolean amoblada, String objetivo, long valorEstimado, String clienteDocumento) {
+    public Propiedad() {
+    }
+
+    public Propiedad(int idPropiedad, String direccion, String ciudad, String barrio, TipoPropiedad tipo, double m2, int habitaciones, int banos, int estrato, EstadoPropiedad estado, boolean amoblada, ObjetivoPropiedad objetivo, long valorEstimado, String clienteDocumento) {
         this.idPropiedad = idPropiedad;
         this.direccion = direccion;
         this.ciudad = ciudad;
@@ -65,11 +72,11 @@ public class Propiedad {
         this.barrio = barrio;
     }
 
-    public String getTipo() {
+    public TipoPropiedad getTipo() {
         return tipo;
     }
 
-    public void setTipo(String tipo) {
+    public void setTipo(TipoPropiedad tipo) {
         this.tipo = tipo;
     }
 
@@ -105,11 +112,11 @@ public class Propiedad {
         this.estrato = estrato;
     }
 
-    public String getEstado() {
+    public EstadoPropiedad getEstado() {
         return estado;
     }
 
-    public void setEstado(String estado) {
+    public void setEstado(EstadoPropiedad estado) {
         this.estado = estado;
     }
 
@@ -121,11 +128,11 @@ public class Propiedad {
         this.amoblada = amoblada;
     }
 
-    public String getObjetivo() {
+    public ObjetivoPropiedad getObjetivo() {
         return objetivo;
     }
 
-    public void setObjetivo(String objetivo) {
+    public void setObjetivo(ObjetivoPropiedad objetivo) {
         this.objetivo = objetivo;
     }
 

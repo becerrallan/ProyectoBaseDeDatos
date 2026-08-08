@@ -1,9 +1,11 @@
 package org.example.Model.Entity;
 
+import org.example.Model.Entity.enums.CategoriaProveedor;
+
 public class Proveedor {
     private String nit;
     private String nombre;
-    private String categoria;
+    private CategoriaProveedor categoria;
     private String ciudad;
     private String telefono;
     private String email;
@@ -12,7 +14,7 @@ public class Proveedor {
     public Proveedor() {
     }
 
-    public Proveedor(String nit, String nombre, String categoria, String ciudad,
+    public Proveedor(String nit, String nombre, CategoriaProveedor categoria, String ciudad,
                      String telefono, String email, short calificacion) {
         this.nit = nit;
         this.nombre = nombre;
@@ -28,7 +30,7 @@ public class Proveedor {
         return "Proveedor{" +
                 "nit='" + nit + '\'' +
                 ", nombre='" + nombre + '\'' +
-                ", categoria='" + categoria + '\'' +
+                ", categoria=" + categoria +
                 ", ciudad='" + ciudad + '\'' +
                 ", telefono='" + telefono + '\'' +
                 ", email='" + email + '\'' +
@@ -52,11 +54,11 @@ public class Proveedor {
         this.nombre = nombre;
     }
 
-    public String getCategoria() {
+    public CategoriaProveedor getCategoria() {
         return categoria;
     }
 
-    public void setCategoria(String categoria) {
+    public void setCategoria(CategoriaProveedor categoria) {
         this.categoria = categoria;
     }
 

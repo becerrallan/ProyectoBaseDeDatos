@@ -2,6 +2,7 @@ package org.example.Model.DAO;
 
 import org.example.Conexion.ConexionDB;
 import org.example.Model.Entity.Servicio;
+import org.example.Model.Entity.enums.CategoriaServicio;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -21,11 +22,18 @@ public class ServicioDAO {
                 Servicio s = new Servicio();
                 s.setIdServicio(result.getInt("id_servicio"));
                 s.setNombre(result.getString("nombre"));
-                s.setCategoria(result.getString("categoria"));
+
+                String cat = result.getString("categoria");
+                if (cat != null) {
+                    try { s.setCategoria(CategoriaServicio.valueOf(cat.trim().replace(" ", "_"))); }
+                    catch (Exception e) { s.setCategoria(CategoriaServicio.Diseno_Interior); }
+                }
+
                 s.setPrecioBase(result.getBigDecimal("precio_base"));
                 s.setDuracionEstimadaDias(result.getInt("duracion_estimada_dias"));
                 servicios.add(s);
             }
+
         } catch (SQLException e) {
             System.err.println("Error al listar servicios: " + e.getMessage());
         }
@@ -34,12 +42,11 @@ public class ServicioDAO {
 
     public boolean insertarServicio(Servicio servicio) {
         String sql = "CALL insertar_servicio(?, ?, ?, ?)";
-
         try (Connection conexion = ConexionDB.obtenerConexion();
              CallableStatement stmt = conexion.prepareCall(sql)) {
 
             stmt.setString(1, servicio.getNombre());
-            stmt.setString(2, servicio.getCategoria());
+            stmt.setString(2, servicio.getCategoria() != null ? servicio.getCategoria().name() : CategoriaServicio.Diseno_Interior.name());
             stmt.setBigDecimal(3, servicio.getPrecioBase());
             stmt.setInt(4, servicio.getDuracionEstimadaDias());
 
@@ -54,13 +61,12 @@ public class ServicioDAO {
 
     public boolean actualizarServicio(Servicio servicio) {
         String sql = "CALL actualizar_servicio(?, ?, ?, ?, ?)";
-
         try (Connection conexion = ConexionDB.obtenerConexion();
              CallableStatement stmt = conexion.prepareCall(sql)) {
 
             stmt.setInt(1, servicio.getIdServicio());
             stmt.setString(2, servicio.getNombre());
-            stmt.setString(3, servicio.getCategoria());
+            stmt.setString(3, servicio.getCategoria() != null ? servicio.getCategoria().name() : CategoriaServicio.Diseno_Interior.name());
             stmt.setBigDecimal(4, servicio.getPrecioBase());
             stmt.setInt(5, servicio.getDuracionEstimadaDias());
 
@@ -75,7 +81,6 @@ public class ServicioDAO {
 
     public boolean eliminarServicio(int idServicio) {
         String sql = "CALL eliminar_servicio(?)";
-
         try (Connection conexion = ConexionDB.obtenerConexion();
              CallableStatement stmt = conexion.prepareCall(sql)) {
 

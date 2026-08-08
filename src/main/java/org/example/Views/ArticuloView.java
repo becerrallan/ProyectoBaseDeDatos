@@ -1,6 +1,13 @@
 package org.example.Views;
 
-import com.formdev.flatlaf.FlatClientProperties;
+import javafx.collections.FXCollections;
+import javafx.geometry.Insets;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 import org.example.Controller.ArticuloController;
 import org.example.Model.DAO.ArticuloDAO;
 import org.example.Model.DAO.ProveedorDAO;
@@ -8,381 +15,266 @@ import org.example.Model.DAO.ProyectoServicioDAO;
 import org.example.Model.Entity.Articulo;
 import org.example.Model.Entity.Proveedor;
 import org.example.Model.Entity.ProyectoServicio;
+import org.example.Model.Entity.enums.AmbienteArticulo;
+import org.example.Model.Entity.enums.CategoriaArticulo;
+import org.example.Model.Entity.enums.EstadoCompraArticulo;
 
-import javax.swing.*;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
-import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableRowSorter;
-import java.awt.*;
 import java.math.BigDecimal;
 import java.util.List;
-import org.example.Views.UIUtils;
 
-public class ArticuloView extends JPanel {
+public class ArticuloView extends GenericCrudView<Articulo> {
 
-    private ArticuloController articuloController;
-    private ProyectoServicioDAO proyectoServicioDAO;
-    private ProveedorDAO proveedorDAO;
+    private final ArticuloController articuloController;
+    private final ProyectoServicioDAO proyectoServicioDAO;
+    private final ProveedorDAO proveedorDAO;
 
-    private JTable tableArticulos;
-    private DefaultTableModel tableModel;
-    private TableRowSorter<DefaultTableModel> rowSorter;
-    private JTextField txtSearch;
+    private TextField txtIdArticulo;
+    private TextField txtNombre;
+    private ComboBox<CategoriaArticulo> cbCategoria;
+    private ComboBox<AmbienteArticulo> cbAmbiente;
+    private TextField txtCantidad;
+    private TextField txtPrecioUnitario;
+    private ComboBox<EstadoCompraArticulo> cbEstadoCompra;
+    private ComboBox<String> cbIdProyectoServicio;
+    private ComboBox<String> cbProveedorNit;
 
-    // Campos del formulario
-    private JTextField txtIdArticulo;
-    private JTextField txtNombre;
-    private JComboBox<String> cbCategoria;
-    private JComboBox<String> cbAmbiente;
-    private JTextField txtCantidad;
-    private JTextField txtPrecioUnitario;
-    private JComboBox<String> cbEstadoCompra;
-    private JComboBox<String> cbIdProyectoServicio;
-    private JComboBox<String> cbProveedorNit;
-
-    private JButton btnGuardar;
-    private JButton btnEliminar;
-    private JButton btnLimpiar;
+    private Stage formStage;
 
     public ArticuloView() {
+        super("Gestión de Artículos", "Administra los artículos de mobiliario y decoración");
         this.articuloController = new ArticuloController(new ArticuloDAO());
         this.proyectoServicioDAO = new ProyectoServicioDAO();
         this.proveedorDAO = new ProveedorDAO();
-        initUI();
+
+        setupColumns();
+        setupActions();
+        crearDialogoFormulario();
         cargarDatosTabla();
     }
 
-    private void initUI() {
-        setLayout(new BorderLayout(15, 15));
-        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-
-        // 1. Header + Buscador Superior
-        JPanel topPanel = createTopPanel();
-        add(topPanel, BorderLayout.NORTH);
-
-        // 2. Formulario Lateral Izquierdo
-        JPanel formPanel = createFormPanel();
-        add(formPanel, BorderLayout.WEST);
-
-        // 3. Tabla Central con los registros
-        JPanel tablePanel = createTablePanel();
-        add(tablePanel, BorderLayout.CENTER);
+    private void setupColumns() {
+        addColumn("ID", "idArticulo");
+        addColumn("NOMBRE", "nombre");
+        addColumn("CATEGORÍA", "categoria");
+        addColumn("AMBIENTE", "ambiente");
+        addColumn("CANTIDAD", "cantidad");
+        addColumn("PRECIO UNIT.", "precioUnitario");
+        addColumn("ESTADO COMPRA", "estadoCompra");
     }
 
-    private JPanel createTopPanel() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setOpaque(false);
-
-        JLabel lblTitle = new JLabel("🛋️ Gestión de Artículos");
-        lblTitle.setFont(new Font("SansSerif", Font.BOLD, 22));
-
-        txtSearch = new JTextField();
-        txtSearch.setPreferredSize(new Dimension(350, 38));
-        txtSearch.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "🔍 Buscar artículo por nombre o categoría...");
-        txtSearch.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, null);
-
-        // Filtro en tiempo real
-        txtSearch.getDocument().addDocumentListener(new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent e) { filter(); }
-            @Override
-            public void removeUpdate(DocumentEvent e) { filter(); }
-            @Override
-            public void changedUpdate(DocumentEvent e) { filter(); }
-
-            private void filter() {
-                String text = txtSearch.getText().trim();
-                if (text.isEmpty()) {
-                    rowSorter.setRowFilter(null);
-                } else {
-                    rowSorter.setRowFilter(RowFilter.regexFilter("(?i)" + text));
-                }
-            }
-        });
-
-        panel.add(lblTitle, BorderLayout.WEST);
-        panel.add(txtSearch, BorderLayout.EAST);
-        return panel;
+    private void setupActions() {
+        setActions(
+            () -> mostrarDialogoFormulario(null),
+            a -> mostrarDialogoFormulario(a),
+            a -> eliminarArticulo(a)
+        );
     }
 
-    private JPanel createFormPanel() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new GridBagLayout());
-        panel.setPreferredSize(new Dimension(320, 0));
-        panel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createTitledBorder(" Datos del Artículo "),
-                BorderFactory.createEmptyBorder(10, 10, 10, 10)
-        ));
-        panel.putClientProperty(FlatClientProperties.STYLE, "arc: 12");
+    @Override
+    protected boolean matchItem(Articulo a, String filter) {
+        if (a.getNombre().toLowerCase().contains(filter)) return true;
+        if (a.getCategoria() != null && a.getCategoria().name().toLowerCase().contains(filter)) return true;
+        if (a.getAmbiente() != null && a.getAmbiente().name().toLowerCase().contains(filter)) return true;
+        return false;
+    }
 
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(6, 4, 6, 4);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.gridx = 0;
-        gbc.gridy = 0;
+    private void crearDialogoFormulario() {
+        formStage = new Stage();
+        formStage.initModality(Modality.APPLICATION_MODAL);
+        formStage.setTitle("Formulario de Artículo");
+        formStage.setResizable(false);
 
-        txtIdArticulo = new JTextField();
-        txtNombre = new JTextField();
-        cbCategoria = new JComboBox<>(OpcionesFormulario.CATEGORIAS_ARTICULO);
-        cbAmbiente = new JComboBox<>(OpcionesFormulario.AMBIENTES_ARTICULO);
-        txtCantidad = new JTextField();
-        UIUtils.aplicarFiltroNumerico(txtCantidad);
-        txtPrecioUnitario = new JTextField();
-        UIUtils.aplicarFiltroDecimal(txtPrecioUnitario);
-        cbEstadoCompra = new JComboBox<>(OpcionesFormulario.ESTADOS_COMPRA_ARTICULO);
+        GridPane grid = new GridPane();
+        grid.setPadding(new Insets(20));
+        grid.setVgap(12);
+        grid.setHgap(10);
+        grid.setStyle("-fx-background-color: #ffffff;");
+
+        txtIdArticulo = new TextField();
+        txtIdArticulo.setDisable(true);
+
+        txtNombre = new TextField();
+        cbCategoria = new ComboBox<>(FXCollections.observableArrayList(CategoriaArticulo.values()));
+        cbAmbiente = new ComboBox<>(FXCollections.observableArrayList(AmbienteArticulo.values()));
+        txtCantidad = new TextField();
+        txtPrecioUnitario = new TextField();
+        cbEstadoCompra = new ComboBox<>(FXCollections.observableArrayList(EstadoCompraArticulo.values()));
+
+        cbIdProyectoServicio = new ComboBox<>();
+        cargarProyectoServiciosEnCombo();
+
+        cbProveedorNit = new ComboBox<>();
+        cargarProveedoresEnCombo();
+
+        UIValidationUtils.ejemplo(txtNombre, "Ej.: Sofía Minimalista 3 Cuerpos");
+        UIValidationUtils.ejemplo(txtCantidad, "Ej.: 2");
+        UIValidationUtils.ejemplo(txtPrecioUnitario, "Ej.: 450.00");
+
+        int row = 0;
+        addFormField(grid, "ID Artículo:", txtIdArticulo, row++);
+        addFormField(grid, "Nombre Artículo *:", txtNombre, row++);
+        addFormField(grid, "Categoría *:", cbCategoria, row++);
+        addFormField(grid, "Ambiente *:", cbAmbiente, row++);
+        addFormField(grid, "Cantidad *:", txtCantidad, row++);
+        addFormField(grid, "Precio Unitario *:", txtPrecioUnitario, row++);
+        addFormField(grid, "Estado Compra *:", cbEstadoCompra, row++);
+        addFormField(grid, "Proyecto - Servicio *:", cbIdProyectoServicio, row++);
+        addFormField(grid, "Proveedor (NIT/RUC):", cbProveedorNit, row++);
+
+        HBox btnBox = new HBox(10);
+        btnBox.setPadding(new Insets(15, 0, 0, 0));
         
-        cbIdProyectoServicio = new JComboBox<>();
-        cargarProyectosServicios();
+        Button btnCancelar = new Button("Cancelar");
+        btnCancelar.setStyle("-fx-background-color: #7f8c8d; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
+        btnCancelar.setOnAction(e -> formStage.close());
         
-        cbProveedorNit = new JComboBox<>();
-        cargarProveedores();
+        Button btnGuardar = new Button("Guardar");
+        btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
+        btnGuardar.setOnAction(e -> guardarArticulo());
+        UIValidationUtils.desactivarSiIncompleto(btnGuardar, txtNombre.textProperty(), cbCategoria.valueProperty(),
+                cbAmbiente.valueProperty(), txtCantidad.textProperty(), txtPrecioUnitario.textProperty(),
+                cbEstadoCompra.valueProperty(), cbIdProyectoServicio.valueProperty(), cbProveedorNit.valueProperty());
 
-        addFormField(panel, gbc, "ID Artículo:", txtIdArticulo);
-        addFormField(panel, gbc, "Nombre:", txtNombre);
-        addFormField(panel, gbc, "Categoría:", cbCategoria);
-        addFormField(panel, gbc, "Ambiente:", cbAmbiente);
-        addFormField(panel, gbc, "Cantidad:", txtCantidad);
-        addFormField(panel, gbc, "Precio U.:", txtPrecioUnitario);
-        addFormField(panel, gbc, "Estado C.:", cbEstadoCompra);
-        addFormField(panel, gbc, "Proy. Servicio:", cbIdProyectoServicio);
-        addFormField(panel, gbc, "Proveedor:", cbProveedorNit);
+        btnBox.getChildren().addAll(btnCancelar, btnGuardar);
+        grid.add(btnBox, 0, row, 2, 1);
 
-        // Botones de Acción
-        JPanel btnPanel = new JPanel(new GridLayout(1, 3, 6, 0));
-        btnPanel.setOpaque(false);
-
-        btnGuardar = new JButton("Guardar");
-        btnGuardar.putClientProperty(FlatClientProperties.STYLE, "background: #27ae60; foreground: #ffffff; bold: true");
-        btnGuardar.addActionListener(e -> guardarArticulo());
-
-        btnEliminar = new JButton("Eliminar");
-        btnEliminar.putClientProperty(FlatClientProperties.STYLE, "background: #c0392b; foreground: #ffffff; bold: true");
-        btnEliminar.addActionListener(e -> eliminarArticulo());
-
-        btnLimpiar = new JButton("Limpiar");
-        btnLimpiar.addActionListener(e -> limpiarFormulario());
-
-        btnPanel.add(btnGuardar);
-        btnPanel.add(btnEliminar);
-        btnPanel.add(btnLimpiar);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 2;
-        gbc.insets = new Insets(15, 4, 6, 4);
-        panel.add(btnPanel, gbc);
-
-        return panel;
+        ScrollPane scroll = new ScrollPane(grid);
+        scroll.setFitToWidth(true);
+        scroll.setPrefHeight(450);
+        scroll.setStyle("-fx-background-color: #ffffff;");
+        
+        Scene scene = new Scene(scroll, 400, 450);
+        formStage.setScene(scene);
     }
 
-    private void cargarProyectosServicios() {
-        cbIdProyectoServicio.removeAllItems();
-        try {
-            List<ProyectoServicio> lista = proyectoServicioDAO.listarProyectoServicios();
-            if (lista != null) {
-                for (ProyectoServicio ps : lista) {
-                    cbIdProyectoServicio.addItem(String.valueOf(ps.getIdProyectoServicio()));
-                }
-            }
-        } catch (Exception e) {
-            System.err.println("Error al cargar proyecto servicios: " + e.getMessage());
+    private void addFormField(GridPane grid, String label, Control control, int row) {
+        Label lbl = new Label(label);
+        lbl.setStyle("-fx-font-size: 13px;");
+        control.setPrefWidth(220);
+        if (control instanceof TextField || control instanceof ComboBox) {
+            control.setStyle("-fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: #e5e7eb; -fx-background-color: #ffffff;");
         }
+        grid.add(lbl, 0, row);
+        grid.add(control, 1, row);
     }
 
-    private void cargarProveedores() {
-        cbProveedorNit.removeAllItems();
-        try {
-            List<Proveedor> lista = proveedorDAO.listarProveedores();
-            if (lista != null) {
-                for (Proveedor p : lista) {
-                    cbProveedorNit.addItem(p.getNit() + " - " + p.getNombre());
-                }
-            }
-        } catch (Exception e) {
-            System.err.println("Error al cargar proveedores: " + e.getMessage());
+    private void mostrarDialogoFormulario(Articulo a) {
+        if (a != null) {
+            txtIdArticulo.setText(String.valueOf(a.getIdArticulo()));
+            txtNombre.setText(a.getNombre());
+            cbCategoria.setValue(a.getCategoria());
+            cbAmbiente.setValue(a.getAmbiente());
+            txtCantidad.setText(String.valueOf(a.getCantidad()));
+            txtPrecioUnitario.setText(a.getPrecioUnitario() != null ? a.getPrecioUnitario().toString() : "");
+            cbEstadoCompra.setValue(a.getEstadoCompra());
+            
+            seleccionarEnCombo(cbIdProyectoServicio, String.valueOf(a.getIdProyectoServicio()));
+            seleccionarEnCombo(cbProveedorNit, a.getProveedorNit());
+        } else {
+            txtIdArticulo.setText("Automático");
+            txtNombre.clear();
+            cbCategoria.getSelectionModel().selectFirst();
+            cbAmbiente.getSelectionModel().selectFirst();
+            txtCantidad.clear();
+            txtPrecioUnitario.clear();
+            cbEstadoCompra.getSelectionModel().selectFirst();
+            cbIdProyectoServicio.getSelectionModel().selectFirst();
+            cbProveedorNit.getSelectionModel().selectFirst();
         }
+        if (formStage.getOwner() == null && this.getScene() != null) {
+            formStage.initOwner(this.getScene().getWindow());
+        }
+        formStage.showAndWait();
     }
 
-    private void addFormField(JPanel panel, GridBagConstraints gbc, String labelText, JComponent comp) {
-        gbc.gridwidth = 1;
-        gbc.weightx = 0.3;
-        JLabel label = new JLabel(labelText);
-        label.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        panel.add(label, gbc);
-
-        gbc.gridx = 1;
-        gbc.weightx = 0.7;
-        panel.add(comp, gbc);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-    }
-
-    private JPanel createTablePanel() {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(BorderFactory.createTitledBorder(" Listado de Artículos Registrados "));
-
-        String[] columnas = {"ID", "Nombre", "Categoría", "Ambiente", "Cantidad", "Precio Unitario", "Estado Compra", "ID Proy. Servicio", "Proveedor NIT"};
-        tableModel = new DefaultTableModel(columnas, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-
-        tableArticulos = new JTable(tableModel);
-        tableArticulos.setRowHeight(28);
-        tableArticulos.getTableHeader().setReorderingAllowed(false);
-        tableArticulos.setFont(new Font("SansSerif", Font.PLAIN, 13));
-
-        rowSorter = new TableRowSorter<>(tableModel);
-        tableArticulos.setRowSorter(rowSorter);
-
-        // Selección de fila llena el formulario
-        tableArticulos.getSelectionModel().addListSelectionListener(e -> {
-            int selectedRow = tableArticulos.getSelectedRow();
-            if (selectedRow != -1) {
-                int modelRow = tableArticulos.convertRowIndexToModel(selectedRow);
-                txtIdArticulo.setText(tableModel.getValueAt(modelRow, 0).toString());
-                txtNombre.setText(tableModel.getValueAt(modelRow, 1).toString());
-                cbCategoria.setSelectedItem(tableModel.getValueAt(modelRow, 2).toString());
-                cbAmbiente.setSelectedItem(tableModel.getValueAt(modelRow, 3).toString());
-                txtCantidad.setText(tableModel.getValueAt(modelRow, 4).toString());
-                txtPrecioUnitario.setText(tableModel.getValueAt(modelRow, 5).toString());
-                cbEstadoCompra.setSelectedItem(tableModel.getValueAt(modelRow, 6).toString());
-                cbIdProyectoServicio.setSelectedItem(tableModel.getValueAt(modelRow, 7).toString());
-                
-                String provNit = tableModel.getValueAt(modelRow, 8).toString();
-                seleccionarProveedor(provNit);
-            }
-        });
-
-        JScrollPane scrollPane = new JScrollPane(tableArticulos);
-        panel.add(scrollPane, BorderLayout.CENTER);
-
-        return panel;
-    }
-    
-    private void seleccionarProveedor(String nit) {
-        for (int i = 0; i < cbProveedorNit.getItemCount(); i++) {
-            if (cbProveedorNit.getItemAt(i).startsWith(nit + " - ")) {
-                cbProveedorNit.setSelectedIndex(i);
+    private void seleccionarEnCombo(ComboBox<String> combo, String id) {
+        if (id == null) return;
+        for (String item : combo.getItems()) {
+            if (item.startsWith(id)) {
+                combo.setValue(item);
                 return;
             }
         }
     }
 
+    private void cargarProyectoServiciosEnCombo() {
+        cbIdProyectoServicio.getItems().clear();
+        List<ProyectoServicio> psList = proyectoServicioDAO.listarProyectoServicio();
+        if (psList != null) {
+            for (ProyectoServicio ps : psList) {
+                cbIdProyectoServicio.getItems().add(ps.getIdProyectoServicio() + " - " + ps.getProyectoCodigo());
+            }
+        }
+    }
+
+    private void cargarProveedoresEnCombo() {
+        cbProveedorNit.getItems().clear();
+        List<Proveedor> provs = proveedorDAO.listarProveedor();
+        if (provs != null) {
+            for (Proveedor p : provs) {
+                cbProveedorNit.getItems().add(p.getNit() + " - " + p.getNombre());
+            }
+        }
+    }
+
     private void cargarDatosTabla() {
-        tableModel.setRowCount(0);
         try {
-            List<Articulo> articulos = articuloController.listarArticulos();
+            var articulos = articuloController.listarArticulos();
             if (articulos != null) {
-                for (Articulo a : articulos) {
-                    tableModel.addRow(new Object[]{
-                            a.getIdArticulo(),
-                            a.getNombre(),
-                            a.getCategoria(),
-                            a.getAmbiente(),
-                            a.getCantidad(),
-                            a.getPrecioUnitario(),
-                            a.getEstadoCompra(),
-                            a.getIdProyectoServicio(),
-                            a.getProveedorNit()
-                    });
-                }
+                setData(FXCollections.observableArrayList(articulos));
             }
         } catch (Exception e) {
-            System.err.println("Error al cargar articulos: " + e.getMessage());
+            System.err.println("Error al cargar artículos: " + e.getMessage());
         }
     }
 
     private void guardarArticulo() {
-        if (txtIdArticulo.getText().trim().isEmpty() || txtNombre.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Por favor complete los campos obligatorios (ID y Nombre).", "Atención", JOptionPane.WARNING_MESSAGE);
-            return;
+        if (txtNombre.getText().trim().length() < 2) {
+            UIValidationUtils.advertencia("El nombre del artículo debe tener al menos 2 caracteres."); return;
         }
+        Integer cantidad = UIValidationUtils.enteroEnRango(txtCantidad.getText(), 1, 999_999);
+        BigDecimal precio = UIValidationUtils.decimalPositivo(txtPrecioUnitario.getText());
+        if (cantidad == null) { UIValidationUtils.advertencia("La cantidad debe ser un entero mayor que cero."); return; }
+        if (precio == null) { UIValidationUtils.advertencia("El precio unitario debe ser mayor que cero."); return; }
 
-        String provSeleccionado = cbProveedorNit.getSelectedItem() != null ? cbProveedorNit.getSelectedItem().toString() : "";
-        String nitProveedor = "";
-        if (!provSeleccionado.isEmpty() && provSeleccionado.contains(" - ")) {
-            nitProveedor = provSeleccionado.split(" - ")[0];
+        Articulo a = new Articulo();
+        if (!txtIdArticulo.getText().equals("Automático")) {
+            a.setIdArticulo(Integer.parseInt(txtIdArticulo.getText().trim()));
         }
+        a.setNombre(txtNombre.getText().trim());
+        a.setCategoria(cbCategoria.getValue());
+        a.setAmbiente(cbAmbiente.getValue());
+        a.setCantidad(cantidad);
+        a.setPrecioUnitario(precio);
+        a.setEstadoCompra(cbEstadoCompra.getValue());
         
-        int idArticulo;
-        int cantidad;
-        int idProyectoServicio;
-        BigDecimal precio;
-        try {
-            idArticulo = Integer.parseInt(txtIdArticulo.getText().trim());
-            cantidad = Integer.parseInt(txtCantidad.getText().trim());
-            idProyectoServicio = Integer.parseInt(cbIdProyectoServicio.getSelectedItem().toString());
-            precio = new BigDecimal(txtPrecioUnitario.getText().trim());
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Valores numéricos inválidos.", "Atención", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
+        a.setIdProyectoServicio(Integer.parseInt(cbIdProyectoServicio.getValue().split(" - ")[0]));
+        String provSel = cbProveedorNit.getValue();
+        a.setProveedorNit(provSel != null ? provSel.split(" - ")[0] : null);
 
-        Articulo articulo = new Articulo(
-                idArticulo,
-                txtNombre.getText().trim(),
-                cbCategoria.getSelectedItem().toString(),
-                cbAmbiente.getSelectedItem().toString(),
-                cantidad,
-                precio,
-                cbEstadoCompra.getSelectedItem().toString(),
-                idProyectoServicio,
-                nitProveedor
-        );
-
-        boolean exito = articuloController.insertarArticulo(articulo);
-        if (exito) {
-            JOptionPane.showMessageDialog(this, "Artículo guardado con éxito.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
-            limpiarFormulario();
-            cargarDatosTabla();
+        boolean exito;
+        if (txtIdArticulo.getText().equals("Automático")) {
+            exito = articuloController.insertarArticulo(a);
         } else {
-            JOptionPane.showMessageDialog(this, "Error al guardar el artículo en la base de datos.", "Error", JOptionPane.ERROR_MESSAGE);
+            exito = articuloController.actualizarArticulo(a);
+        }
+
+        if (exito) {
+            formStage.close();
+            cargarDatosTabla();
+            UIValidationUtils.exito("Artículo guardado correctamente.");
+        } else {
+            UIValidationUtils.error("No se pudo guardar el artículo.");
         }
     }
 
-    private void eliminarArticulo() {
-        String idStr = txtIdArticulo.getText().trim();
-        if (idStr.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Seleccione o ingrese un ID de artículo a eliminar.", "Atención", JOptionPane.WARNING_MESSAGE);
-            return;
+    private void eliminarArticulo(Articulo a) {
+        if (!UIValidationUtils.confirmarEliminacion("el artículo " + a.getNombre())) return;
+        if (articuloController.eliminarArticulo(a.getIdArticulo())) {
+            cargarDatosTabla();
+            UIValidationUtils.exito("Artículo eliminado correctamente.");
+        } else {
+            UIValidationUtils.error("No se pudo eliminar el artículo.");
         }
-        
-        int id;
-        try {
-            id = Integer.parseInt(idStr);
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "El ID debe ser numérico.", "Atención", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        int confirm = JOptionPane.showConfirmDialog(this, "¿Está seguro de eliminar el artículo con ID: " + id + "?", "Confirmar Eliminación", JOptionPane.YES_NO_OPTION);
-        if (confirm == JOptionPane.YES_OPTION) {
-            boolean exito = articuloController.eliminarArticulo(id);
-            if (exito) {
-                JOptionPane.showMessageDialog(this, "Artículo eliminado exitosamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
-                limpiarFormulario();
-                cargarDatosTabla();
-            } else {
-                JOptionPane.showMessageDialog(this, "No se pudo eliminar el artículo.", "Error", JOptionPane.ERROR_MESSAGE);
-            }
-        }
-    }
-
-    private void limpiarFormulario() {
-        txtIdArticulo.setText("");
-        txtNombre.setText("");
-        cbCategoria.setSelectedIndex(0);
-        cbAmbiente.setSelectedIndex(0);
-        txtCantidad.setText("");
-        txtPrecioUnitario.setText("");
-        cbEstadoCompra.setSelectedIndex(0);
-        if(cbIdProyectoServicio.getItemCount() > 0) cbIdProyectoServicio.setSelectedIndex(0);
-        if(cbProveedorNit.getItemCount() > 0) cbProveedorNit.setSelectedIndex(0);
-        tableArticulos.clearSelection();
     }
 }
