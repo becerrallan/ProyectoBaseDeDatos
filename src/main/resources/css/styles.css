@@ -1,0 +1,236 @@
+/* styles.css */
+
+/* Variables globales usando las referencias */
+* {
+    -fx-font-family: "SansSerif", "Arial", sans-serif;
+}
+
+.root {
+    -fx-background-color: #f4f6f9;
+}
+
+/* Sidebar Sidebar */
+.sidebar {
+    -fx-background-color: #222834;
+}
+
+.sidebar-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #a0a5b1;
+    -fx-alignment: center-left;
+    -fx-padding: 10 20 10 20;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+}
+
+.sidebar-button:hover {
+    -fx-background-color: #2e3646;
+    -fx-text-fill: #ffffff;
+}
+
+.sidebar-button:selected, .sidebar-button-active {
+    -fx-background-color: #387BFF;
+    -fx-text-fill: #ffffff;
+}
+
+/* Header superior */
+.header-bar {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #e5e7eb;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 15 30 15 30;
+}
+
+.header-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2937;
+}
+
+.search-field {
+    -fx-background-color: #f8f9fa;
+    -fx-background-radius: 20;
+    -fx-padding: 8 15 8 15;
+    -fx-border-color: #e5e7eb;
+    -fx-border-radius: 20;
+    -fx-border-width: 1;
+}
+
+.search-field:focused {
+    -fx-border-color: #387BFF;
+}
+
+/* Tarjeta Blanca Principal */
+.main-card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 12;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 10, 0, 0, 2);
+    -fx-padding: 30;
+}
+
+.card-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2937;
+}
+
+.card-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: #6b7280;
+}
+
+/* Botón principal (Añadir Nuevo) */
+.btn-primary {
+    -fx-background-color: #387BFF;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 8 20 8 20;
+    -fx-cursor: hand;
+}
+
+.btn-primary:hover {
+    -fx-background-color: #2563eb;
+}
+
+/* Estilo para TableView */
+.table-view {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: transparent;
+}
+
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-border-color: #e5e7eb;
+    -fx-padding: 10 0 10 0;
+}
+
+.table-view .column-header .label {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #6b7280;
+}
+
+.table-row-cell {
+    -fx-background-color: transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-border-color: #f3f4f6;
+    -fx-cell-size: 50px;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: #f9fafb;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #eff6ff;
+}
+
+.table-view .cell {
+    -fx-text-fill: #374151;
+    -fx-font-size: 13px;
+    -fx-alignment: center-left;
+    -fx-padding: 0 10 0 10;
+    -fx-border-width: 0;
+    -fx-border-color: transparent;
+}
+
+/* Botones de acción en la tabla (HoverActionTableCell) */
+.action-btn-edit {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+    -fx-padding: 5;
+    -fx-background-radius: 5;
+}
+.action-btn-edit:hover {
+    -fx-background-color: #e0f2fe;
+}
+.action-btn-edit .glyph-icon {
+    -fx-fill: #387BFF;
+}
+
+.action-btn-delete {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+    -fx-padding: 5;
+    -fx-background-radius: 5;
+}
+.action-btn-delete:hover {
+    -fx-background-color: #fee2e2;
+}
+.action-btn-delete .glyph-icon {
+    -fx-fill: #ef4444;
+}
+
+/* Pagination container */
+.pagination-container {
+    -fx-padding: 20 0 0 0;
+}
+
+.pagination-label {
+    -fx-text-fill: #6b7280;
+    -fx-font-size: 13px;
+}
+
+.pagination-btn {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #e5e7eb;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-text-fill: #374151;
+    -fx-cursor: hand;
+    -fx-padding: 5 10 5 10;
+}
+
+.pagination-btn:hover {
+    -fx-background-color: #f3f4f6;
+}
+
+/* Global Label Fix for Dark OS Themes */
+.label {
+    -fx-text-fill: #1f2937;
+}
+
+/* Modern styling for input fields globally */
+.text-field, .combo-box, .date-picker {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #d1d5db;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 6 10 6 10;
+    -fx-text-fill: #1f2937;
+}
+
+.text-field:focused, .combo-box:focused, .date-picker:focused {
+    -fx-border-color: #387BFF;
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: #1f2937;
+    -fx-background-color: #ffffff;
+}
+
+.combo-box .list-cell:hover {
+    -fx-background-color: #f3f4f6;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #d1d5db;
+    -fx-border-radius: 4;
+}
+
+/* Sidebar Profile Info overrides */
+.profile-name {
+    -fx-text-fill: #ffffff;
+}
+
+.profile-id {
+    -fx-text-fill: #a0a5b1;
+}
