@@ -1,30 +1,32 @@
 package org.example.Views;
 
-import com.formdev.flatlaf.FlatClientProperties;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 import org.example.Model.DAO.ReportesDAO;
 
-import javax.swing.*;
-import javax.swing.table.DefaultTableCellRenderer;
-import javax.swing.table.DefaultTableModel;
-import java.awt.*;
 import java.sql.Date;
 import java.time.LocalDate;
+import java.util.List;
 
-public class ReportesView extends JPanel {
+public class ReportesView extends VBox {
 
     private final ReportesDAO reportesDAO;
-    private JComboBox<String> cbTipoReporte;
-    private JTable tablaReporte;
-    private JLabel lblEstado;
-    private JLabel lblTotalRegistros;
+    private ComboBox<String> cbTipoReporte;
+    private TableView<List<Object>> tablaReporte;
+    private Label lblEstado;
+    private Label lblTotalRegistros;
 
     // Campos de parámetros dinámicos
-    private JLabel lblFechaInicio;
-    private JTextField txtFechaInicio;
-    private JLabel lblFechaFin;
-    private JTextField txtFechaFin;
-    private JLabel lblLimite;
-    private JTextField txtLimite;
+    private DatePicker dpFechaInicio;
+    private DatePicker dpFechaFin;
+    private TextField txtLimite;
+    private HBox filtrosBox;
 
     public ReportesView() {
         this.reportesDAO = new ReportesDAO();
@@ -34,47 +36,40 @@ public class ReportesView extends JPanel {
     }
 
     private void initUI() {
-        setLayout(new BorderLayout(20, 20));
-        setBorder(BorderFactory.createEmptyBorder(25, 25, 25, 25));
+        setSpacing(20);
+        setPadding(new Insets(20));
+        getStyleClass().add("root");
 
-        // 1. Encabezado Superior
-        JPanel headerPanel = new JPanel(new BorderLayout(10, 5));
-        headerPanel.setOpaque(false);
+        // 1. Encabezado Superior (Título + KPIs)
+        BorderPane headerPanel = new BorderPane();
+        
+        VBox titleContainer = new VBox(5);
+        Label lblTitle = new Label("📈 Centro de Reportes & Analítica");
+        lblTitle.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #1f2937;");
+        Label lblSubtitle = new Label("Visualización de objetos avanzados y funciones almacenadas de PostgreSQL.");
+        lblSubtitle.setStyle("-fx-font-size: 14px; -fx-text-fill: #6b7280;");
+        titleContainer.getChildren().addAll(lblTitle, lblSubtitle);
+        headerPanel.setLeft(titleContainer);
 
-        JPanel titleContainer = new JPanel(new GridLayout(2, 1, 0, 5));
-        titleContainer.setOpaque(false);
+        HBox kpiPanel = new HBox(15);
+        kpiPanel.setAlignment(Pos.CENTER_RIGHT);
+        lblTotalRegistros = new Label("0");
+        kpiPanel.getChildren().add(createKpiCard("📊 Filas Cargadas", lblTotalRegistros, "#387BFF"));
+        lblEstado = new Label("Listo");
+        kpiPanel.getChildren().add(createKpiCard("⚡ Estado Consulta", lblEstado, "#10b981"));
+        headerPanel.setRight(kpiPanel);
 
-        JLabel lblTitle = new JLabel("📈 Centro de Reportes & Analítica");
-        lblTitle.setFont(new Font("SansSerif", Font.BOLD, 26));
-
-        JLabel lblSubtitle = new JLabel("Visualización de objetos avanzados y funciones almacenadas de PostgreSQL.");
-        lblSubtitle.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        lblSubtitle.setForeground(new Color(150, 155, 165));
-
-        titleContainer.add(lblTitle);
-        titleContainer.add(lblSubtitle);
-        headerPanel.add(titleContainer, BorderLayout.WEST);
-
-        // 2. Tarjetas de Resumen KPI superior
-        JPanel kpiPanel = new JPanel(new GridLayout(1, 2, 15, 0));
-        kpiPanel.setOpaque(false);
-
-        kpiPanel.add(createKpiCard("📊 Filas Cargadas", lblTotalRegistros = new JLabel("0"), "📋", new Color(52, 152, 219)));
-        kpiPanel.add(createKpiCard("⚡ Estado Consulta", lblEstado = new JLabel("Listo"), "🟢", new Color(46, 204, 113)));
-
-        headerPanel.add(kpiPanel, BorderLayout.EAST);
-        add(headerPanel, BorderLayout.NORTH);
-
-        // 3. Panel Central: Filtros + Tabla de Resultados
-        JPanel mainContentPanel = new JPanel(new BorderLayout(15, 15));
-        mainContentPanel.setOpaque(false);
+        // 2. Panel Central: Filtros + Tabla de Resultados
+        VBox mainContentPanel = new VBox(15);
+        mainContentPanel.getStyleClass().add("main-card");
+        VBox.setVgrow(mainContentPanel, Priority.ALWAYS);
 
         // Barra de Herramientas de Filtros y Selección
-        JPanel toolbarPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 10));
-        toolbarPanel.putClientProperty(FlatClientProperties.STYLE, "arc: 12; background: $Table.background");
+        HBox toolbarPanel = new HBox(15);
+        toolbarPanel.setAlignment(Pos.CENTER_LEFT);
 
-        JLabel lblCombo = new JLabel("Reporte:");
-        lblCombo.setFont(new Font("SansSerif", Font.BOLD, 14));
+        Label lblCombo = new Label("Reporte:");
+        lblCombo.setStyle("-fx-font-weight: bold;");
 
         String[] opcionesReportes = {
             "💰 Balance Financiero y Rentabilidad por Proyecto",
@@ -83,173 +78,145 @@ public class ReportesView extends JPanel {
             "🏢 Resumen Comercial de Clientes y Propiedades",
             "🔍 Registro de Control de Cambios (Auditoría)"
         };
-        cbTipoReporte = new JComboBox<>(opcionesReportes);
-        cbTipoReporte.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        cbTipoReporte.setPreferredSize(new Dimension(360, 35));
-        cbTipoReporte.addActionListener(e -> actualizarVisibilidadFiltros());
+        cbTipoReporte = new ComboBox<>(FXCollections.observableArrayList(opcionesReportes));
+        cbTipoReporte.getSelectionModel().selectFirst();
+        cbTipoReporte.setPrefWidth(350);
+        cbTipoReporte.setStyle("-fx-background-radius: 5; -fx-border-color: #e5e7eb; -fx-border-radius: 5; -fx-background-color: #ffffff;");
+        cbTipoReporte.setOnAction(e -> actualizarVisibilidadFiltros());
 
-        // Controles de Parámetros Dinámicos
-        lblFechaInicio = new JLabel("Desde (YYYY-MM-DD):");
-        lblFechaInicio.setFont(new Font("SansSerif", Font.BOLD, 12));
-        txtFechaInicio = new JTextField(LocalDate.now().minusYears(2).toString());
-        txtFechaInicio.setPreferredSize(new Dimension(110, 35));
-        txtFechaInicio.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        filtrosBox = new HBox(10);
+        filtrosBox.setAlignment(Pos.CENTER_LEFT);
 
-        lblFechaFin = new JLabel("Hasta:");
-        lblFechaFin.setFont(new Font("SansSerif", Font.BOLD, 12));
-        txtFechaFin = new JTextField(LocalDate.now().plusYears(1).toString());
-        txtFechaFin.setPreferredSize(new Dimension(110, 35));
-        txtFechaFin.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        Label lblFechaInicio = new Label("Desde:");
+        lblFechaInicio.setStyle("-fx-font-weight: bold;");
+        dpFechaInicio = new DatePicker(LocalDate.now().minusYears(2));
+        dpFechaInicio.setPrefWidth(120);
 
-        lblLimite = new JLabel("Límite:");
-        lblLimite.setFont(new Font("SansSerif", Font.BOLD, 12));
-        txtLimite = new JTextField("50");
-        txtLimite.setPreferredSize(new Dimension(70, 35));
-        txtLimite.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        Label lblFechaFin = new Label("Hasta:");
+        lblFechaFin.setStyle("-fx-font-weight: bold;");
+        dpFechaFin = new DatePicker(LocalDate.now().plusYears(1));
+        dpFechaFin.setPrefWidth(120);
 
-        JButton btnGenerar = new JButton("🔄 Generar Reporte");
-        btnGenerar.setFont(new Font("SansSerif", Font.BOLD, 14));
-        btnGenerar.setPreferredSize(new Dimension(170, 35));
-        btnGenerar.putClientProperty(FlatClientProperties.STYLE, "background: #2E86C1; foreground: #FFFFFF; boldProminent: true");
-        btnGenerar.addActionListener(e -> cargarReporteSeleccionado());
+        Label lblLimite = new Label("Límite:");
+        lblLimite.setStyle("-fx-font-weight: bold;");
+        txtLimite = new TextField("50");
+        txtLimite.setPrefWidth(60);
 
-        // Agregar elementos al toolbar
-        toolbarPanel.add(lblCombo);
-        toolbarPanel.add(cbTipoReporte);
+        filtrosBox.getChildren().addAll(lblFechaInicio, dpFechaInicio, lblFechaFin, dpFechaFin, lblLimite, txtLimite);
 
-        toolbarPanel.add(lblFechaInicio);
-        toolbarPanel.add(txtFechaInicio);
-        toolbarPanel.add(lblFechaFin);
-        toolbarPanel.add(txtFechaFin);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        toolbarPanel.add(lblLimite);
-        toolbarPanel.add(txtLimite);
+        Button btnGenerar = new Button("Generar Reporte");
+        btnGenerar.getStyleClass().add("btn-primary");
+        btnGenerar.setOnAction(e -> cargarReporteSeleccionado());
 
-        toolbarPanel.add(btnGenerar);
+        toolbarPanel.getChildren().addAll(lblCombo, cbTipoReporte, filtrosBox, spacer, btnGenerar);
 
-        mainContentPanel.add(toolbarPanel, BorderLayout.NORTH);
+        // Tabla Dinámica
+        tablaReporte = new TableView<>();
+        tablaReporte.getStyleClass().add("table-view");
+        VBox.setVgrow(tablaReporte, Priority.ALWAYS);
 
-        // Tabla de Datos
-        tablaReporte = new JTable();
-        tablaReporte.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        tablaReporte.setRowHeight(32);
-        tablaReporte.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 13));
-        tablaReporte.getTableHeader().setReorderingAllowed(false);
+        mainContentPanel.getChildren().addAll(toolbarPanel, tablaReporte);
 
-        JScrollPane scrollPane = new JScrollPane(tablaReporte);
-        scrollPane.setBorder(BorderFactory.createEmptyBorder());
-        scrollPane.putClientProperty(FlatClientProperties.STYLE, "arc: 12");
-
-        mainContentPanel.add(scrollPane, BorderLayout.CENTER);
-        add(mainContentPanel, BorderLayout.CENTER);
+        this.getChildren().addAll(headerPanel, mainContentPanel);
     }
 
-    private JPanel createKpiCard(String title, JLabel valueLabel, String icon, Color accentColor) {
-        JPanel card = new JPanel(new BorderLayout(10, 10));
-        card.setBorder(BorderFactory.createEmptyBorder(12, 15, 12, 15));
-        card.setPreferredSize(new Dimension(200, 70));
-        card.putClientProperty(FlatClientProperties.STYLE, "arc: 14; background: $Table.background");
-
-        JLabel lblIcon = new JLabel(icon);
-        lblIcon.setFont(new Font("SansSerif", Font.PLAIN, 24));
-
-        JPanel textPanel = new JPanel(new GridLayout(2, 1, 0, 2));
-        textPanel.setOpaque(false);
-
-        JLabel lblTitle = new JLabel(title);
-        lblTitle.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        lblTitle.setForeground(new Color(150, 155, 165));
-
-        valueLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
-        valueLabel.setForeground(accentColor);
-
-        textPanel.add(lblTitle);
-        textPanel.add(valueLabel);
-
-        card.add(lblIcon, BorderLayout.WEST);
-        card.add(textPanel, BorderLayout.CENTER);
-
+    private VBox createKpiCard(String title, Label valueLabel, String colorHex) {
+        VBox card = new VBox(5);
+        card.setStyle("-fx-background-color: #ffffff; -fx-border-color: #e5e7eb; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 10 20;");
+        card.setAlignment(Pos.CENTER_LEFT);
+        
+        Label titleLbl = new Label(title);
+        titleLbl.setStyle("-fx-text-fill: #6b7280; -fx-font-size: 12px;");
+        
+        valueLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: " + colorHex + ";");
+        
+        card.getChildren().addAll(titleLbl, valueLabel);
         return card;
     }
 
     private void actualizarVisibilidadFiltros() {
-        int index = cbTipoReporte.getSelectedIndex();
+        int index = cbTipoReporte.getSelectionModel().getSelectedIndex();
+        filtrosBox.getChildren().clear();
 
-        // Mostrar u ocultar campos de fecha (Reporte 1: Diseñadoras)
-        boolean esReporteDisenadoras = (index == 1);
-        lblFechaInicio.setVisible(esReporteDisenadoras);
-        txtFechaInicio.setVisible(esReporteDisenadoras);
-        lblFechaFin.setVisible(esReporteDisenadoras);
-        txtFechaFin.setVisible(esReporteDisenadoras);
-
-        // Mostrar u ocultar campo de límite (Reporte 4: Control Cambios)
-        boolean esReporteAuditoria = (index == 4);
-        lblLimite.setVisible(esReporteAuditoria);
-        txtLimite.setVisible(esReporteAuditoria);
-
-        revalidate();
-        repaint();
+        if (index == 1) {
+            // Rendimiento Diseñadoras (Requiere fechas)
+            filtrosBox.getChildren().addAll(
+                new Label("Desde:"), dpFechaInicio,
+                new Label("Hasta:"), dpFechaFin
+            );
+        } else if (index == 4) {
+            // Control Cambios (Requiere límite)
+            filtrosBox.getChildren().addAll(
+                new Label("Límite:"), txtLimite
+            );
+        }
+        // Otros reportes no requieren parámetros extra.
     }
 
     private void cargarReporteSeleccionado() {
-        int index = cbTipoReporte.getSelectedIndex();
-        lblEstado.setText("Consultando...");
-        lblEstado.setForeground(new Color(241, 196, 15));
+        lblEstado.setText("Cargando...");
+        lblEstado.setTextFill(Color.ORANGE);
+        
+        int index = cbTipoReporte.getSelectionModel().getSelectedIndex();
+        ReportesDAO.ReportResult result = null;
 
-        SwingUtilities.invokeLater(() -> {
-            DefaultTableModel model = null;
-
-            try {
-                switch (index) {
-                    case 0:
-                        model = reportesDAO.obtenerReporteBalanceProyectos();
-                        break;
-                    case 1:
-                        Date inicio = Date.valueOf(txtFechaInicio.getText().trim());
-                        Date fin = Date.valueOf(txtFechaFin.getText().trim());
-                        model = reportesDAO.obtenerReporteRendimientoDisenadoras(inicio, fin);
-                        break;
-                    case 2:
-                        model = reportesDAO.obtenerReporteInventarioArticulos();
-                        break;
-                    case 3:
-                        model = reportesDAO.obtenerReporteClientesPropiedades();
-                        break;
-                    case 4:
-                        int limite = Integer.parseInt(txtLimite.getText().trim());
-                        model = reportesDAO.obtenerReporteControlCambios(limite);
-                        break;
-                }
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this,
-                        "Error al procesar los parámetros: " + ex.getMessage() + "\nAsegúrate de ingresar fechas en formato YYYY-MM-DD y números válidos.",
-                        "Parámetro Inválido", JOptionPane.ERROR_MESSAGE);
-                lblEstado.setText("Error Parámetro");
-                lblEstado.setForeground(new Color(231, 76, 60));
-                return;
+        try {
+            switch (index) {
+                case 0:
+                    result = reportesDAO.obtenerReporteBalanceProyectos();
+                    break;
+                case 1:
+                    Date fechaInicio = Date.valueOf(dpFechaInicio.getValue());
+                    Date fechaFin = Date.valueOf(dpFechaFin.getValue());
+                    result = reportesDAO.obtenerReporteRendimientoDisenadoras(fechaInicio, fechaFin);
+                    break;
+                case 2:
+                    result = reportesDAO.obtenerReporteInventarioArticulos();
+                    break;
+                case 3:
+                    result = reportesDAO.obtenerReporteClientesPropiedades();
+                    break;
+                case 4:
+                    int limite = Integer.parseInt(txtLimite.getText());
+                    result = reportesDAO.obtenerReporteControlCambios(limite);
+                    break;
             }
 
-            if (model != null) {
-                tablaReporte.setModel(model);
-                lblTotalRegistros.setText(String.valueOf(model.getRowCount()));
-                lblEstado.setText("Exitoso");
-                lblEstado.setForeground(new Color(46, 204, 113));
-                personalizarFormatoTabla();
-            } else {
-                lblEstado.setText("Error en BD");
-                lblEstado.setForeground(new Color(231, 76, 60));
+            if (result != null) {
+                poblarTabla(result);
+                lblEstado.setText("Completado");
+                lblEstado.setTextFill(Color.web("#10b981"));
+                lblTotalRegistros.setText(String.valueOf(result.data.size()));
             }
-        });
+
+        } catch (Exception ex) {
+            lblEstado.setText("Error");
+            lblEstado.setTextFill(Color.RED);
+            ex.printStackTrace();
+        }
     }
 
-    private void personalizarFormatoTabla() {
-        DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
-        centerRenderer.setHorizontalAlignment(JLabel.CENTER);
-
-        for (int i = 0; i < tablaReporte.getColumnCount(); i++) {
-            if (i == 0 || tablaReporte.getColumnName(i).contains("Estado") || tablaReporte.getColumnName(i).contains("Documento")) {
-                tablaReporte.getColumnModel().getColumn(i).setCellRenderer(centerRenderer);
-            }
+    private void poblarTabla(ReportesDAO.ReportResult result) {
+        tablaReporte.getColumns().clear();
+        
+        for (int i = 0; i < result.columns.size(); i++) {
+            final int colIndex = i;
+            TableColumn<List<Object>, String> col = new TableColumn<>(result.columns.get(i));
+            col.setCellValueFactory(data -> {
+                List<Object> rowValue = data.getValue();
+                if (colIndex < rowValue.size() && rowValue.get(colIndex) != null) {
+                    return new SimpleStringProperty(rowValue.get(colIndex).toString());
+                } else {
+                    return new SimpleStringProperty("");
+                }
+            });
+            tablaReporte.getColumns().add(col);
         }
+        
+        ObservableList<List<Object>> data = FXCollections.observableArrayList(result.data);
+        tablaReporte.setItems(data);
     }
 }

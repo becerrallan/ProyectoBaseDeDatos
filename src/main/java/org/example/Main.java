@@ -1,19 +1,31 @@
 package org.example;
 
-import com.formdev.flatlaf.FlatDarkLaf;
-import org.example.Views.MainFrame;
+import javafx.application.Application;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import org.example.Views.MainLayout;
 
-import javax.swing.*;
+public class Main extends Application {
 
-public class Main {
+    @Override
+    public void start(Stage primaryStage) {
+        MainLayout root = new MainLayout();
+        Scene scene = new Scene(root, 1200, 800);
+        
+        // Cargar CSS
+        java.net.URL cssUrl = getClass().getResource("/css/styles.css");
+        if (cssUrl != null) {
+            scene.getStylesheets().add(cssUrl.toExternalForm());
+        }
+
+        primaryStage.setTitle("Project DataBase - JavaFX");
+        primaryStage.setScene(scene);
+        primaryStage.setMinWidth(1000);
+        primaryStage.setMinHeight(700);
+        primaryStage.show();
+    }
+
     public static void main(String[] args) {
-        // 1. Configurar el tema oscuro moderno FlatLaf
-        FlatDarkLaf.setup();
-
-        // 2. Inicializar la interfaz gráfica en el Event Dispatch Thread (EDT) de Swing
-        SwingUtilities.invokeLater(() -> {
-            MainFrame mainFrame = new MainFrame();
-            mainFrame.setVisible(true);
-        });
+        launch(args);
     }
 }

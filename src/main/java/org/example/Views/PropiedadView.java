@@ -1,334 +1,246 @@
 package org.example.Views;
 
-import com.formdev.flatlaf.FlatClientProperties;
+import javafx.collections.FXCollections;
+import javafx.geometry.Insets;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 import org.example.Controller.PropiedadController;
-import org.example.Model.DAO.PropiedadDAO;
-import org.example.Model.Entity.Propiedad;
 import org.example.Model.DAO.ClienteDAO;
+import org.example.Model.DAO.PropiedadDAO;
 import org.example.Model.Entity.Cliente;
+import org.example.Model.Entity.Propiedad;
 
-import javax.swing.*;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
-import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableRowSorter;
-import java.awt.*;
+import java.math.BigDecimal;
 import java.util.List;
 
-public class PropiedadView extends JPanel {
+public class PropiedadView extends GenericCrudView<Propiedad> {
 
-    private PropiedadController propiedadController;
-    private ClienteDAO clienteDAO;
+    private final PropiedadController propiedadController;
+    private final ClienteDAO clienteDAO;
 
-    private JTable tablePropiedades;
-    private DefaultTableModel tableModel;
-    private TableRowSorter<DefaultTableModel> rowSorter;
-    private JTextField txtSearch;
+    private TextField txtIdPropiedad;
+    private TextField txtDireccion;
+    private ComboBox<String> cbProvincia;
+    private ComboBox<String> cbCiudad;
+    private TextField txtBarrio;
+    private ComboBox<String> cbTipo;
+    private TextField txtM2;
+    private TextField txtHabitaciones;
+    private TextField txtBanos;
+    private ComboBox<String> cbEstrato;
+    private ComboBox<String> cbEstado;
+    private ComboBox<String> cbAmoblada;
+    private ComboBox<String> cbObjetivo;
+    private TextField txtValorEstimado;
+    private ComboBox<String> cbClienteDocumento;
 
-    // Campos del formulario
-    private JTextField txtIdPropiedad;
-    private JTextField txtDireccion;
-    private JComboBox<String> cbProvincia;
-    private JComboBox<String> cbCiudad;
-    private JTextField txtBarrio;
-    private JComboBox<String> cbTipo;
-    private JTextField txtM2;
-    private JTextField txtHabitaciones;
-    private JTextField txtBanos;
-    private JComboBox<String> cbEstrato;
-    private JComboBox<String> cbEstado;
-    private JComboBox<String> cbAmoblada;
-    private JComboBox<String> cbObjetivo;
-    private JTextField txtValorEstimado;
-    private JComboBox<String> cbClienteDocumento;
-
-    private JButton btnGuardar;
-    private JButton btnEliminar;
-    private JButton btnLimpiar;
+    private Stage formStage;
+    private List<Cliente> listClientes;
 
     public PropiedadView() {
+        super("Gestión de Propiedades", "Ver, buscar y administrar inmuebles");
         this.propiedadController = new PropiedadController(new PropiedadDAO());
         this.clienteDAO = new ClienteDAO();
-        initUI();
-        cargarDatosTabla();
+
+        setupColumns();
+        setupActions();
         cargarClientes();
+        crearDialogoFormulario();
+        cargarDatosTabla();
     }
 
-    private void initUI() {
-        setLayout(new BorderLayout(15, 15));
-        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-
-        // 1. Header + Buscador Superior
-        JPanel topPanel = createTopPanel();
-        add(topPanel, BorderLayout.NORTH);
-
-        // 2. Formulario Lateral Izquierdo
-        JPanel formPanel = createFormPanel();
-        add(formPanel, BorderLayout.WEST);
-
-        // 3. Tabla Central con los registros
-        JPanel tablePanel = createTablePanel();
-        add(tablePanel, BorderLayout.CENTER);
+    private void setupColumns() {
+        addColumn("DIRECCIÓN", "direccion");
+        addColumn("CIUDAD", "ciudad");
+        addColumn("TIPO", "tipo");
+        addColumn("ESTADO", "estado");
+        addColumn("DOC. PROPIETARIO", "clienteDocumento");
     }
 
-    private JPanel createTopPanel() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setOpaque(false);
+    private void setupActions() {
+        setActions(
+            () -> mostrarDialogoFormulario(null),
+            prop -> mostrarDialogoFormulario(prop),
+            prop -> eliminarPropiedad(prop)
+        );
+    }
 
-        JLabel lblTitle = new JLabel("🏠 Gestión de Propiedades");
-        lblTitle.setFont(new Font("SansSerif", Font.BOLD, 22));
+    @Override
+    protected boolean matchItem(Propiedad item, String lowerCaseFilter) {
+        if (item.getDireccion().toLowerCase().contains(lowerCaseFilter)) return true;
+        if (item.getCiudad().toLowerCase().contains(lowerCaseFilter)) return true;
+        if (item.getTipo().toLowerCase().contains(lowerCaseFilter)) return true;
+        return false;
+    }
 
-        txtSearch = new JTextField();
-        txtSearch.setPreferredSize(new Dimension(350, 38));
-        txtSearch.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "🔍 Buscar propiedad por dirección, ciudad o cliente...");
-        txtSearch.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, null);
+    private void cargarClientes() {
+        listClientes = clienteDAO.listarClientes();
+    }
 
-        // Filtro en tiempo real
-        txtSearch.getDocument().addDocumentListener(new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent e) { filter(); }
-            @Override
-            public void removeUpdate(DocumentEvent e) { filter(); }
-            @Override
-            public void changedUpdate(DocumentEvent e) { filter(); }
+    private void crearDialogoFormulario() {
+        formStage = new Stage();
+        formStage.initModality(Modality.APPLICATION_MODAL);
+        formStage.setTitle("Formulario de Propiedad");
+        formStage.setResizable(false);
 
-            private void filter() {
-                String text = txtSearch.getText().trim();
-                if (text.isEmpty()) {
-                    rowSorter.setRowFilter(null);
-                } else {
-                    rowSorter.setRowFilter(RowFilter.regexFilter("(?i)" + text));
-                }
+        GridPane grid = new GridPane();
+        grid.setPadding(new Insets(20));
+        grid.setVgap(12);
+        grid.setHgap(10);
+        grid.setStyle("-fx-background-color: #ffffff;");
+
+        txtIdPropiedad = new TextField();
+        txtDireccion = new TextField();
+        cbProvincia = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.getProvincias()));
+        cbCiudad = new ComboBox<>();
+        cbProvincia.setOnAction(e -> {
+            String provincia = cbProvincia.getValue();
+            cbCiudad.getItems().clear();
+            if (provincia != null) {
+                cbCiudad.getItems().addAll(OpcionesFormulario.getCiudadesPorProvincia(provincia));
             }
         });
-
-        panel.add(lblTitle, BorderLayout.WEST);
-        panel.add(txtSearch, BorderLayout.EAST);
-        return panel;
-    }
-
-    private JPanel createFormPanel() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new GridBagLayout());
-        panel.setPreferredSize(new Dimension(320, 0));
-        panel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createTitledBorder(" Datos de la Propiedad "),
-                BorderFactory.createEmptyBorder(10, 10, 10, 10)
-        ));
-        panel.putClientProperty(FlatClientProperties.STYLE, "arc: 12");
-
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(6, 4, 6, 4);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-
-        txtIdPropiedad = new JTextField();
-        txtIdPropiedad.setEditable(false);
-        txtDireccion = new JTextField();
+        txtBarrio = new TextField();
+        cbTipo = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.TIPOS_PROPIEDAD));
+        txtM2 = new TextField();
+        txtHabitaciones = new TextField();
+        txtBanos = new TextField();
+        cbEstrato = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.ESTRATOS));
+        cbEstado = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.ESTADOS_PROPIEDAD));
+        cbAmoblada = new ComboBox<>(FXCollections.observableArrayList("SI", "NO"));
+        cbObjetivo = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.OBJETIVOS_PROPIEDAD));
+        txtValorEstimado = new TextField();
         
-        // Cascada Provincia -> Ciudad
-        cbProvincia = new JComboBox<>(OpcionesFormulario.getProvincias());
-        cbCiudad = new JComboBox<>();
-        cbProvincia.addActionListener(e -> {
-            String provinciaSeleccionada = (String) cbProvincia.getSelectedItem();
-            cbCiudad.removeAllItems();
-            if (provinciaSeleccionada != null) {
-                for (String ciudad : OpcionesFormulario.getCiudadesPorProvincia(provinciaSeleccionada)) {
-                    cbCiudad.addItem(ciudad);
-                }
+        cbClienteDocumento = new ComboBox<>();
+        if (listClientes != null) {
+            for (Cliente c : listClientes) {
+                cbClienteDocumento.getItems().add(c.getDocumento() + " - " + c.getNombre() + " " + c.getApellido());
             }
-        });
-        // Cargar ciudades del primer departamento por defecto
-        cbProvincia.setSelectedIndex(0);
+        }
 
-        txtBarrio = new JTextField();
-        cbTipo = new JComboBox<>(OpcionesFormulario.TIPOS_PROPIEDAD);
-        txtM2 = new JTextField();
-        UIUtils.aplicarFiltroDecimal(txtM2);
-        txtHabitaciones = new JTextField();
-        UIUtils.aplicarFiltroNumerico(txtHabitaciones);
-        txtBanos = new JTextField();
-        UIUtils.aplicarFiltroNumerico(txtBanos);
-        cbEstrato = new JComboBox<>(OpcionesFormulario.ESTRATOS);
-        cbEstado = new JComboBox<>(OpcionesFormulario.ESTADOS_PROPIEDAD);
-        cbAmoblada = new JComboBox<>(OpcionesFormulario.SI_NO);
-        cbObjetivo = new JComboBox<>(OpcionesFormulario.OBJETIVOS_PROPIEDAD);
-        txtValorEstimado = new JTextField();
-        UIUtils.aplicarFiltroDecimal(txtValorEstimado);
-        cbClienteDocumento = new JComboBox<>();
+        int row = 0;
+        addFormField(grid, "ID Propiedad:", txtIdPropiedad, row++);
+        addFormField(grid, "Propietario:", cbClienteDocumento, row++);
+        addFormField(grid, "Provincia:", cbProvincia, row++);
+        addFormField(grid, "Ciudad:", cbCiudad, row++);
+        addFormField(grid, "Dirección:", txtDireccion, row++);
+        addFormField(grid, "Barrio:", txtBarrio, row++);
+        addFormField(grid, "Tipo:", cbTipo, row++);
+        addFormField(grid, "Área (M2):", txtM2, row++);
+        addFormField(grid, "Habitaciones:", txtHabitaciones, row++);
+        addFormField(grid, "Baños:", txtBanos, row++);
+        addFormField(grid, "Estrato:", cbEstrato, row++);
+        addFormField(grid, "Estado:", cbEstado, row++);
+        addFormField(grid, "Amoblada:", cbAmoblada, row++);
+        addFormField(grid, "Objetivo:", cbObjetivo, row++);
+        addFormField(grid, "Valor Estimado:", txtValorEstimado, row++);
 
-        addFormField(panel, gbc, "ID Propiedad:", txtIdPropiedad);
-        addFormField(panel, gbc, "Dirección:", txtDireccion);
-        addFormField(panel, gbc, "Provincia:", cbProvincia);
-        addFormField(panel, gbc, "Ciudad:", cbCiudad);
-        addFormField(panel, gbc, "Barrio:", txtBarrio);
-        addFormField(panel, gbc, "Tipo:", cbTipo);
-        addFormField(panel, gbc, "M2:", txtM2);
-        addFormField(panel, gbc, "Habitaciones:", txtHabitaciones);
-        addFormField(panel, gbc, "Baños:", txtBanos);
-        addFormField(panel, gbc, "Estrato:", cbEstrato);
-        addFormField(panel, gbc, "Estado:", cbEstado);
-        addFormField(panel, gbc, "Amoblada:", cbAmoblada);
-        addFormField(panel, gbc, "Objetivo:", cbObjetivo);
-        addFormField(panel, gbc, "Valor Estimado:", txtValorEstimado);
-        addFormField(panel, gbc, "Cliente:", cbClienteDocumento);
+        HBox btnBox = new HBox(10);
+        btnBox.setPadding(new Insets(15, 0, 0, 0));
+        
+        Button btnCancelar = new Button("Cancelar");
+        btnCancelar.setStyle("-fx-background-color: #7f8c8d; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
+        btnCancelar.setOnAction(e -> formStage.close());
+        
+        Button btnGuardar = new Button("Guardar");
+        btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
+        btnGuardar.setOnAction(e -> guardarPropiedad());
 
-        // Botones de Acción
-        JPanel btnPanel = new JPanel(new GridLayout(1, 3, 6, 0));
-        btnPanel.setOpaque(false);
+        btnBox.getChildren().addAll(btnCancelar, btnGuardar);
+        grid.add(btnBox, 0, row, 2, 1);
 
-        btnGuardar = new JButton("Guardar");
-        btnGuardar.putClientProperty(FlatClientProperties.STYLE, "background: #27ae60; foreground: #ffffff; bold: true");
-        btnGuardar.addActionListener(e -> guardarPropiedad());
-
-        btnEliminar = new JButton("Eliminar");
-        btnEliminar.putClientProperty(FlatClientProperties.STYLE, "background: #c0392b; foreground: #ffffff; bold: true");
-        btnEliminar.addActionListener(e -> eliminarPropiedad());
-
-        btnLimpiar = new JButton("Limpiar");
-        btnLimpiar.addActionListener(e -> limpiarFormulario());
-
-        btnPanel.add(btnGuardar);
-        btnPanel.add(btnEliminar);
-        btnPanel.add(btnLimpiar);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 2;
-        gbc.insets = new Insets(15, 4, 6, 4);
-        panel.add(btnPanel, gbc);
-
-        return panel;
+        ScrollPane scroll = new ScrollPane(grid);
+        scroll.setFitToWidth(true);
+        scroll.setPrefHeight(600);
+        scroll.setStyle("-fx-background-color: #ffffff;");
+        
+        Scene scene = new Scene(scroll, 450, 600);
+        formStage.setScene(scene);
     }
 
-    private void addFormField(JPanel panel, GridBagConstraints gbc, String labelText, JComponent comp) {
-        gbc.gridwidth = 1;
-        gbc.weightx = 0.3;
-        JLabel label = new JLabel(labelText);
-        label.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        panel.add(label, gbc);
-
-        gbc.gridx = 1;
-        gbc.weightx = 0.7;
-        panel.add(comp, gbc);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
+    private void addFormField(GridPane grid, String label, Control control, int row) {
+        Label lbl = new Label(label);
+        lbl.setStyle("-fx-font-size: 13px;");
+        control.setPrefWidth(280);
+        if (control instanceof TextField || control instanceof ComboBox) {
+            control.setStyle("-fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: #e5e7eb; -fx-background-color: #ffffff;");
+        }
+        grid.add(lbl, 0, row);
+        grid.add(control, 1, row);
     }
 
-    private JPanel createTablePanel() {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(BorderFactory.createTitledBorder(" Listado de Propiedades "));
-
-        String[] columnas = {"ID", "Dirección", "Ciudad", "Barrio", "Tipo", "M2", "Habitaciones", "Baños", "Estrato", "Estado", "Amoblada", "Objetivo", "Valor", "Cliente"};
-        tableModel = new DefaultTableModel(columnas, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-
-        tablePropiedades = new JTable(tableModel);
-        tablePropiedades.setRowHeight(28);
-        tablePropiedades.getTableHeader().setReorderingAllowed(false);
-        tablePropiedades.setFont(new Font("SansSerif", Font.PLAIN, 13));
-
-        rowSorter = new TableRowSorter<>(tableModel);
-        tablePropiedades.setRowSorter(rowSorter);
-
-        tablePropiedades.getSelectionModel().addListSelectionListener(e -> {
-            int selectedRow = tablePropiedades.getSelectedRow();
-            if (selectedRow != -1) {
-                int modelRow = tablePropiedades.convertRowIndexToModel(selectedRow);
-                txtIdPropiedad.setText(tableModel.getValueAt(modelRow, 0).toString());
-                txtDireccion.setText(tableModel.getValueAt(modelRow, 1).toString());
-                
-                String ciudadExistente = tableModel.getValueAt(modelRow, 2).toString();
-                seleccionarCiudadEnCascada(ciudadExistente);
-
-                txtBarrio.setText(tableModel.getValueAt(modelRow, 3).toString());
-                cbTipo.setSelectedItem(tableModel.getValueAt(modelRow, 4).toString());
-                txtM2.setText(tableModel.getValueAt(modelRow, 5).toString());
-                txtHabitaciones.setText(tableModel.getValueAt(modelRow, 6).toString());
-                txtBanos.setText(tableModel.getValueAt(modelRow, 7).toString());
-                cbEstrato.setSelectedItem(tableModel.getValueAt(modelRow, 8).toString());
-                cbEstado.setSelectedItem(tableModel.getValueAt(modelRow, 9).toString());
-                cbAmoblada.setSelectedItem(tableModel.getValueAt(modelRow, 10).toString().equals("true") ? "Sí" : "No");
-                cbObjetivo.setSelectedItem(tableModel.getValueAt(modelRow, 11).toString());
-                txtValorEstimado.setText(tableModel.getValueAt(modelRow, 12).toString());
-                
-                String clienteDoc = tableModel.getValueAt(modelRow, 13).toString();
-                seleccionarClientePorDocumento(clienteDoc);
-            }
-        });
-
-        JScrollPane scrollPane = new JScrollPane(tablePropiedades);
-        panel.add(scrollPane, BorderLayout.CENTER);
-
-        return panel;
+    private void mostrarDialogoFormulario(Propiedad p) {
+        if (p != null) {
+            txtIdPropiedad.setEditable(false);
+            txtIdPropiedad.setText(String.valueOf(p.getIdPropiedad()));
+            txtDireccion.setText(p.getDireccion());
+            seleccionarCiudadEnCascada(p.getCiudad());
+            txtBarrio.setText(p.getBarrio());
+            cbTipo.setValue(p.getTipo());
+            txtM2.setText(String.valueOf(p.getM2()));
+            txtHabitaciones.setText(String.valueOf(p.getHabitaciones()));
+            txtBanos.setText(String.valueOf(p.getBanos()));
+            cbEstrato.setValue(String.valueOf(p.getEstrato()));
+            cbEstado.setValue(p.getEstado());
+            cbAmoblada.setValue(p.isAmoblada() ? "SI" : "NO");
+            cbObjetivo.setValue(p.getObjetivo());
+            txtValorEstimado.setText(String.valueOf(p.getValorEstimado()));
+            seleccionarClienteEnCombo(p.getClienteDocumento());
+        } else {
+            txtIdPropiedad.setEditable(true);
+            txtIdPropiedad.clear();
+            txtDireccion.clear();
+            cbProvincia.getSelectionModel().selectFirst();
+            txtBarrio.clear();
+            cbTipo.getSelectionModel().selectFirst();
+            txtM2.clear();
+            txtHabitaciones.clear();
+            txtBanos.clear();
+            cbEstrato.getSelectionModel().selectFirst();
+            cbEstado.getSelectionModel().selectFirst();
+            cbAmoblada.getSelectionModel().selectFirst();
+            cbObjetivo.getSelectionModel().selectFirst();
+            txtValorEstimado.clear();
+            cbClienteDocumento.getSelectionModel().selectFirst();
+        }
+        if (formStage.getOwner() == null && this.getScene() != null) {
+            formStage.initOwner(this.getScene().getWindow());
+        }
+        formStage.showAndWait();
     }
 
     private void seleccionarCiudadEnCascada(String ciudad) {
+        if (ciudad == null || ciudad.isEmpty()) return;
         for (String prov : OpcionesFormulario.getProvincias()) {
             for (String c : OpcionesFormulario.getCiudadesPorProvincia(prov)) {
                 if (c.equalsIgnoreCase(ciudad)) {
-                    cbProvincia.setSelectedItem(prov);
-                    cbCiudad.setSelectedItem(c);
+                    cbProvincia.setValue(prov);
+                    cbCiudad.setValue(c);
                     return;
                 }
             }
         }
-        cbProvincia.setSelectedIndex(0);
     }
     
-    private void seleccionarClientePorDocumento(String documento) {
-        for (int i = 0; i < cbClienteDocumento.getItemCount(); i++) {
-            String item = cbClienteDocumento.getItemAt(i);
-            if (item.startsWith(documento + " -")) {
-                cbClienteDocumento.setSelectedIndex(i);
+    private void seleccionarClienteEnCombo(String documento) {
+        if (documento == null) return;
+        for (String item : cbClienteDocumento.getItems()) {
+            if (item.startsWith(documento)) {
+                cbClienteDocumento.setValue(item);
                 return;
             }
         }
     }
 
-    private void cargarClientes() {
-        cbClienteDocumento.removeAllItems();
-        try {
-            List<Cliente> clientes = clienteDAO.listarClientes();
-            if (clientes != null) {
-                for (Cliente c : clientes) {
-                    cbClienteDocumento.addItem(c.getDocumento() + " - " + c.getNombre() + " " + c.getApellido());
-                }
-            }
-        } catch (Exception e) {
-            System.err.println("Error al cargar clientes: " + e.getMessage());
-        }
-    }
-
     private void cargarDatosTabla() {
-        tableModel.setRowCount(0);
         try {
-            List<Propiedad> propiedades = propiedadController.listarPropiedad();
-            if (propiedades != null) {
-                for (Propiedad p : propiedades) {
-                    tableModel.addRow(new Object[]{
-                            p.getIdPropiedad(),
-                            p.getDireccion(),
-                            p.getCiudad(),
-                            p.getBarrio(),
-                            p.getTipo(),
-                            p.getM2(),
-                            p.getHabitaciones(),
-                            p.getBanos(),
-                            p.getEstrato(),
-                            p.getEstado(),
-                            p.isAmoblada(),
-                            p.getObjetivo(),
-                            p.getValorEstimado(),
-                            p.getClienteDocumento()
-                    });
-                }
+            var props = propiedadController.listarPropiedad();
+            if (props != null) {
+                setData(FXCollections.observableArrayList(props));
             }
         } catch (Exception e) {
             System.err.println("Error al cargar propiedades: " + e.getMessage());
@@ -336,91 +248,59 @@ public class PropiedadView extends JPanel {
     }
 
     private void guardarPropiedad() {
-        if (txtDireccion.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Por favor complete la dirección.", "Atención", JOptionPane.WARNING_MESSAGE);
+        if (txtDireccion.getText().trim().isEmpty() || cbClienteDocumento.getValue() == null) {
+            new Alert(Alert.AlertType.WARNING, "Complete los campos obligatorios.").showAndWait();
             return;
         }
+        
+        String clienteSel = cbClienteDocumento.getValue();
+        String docCliente = clienteSel.split(" - ")[0];
 
+        Propiedad p = new Propiedad();
+        if (!txtIdPropiedad.getText().trim().isEmpty()) {
+            p.setIdPropiedad(Integer.parseInt(txtIdPropiedad.getText().trim()));
+        }
+        p.setDireccion(txtDireccion.getText().trim());
+        p.setCiudad(cbCiudad.getValue() != null ? cbCiudad.getValue() : "");
+        p.setBarrio(txtBarrio.getText().trim());
+        p.setTipo(cbTipo.getValue());
+        p.setM2(txtM2.getText().trim().isEmpty() ? 0.0 : Double.parseDouble(txtM2.getText().trim()));
+        p.setHabitaciones(txtHabitaciones.getText().trim().isEmpty() ? 0 : Integer.parseInt(txtHabitaciones.getText().trim()));
+        p.setBanos(txtBanos.getText().trim().isEmpty() ? 0 : Integer.parseInt(txtBanos.getText().trim()));
+        p.setEstrato(cbEstrato.getValue() != null ? Integer.parseInt(cbEstrato.getValue()) : 1);
+        p.setEstado(cbEstado.getValue());
+        p.setAmoblada(cbAmoblada.getValue().equals("SI"));
+        p.setObjetivo(cbObjetivo.getValue());
         try {
-            int idPropiedad = txtIdPropiedad.getText().trim().isEmpty() ? 0 : Integer.parseInt(txtIdPropiedad.getText().trim());
-            String direccion = txtDireccion.getText().trim();
-            String ciudad = cbCiudad.getSelectedItem() != null ? cbCiudad.getSelectedItem().toString() : "";
-            String barrio = txtBarrio.getText().trim();
-            String tipo = cbTipo.getSelectedItem().toString();
-            double m2 = Double.parseDouble(txtM2.getText().trim());
-            int habitaciones = Integer.parseInt(txtHabitaciones.getText().trim());
-            int banos = Integer.parseInt(txtBanos.getText().trim());
-            int estrato = Integer.parseInt(cbEstrato.getSelectedItem().toString());
-            String estado = cbEstado.getSelectedItem().toString();
-            boolean amoblada = cbAmoblada.getSelectedItem().toString().equals("Sí");
-            String objetivo = cbObjetivo.getSelectedItem().toString();
-            long valorEstimado = Long.parseLong(txtValorEstimado.getText().trim());
-            
-            String clienteItem = (String) cbClienteDocumento.getSelectedItem();
-            String clienteDocumento = "";
-            if (clienteItem != null && clienteItem.contains(" - ")) {
-                clienteDocumento = clienteItem.split(" - ")[0];
-            }
+            p.setValorEstimado(Long.parseLong(txtValorEstimado.getText().trim()));
+        } catch(Exception e) { p.setValorEstimado(0L); }
+        p.setClienteDocumento(docCliente);
 
-            Propiedad propiedad = new Propiedad(idPropiedad, direccion, ciudad, barrio, tipo, m2, habitaciones, banos, estrato, estado, amoblada, objetivo, valorEstimado, clienteDocumento);
+        boolean exito;
+        if (txtIdPropiedad.isEditable() || p.getIdPropiedad() == 0) {
+            exito = propiedadController.insertarPropiedad(p);
+        } else {
+            exito = propiedadController.actualizarPropiedad(p);
+        }
 
-            boolean exito;
-            if (idPropiedad == 0) {
-                exito = propiedadController.insertarPropiedad(propiedad);
-            } else {
-                exito = propiedadController.actualizarPropiedad(propiedad);
-            }
-
-            if (exito) {
-                JOptionPane.showMessageDialog(this, "Propiedad guardada con éxito.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
-                limpiarFormulario();
-                cargarDatosTabla();
-            } else {
-                JOptionPane.showMessageDialog(this, "Error al guardar la propiedad.", "Error", JOptionPane.ERROR_MESSAGE);
-            }
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Por favor verifique que los campos numéricos (M2, Habitaciones, Baños, Valor) sean correctos.", "Error de Formato", JOptionPane.ERROR_MESSAGE);
+        if (exito) {
+            formStage.close();
+            cargarDatosTabla();
+        } else {
+            new Alert(Alert.AlertType.ERROR, "Error al guardar.").showAndWait();
         }
     }
 
-    private void eliminarPropiedad() {
-        String idStr = txtIdPropiedad.getText().trim();
-        if (idStr.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Seleccione una propiedad para eliminar.", "Atención", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        int idPropiedad = Integer.parseInt(idStr);
-        int confirm = JOptionPane.showConfirmDialog(this, "¿Está seguro de eliminar la propiedad con ID: " + idPropiedad + "?", "Confirmar Eliminación", JOptionPane.YES_NO_OPTION);
-        if (confirm == JOptionPane.YES_OPTION) {
-            boolean exito = propiedadController.eliminarPropiedad(idPropiedad);
-            if (exito) {
-                JOptionPane.showMessageDialog(this, "Propiedad eliminada exitosamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
-                limpiarFormulario();
-                cargarDatosTabla();
-            } else {
-                JOptionPane.showMessageDialog(this, "No se pudo eliminar la propiedad.", "Error", JOptionPane.ERROR_MESSAGE);
+    private void eliminarPropiedad(Propiedad p) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "¿Eliminar la propiedad " + p.getDireccion() + "?", ButtonType.YES, ButtonType.NO);
+        alert.showAndWait().ifPresent(res -> {
+            if (res == ButtonType.YES) {
+                if (propiedadController.eliminarPropiedad(p.getIdPropiedad())) {
+                    cargarDatosTabla();
+                } else {
+                    new Alert(Alert.AlertType.ERROR, "No se pudo eliminar.").showAndWait();
+                }
             }
-        }
-    }
-
-    private void limpiarFormulario() {
-        txtIdPropiedad.setText("");
-        txtDireccion.setText("");
-        cbProvincia.setSelectedIndex(0);
-        txtBarrio.setText("");
-        cbTipo.setSelectedIndex(0);
-        txtM2.setText("");
-        txtHabitaciones.setText("");
-        txtBanos.setText("");
-        cbEstrato.setSelectedIndex(0);
-        cbEstado.setSelectedIndex(0);
-        cbAmoblada.setSelectedIndex(0);
-        cbObjetivo.setSelectedIndex(0);
-        txtValorEstimado.setText("");
-        if (cbClienteDocumento.getItemCount() > 0) {
-            cbClienteDocumento.setSelectedIndex(0);
-        }
-        tablePropiedades.clearSelection();
+        });
     }
 }

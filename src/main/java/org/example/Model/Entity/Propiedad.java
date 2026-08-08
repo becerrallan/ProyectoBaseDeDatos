@@ -16,6 +16,9 @@ public class Propiedad {
     private long valorEstimado;
     private String clienteDocumento;
 
+    public Propiedad() {
+    }
+
     public Propiedad(int idPropiedad, String direccion, String ciudad, String barrio, String tipo, double m2, int habitaciones, int banos, int estrato, String estado, boolean amoblada, String objetivo, long valorEstimado, String clienteDocumento) {
         this.idPropiedad = idPropiedad;
         this.direccion = direccion;

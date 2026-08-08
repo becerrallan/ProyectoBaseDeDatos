@@ -1,275 +1,176 @@
 package org.example.Views;
 
-import com.formdev.flatlaf.FlatClientProperties;
+import javafx.collections.FXCollections;
+import javafx.geometry.Insets;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 import org.example.Controller.PagoController;
 import org.example.Model.DAO.PagoDAO;
 import org.example.Model.DAO.ProyectoDAO;
 import org.example.Model.Entity.Pago;
 import org.example.Model.Entity.Proyecto;
 
-import javax.swing.*;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
-import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableRowSorter;
-import java.awt.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.List;
-import com.github.lgooddatepicker.components.DatePicker;
-import org.example.Views.UIUtils;
 
-public class PagoView extends JPanel {
+public class PagoView extends GenericCrudView<Pago> {
 
-    private PagoController pagoController;
-    private ProyectoDAO proyectoDAO;
+    private final PagoController pagoController;
+    private final ProyectoDAO proyectoDAO;
 
-    private JTable tablePagos;
-    private DefaultTableModel tableModel;
-    private TableRowSorter<DefaultTableModel> rowSorter;
-    private JTextField txtSearch;
-
-    // Campos del formulario
-    private JTextField txtNumeroFactura;
-    private JComboBox<String> cbProyectoCodigo;
-    private JTextField txtMonto;
-    private JComboBox<String> cbMetodo;
+    private TextField txtNumeroFactura;
+    private ComboBox<String> cbProyectoCodigo;
+    private TextField txtMonto;
+    private ComboBox<String> cbMetodo;
     private DatePicker dpFecha;
-    private JComboBox<String> cbTipo;
-    private JComboBox<String> cbEstado;
+    private ComboBox<String> cbTipo;
+    private ComboBox<String> cbEstado;
 
-    private JButton btnGuardar;
-    private JButton btnEliminar;
-    private JButton btnLimpiar;
+    private Stage formStage;
+    private List<Proyecto> listProyectos;
 
     public PagoView() {
+        super("Gestión de Pagos", "Ver, buscar y administrar registros");
         this.pagoController = new PagoController(new PagoDAO());
         this.proyectoDAO = new ProyectoDAO();
-        initUI();
+
+        setupColumns();
+        setupActions();
+        cargarProyectos();
+        crearDialogoFormulario();
         cargarDatosTabla();
     }
 
-    private void initUI() {
-        setLayout(new BorderLayout(15, 15));
-        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-
-        // 1. Header + Buscador Superior
-        JPanel topPanel = createTopPanel();
-        add(topPanel, BorderLayout.NORTH);
-
-        // 2. Formulario Lateral Izquierdo
-        JPanel formPanel = createFormPanel();
-        add(formPanel, BorderLayout.WEST);
-
-        // 3. Tabla Central con los registros
-        JPanel tablePanel = createTablePanel();
-        add(tablePanel, BorderLayout.CENTER);
+    private void setupColumns() {
+        addColumn("Nº FACTURA", "numeroFactura");
+        addColumn("PROYECTO", "proyectoCodigo");
+        addColumn("MONTO", "monto");
+        addColumn("MÉTODO", "metodo");
+        addColumn("FECHA", "fecha");
+        addColumn("ESTADO", "estado");
     }
 
-    private JPanel createTopPanel() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setOpaque(false);
-
-        JLabel lblTitle = new JLabel("💳 Gestión de Pagos");
-        lblTitle.setFont(new Font("SansSerif", Font.BOLD, 22));
-
-        txtSearch = new JTextField();
-        txtSearch.setPreferredSize(new Dimension(350, 38));
-        txtSearch.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "🔍 Buscar pago por número de factura o proyecto...");
-        txtSearch.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, null);
-
-        // Filtro en tiempo real
-        txtSearch.getDocument().addDocumentListener(new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent e) { filter(); }
-            @Override
-            public void removeUpdate(DocumentEvent e) { filter(); }
-            @Override
-            public void changedUpdate(DocumentEvent e) { filter(); }
-
-            private void filter() {
-                String text = txtSearch.getText().trim();
-                if (text.isEmpty()) {
-                    rowSorter.setRowFilter(null);
-                } else {
-                    rowSorter.setRowFilter(RowFilter.regexFilter("(?i)" + text));
-                }
-            }
-        });
-
-        panel.add(lblTitle, BorderLayout.WEST);
-        panel.add(txtSearch, BorderLayout.EAST);
-        return panel;
+    private void setupActions() {
+        setActions(
+            () -> mostrarDialogoFormulario(null),
+            p -> mostrarDialogoFormulario(p),
+            p -> eliminarPago(p)
+        );
     }
 
-    private JPanel createFormPanel() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new GridBagLayout());
-        panel.setPreferredSize(new Dimension(320, 0));
-        panel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createTitledBorder(" Datos del Pago "),
-                BorderFactory.createEmptyBorder(10, 10, 10, 10)
-        ));
-        panel.putClientProperty(FlatClientProperties.STYLE, "arc: 12");
-
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(6, 4, 6, 4);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-
-        txtNumeroFactura = new JTextField();
-        cbProyectoCodigo = new JComboBox<>();
-        cargarProyectos();
-        
-        txtMonto = new JTextField();
-        UIUtils.aplicarFiltroDecimal(txtMonto);
-        cbMetodo = new JComboBox<>(OpcionesFormulario.METODOS_PAGO);
-        
-        dpFecha = new DatePicker();
-        
-        cbTipo = new JComboBox<>(OpcionesFormulario.TIPOS_PAGO);
-        cbEstado = new JComboBox<>(OpcionesFormulario.ESTADOS_PAGO);
-
-        addFormField(panel, gbc, "Nº Factura:", txtNumeroFactura);
-        addFormField(panel, gbc, "Proyecto:", cbProyectoCodigo);
-        addFormField(panel, gbc, "Monto:", txtMonto);
-        addFormField(panel, gbc, "Método:", cbMetodo);
-        addFormField(panel, gbc, "Fecha:", dpFecha);
-        addFormField(panel, gbc, "Tipo:", cbTipo);
-        addFormField(panel, gbc, "Estado:", cbEstado);
-
-        // Botones de Acción
-        JPanel btnPanel = new JPanel(new GridLayout(1, 3, 6, 0));
-        btnPanel.setOpaque(false);
-
-        btnGuardar = new JButton("Guardar");
-        btnGuardar.putClientProperty(FlatClientProperties.STYLE, "background: #27ae60; foreground: #ffffff; bold: true");
-        btnGuardar.addActionListener(e -> guardarPago());
-
-        btnEliminar = new JButton("Eliminar");
-        btnEliminar.putClientProperty(FlatClientProperties.STYLE, "background: #c0392b; foreground: #ffffff; bold: true");
-        btnEliminar.addActionListener(e -> eliminarPago());
-
-        btnLimpiar = new JButton("Limpiar");
-        btnLimpiar.addActionListener(e -> limpiarFormulario());
-
-        btnPanel.add(btnGuardar);
-        btnPanel.add(btnEliminar);
-        btnPanel.add(btnLimpiar);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 2;
-        gbc.insets = new Insets(15, 4, 6, 4);
-        panel.add(btnPanel, gbc);
-
-        return panel;
+    @Override
+    protected boolean matchItem(Pago item, String lowerCaseFilter) {
+        if (item.getNumeroFactura().toLowerCase().contains(lowerCaseFilter)) return true;
+        if (item.getProyectoCodigo().toLowerCase().contains(lowerCaseFilter)) return true;
+        if (item.getMetodo().toLowerCase().contains(lowerCaseFilter)) return true;
+        return false;
     }
 
     private void cargarProyectos() {
-        cbProyectoCodigo.removeAllItems();
-        try {
-            List<Proyecto> proyectos = proyectoDAO.listarProyectos();
-            if (proyectos != null) {
-                for (Proyecto p : proyectos) {
-                    cbProyectoCodigo.addItem(p.getCodigo() + " - " + p.getEstado());
-                }
-            }
-        } catch (Exception e) {
-            System.err.println("Error al cargar proyectos: " + e.getMessage());
-        }
+        listProyectos = proyectoDAO.listarProyectos();
     }
 
-    private void addFormField(JPanel panel, GridBagConstraints gbc, String labelText, JComponent comp) {
-        gbc.gridwidth = 1;
-        gbc.weightx = 0.3;
-        JLabel label = new JLabel(labelText);
-        label.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        panel.add(label, gbc);
+    private void crearDialogoFormulario() {
+        formStage = new Stage();
+        formStage.initModality(Modality.APPLICATION_MODAL);
+        formStage.setTitle("Formulario de Pago");
+        formStage.setResizable(false);
 
-        gbc.gridx = 1;
-        gbc.weightx = 0.7;
-        panel.add(comp, gbc);
+        GridPane grid = new GridPane();
+        grid.setPadding(new Insets(20));
+        grid.setVgap(12);
+        grid.setHgap(10);
+        grid.setStyle("-fx-background-color: #ffffff;");
 
-        gbc.gridx = 0;
-        gbc.gridy++;
-    }
-
-    private JPanel createTablePanel() {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(BorderFactory.createTitledBorder(" Listado de Pagos Registrados "));
-
-        String[] columnas = {"Nº Factura", "Proyecto", "Monto", "Método", "Fecha", "Tipo", "Estado"};
-        tableModel = new DefaultTableModel(columnas, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-
-        tablePagos = new JTable(tableModel);
-        tablePagos.setRowHeight(28);
-        tablePagos.getTableHeader().setReorderingAllowed(false);
-        tablePagos.setFont(new Font("SansSerif", Font.PLAIN, 13));
-
-        rowSorter = new TableRowSorter<>(tableModel);
-        tablePagos.setRowSorter(rowSorter);
-
-        // Selección de fila llena el formulario
-        tablePagos.getSelectionModel().addListSelectionListener(e -> {
-            int selectedRow = tablePagos.getSelectedRow();
-            if (selectedRow != -1) {
-                int modelRow = tablePagos.convertRowIndexToModel(selectedRow);
-                txtNumeroFactura.setText(tableModel.getValueAt(modelRow, 0).toString());
-                
-                String proyCodigo = tableModel.getValueAt(modelRow, 1).toString();
-                seleccionarProyecto(proyCodigo);
-                
-                txtMonto.setText(tableModel.getValueAt(modelRow, 2).toString());
-                cbMetodo.setSelectedItem(tableModel.getValueAt(modelRow, 3).toString());
-                if (tableModel.getValueAt(modelRow, 4) != null && !tableModel.getValueAt(modelRow, 4).toString().isEmpty()) {
-                    dpFecha.setDate(LocalDate.parse(tableModel.getValueAt(modelRow, 4).toString()));
-                } else {
-                    dpFecha.clear();
-                }
-                cbTipo.setSelectedItem(tableModel.getValueAt(modelRow, 5).toString());
-                cbEstado.setSelectedItem(tableModel.getValueAt(modelRow, 6).toString());
-            }
-        });
-
-        JScrollPane scrollPane = new JScrollPane(tablePagos);
-        panel.add(scrollPane, BorderLayout.CENTER);
-
-        return panel;
-    }
-    
-    private void seleccionarProyecto(String codigo) {
-        for (int i = 0; i < cbProyectoCodigo.getItemCount(); i++) {
-            if (cbProyectoCodigo.getItemAt(i).startsWith(codigo + " - ")) {
-                cbProyectoCodigo.setSelectedIndex(i);
-                return;
+        txtNumeroFactura = new TextField();
+        
+        cbProyectoCodigo = new ComboBox<>();
+        if (listProyectos != null) {
+            for (Proyecto p : listProyectos) {
+                cbProyectoCodigo.getItems().add(p.getCodigo());
             }
         }
+        
+        txtMonto = new TextField();
+        cbMetodo = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.METODOS_PAGO));
+        dpFecha = new DatePicker();
+        cbTipo = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.TIPOS_PAGO));
+        cbEstado = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.ESTADOS_PAGO));
+
+        int row = 0;
+        addFormField(grid, "Nº Factura:", txtNumeroFactura, row++);
+        addFormField(grid, "Proyecto:", cbProyectoCodigo, row++);
+        addFormField(grid, "Monto:", txtMonto, row++);
+        addFormField(grid, "Método:", cbMetodo, row++);
+        addFormField(grid, "Fecha:", dpFecha, row++);
+        addFormField(grid, "Tipo:", cbTipo, row++);
+        addFormField(grid, "Estado:", cbEstado, row++);
+
+        HBox btnBox = new HBox(10);
+        btnBox.setPadding(new Insets(15, 0, 0, 0));
+        
+        Button btnCancelar = new Button("Cancelar");
+        btnCancelar.setStyle("-fx-background-color: #7f8c8d; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
+        btnCancelar.setOnAction(e -> formStage.close());
+        
+        Button btnGuardar = new Button("Guardar");
+        btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
+        btnGuardar.setOnAction(e -> guardarPago());
+
+        btnBox.getChildren().addAll(btnCancelar, btnGuardar);
+        grid.add(btnBox, 0, row, 2, 1);
+
+        Scene scene = new Scene(grid, 400, 380);
+        formStage.setScene(scene);
+    }
+
+    private void addFormField(GridPane grid, String label, Control control, int row) {
+        Label lbl = new Label(label);
+        lbl.setStyle("-fx-font-size: 13px;");
+        control.setPrefWidth(220);
+        if (control instanceof TextField || control instanceof ComboBox || control instanceof DatePicker) {
+            control.setStyle("-fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: #e5e7eb; -fx-background-color: #ffffff;");
+        }
+        grid.add(lbl, 0, row);
+        grid.add(control, 1, row);
+    }
+
+    private void mostrarDialogoFormulario(Pago p) {
+        if (p != null) {
+            txtNumeroFactura.setEditable(false);
+            txtNumeroFactura.setText(p.getNumeroFactura());
+            cbProyectoCodigo.setValue(p.getProyectoCodigo());
+            txtMonto.setText(p.getMonto() != null ? p.getMonto().toString() : "");
+            cbMetodo.setValue(p.getMetodo());
+            dpFecha.setValue(p.getFecha());
+            cbTipo.setValue(p.getTipo());
+            cbEstado.setValue(p.getEstado());
+        } else {
+            txtNumeroFactura.setEditable(true);
+            txtNumeroFactura.clear();
+            cbProyectoCodigo.getSelectionModel().selectFirst();
+            txtMonto.clear();
+            cbMetodo.getSelectionModel().selectFirst();
+            dpFecha.setValue(LocalDate.now());
+            cbTipo.getSelectionModel().selectFirst();
+            cbEstado.getSelectionModel().selectFirst();
+        }
+        if (formStage.getOwner() == null && this.getScene() != null) {
+            formStage.initOwner(this.getScene().getWindow());
+        }
+        formStage.showAndWait();
     }
 
     private void cargarDatosTabla() {
-        tableModel.setRowCount(0);
         try {
-            List<Pago> pagos = pagoController.listarPagos();
+            var pagos = pagoController.listarPagos();
             if (pagos != null) {
-                for (Pago p : pagos) {
-                    tableModel.addRow(new Object[]{
-                            p.getNumeroFactura(),
-                            p.getProyectoCodigo(),
-                            p.getMonto(),
-                            p.getMetodo(),
-                            p.getFecha(),
-                            p.getTipo(),
-                            p.getEstado()
-                    });
-                }
+                setData(FXCollections.observableArrayList(pagos));
             }
         } catch (Exception e) {
             System.err.println("Error al cargar pagos: " + e.getMessage());
@@ -277,79 +178,47 @@ public class PagoView extends JPanel {
     }
 
     private void guardarPago() {
-        if (txtNumeroFactura.getText().trim().isEmpty() || txtMonto.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Por favor complete los campos obligatorios (Nº Factura y Monto).", "Atención", JOptionPane.WARNING_MESSAGE);
+        if (txtNumeroFactura.getText().trim().isEmpty() || cbProyectoCodigo.getValue() == null) {
+            new Alert(Alert.AlertType.WARNING, "Complete los campos obligatorios.").showAndWait();
             return;
         }
 
-        String proySeleccionado = cbProyectoCodigo.getSelectedItem() != null ? cbProyectoCodigo.getSelectedItem().toString() : "";
-        String codigoProyecto = "";
-        if (!proySeleccionado.isEmpty() && proySeleccionado.contains(" - ")) {
-            codigoProyecto = proySeleccionado.split(" - ")[0];
-        }
-        
-        BigDecimal monto;
+        Pago p = new Pago();
+        p.setNumeroFactura(txtNumeroFactura.getText().trim());
+        p.setProyectoCodigo(cbProyectoCodigo.getValue());
         try {
-            monto = new BigDecimal(txtMonto.getText().trim());
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "El monto debe ser numérico.", "Atención", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        
-        LocalDate fecha = dpFecha.getDate();
-        if (fecha == null) {
-            JOptionPane.showMessageDialog(this, "Debe seleccionar una fecha.", "Atención", JOptionPane.WARNING_MESSAGE);
-            return;
+            p.setMonto(new BigDecimal(txtMonto.getText().trim()));
+        } catch(Exception e) { p.setMonto(BigDecimal.ZERO); }
+        p.setMetodo(cbMetodo.getValue());
+        p.setFecha(dpFecha.getValue());
+        p.setTipo(cbTipo.getValue());
+        p.setEstado(cbEstado.getValue());
+
+        boolean exito;
+        if (txtNumeroFactura.isEditable()) {
+            exito = pagoController.insertarPago(p);
+        } else {
+            exito = pagoController.actualizarPago(p);
         }
 
-        Pago pago = new Pago(
-                txtNumeroFactura.getText().trim(),
-                codigoProyecto,
-                monto,
-                cbMetodo.getSelectedItem().toString(),
-                fecha,
-                cbTipo.getSelectedItem().toString(),
-                cbEstado.getSelectedItem().toString()
-        );
-
-        boolean exito = pagoController.insertarPago(pago);
         if (exito) {
-            JOptionPane.showMessageDialog(this, "Pago guardado con éxito.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
-            limpiarFormulario();
+            formStage.close();
             cargarDatosTabla();
         } else {
-            JOptionPane.showMessageDialog(this, "Error al guardar el pago en la base de datos.", "Error", JOptionPane.ERROR_MESSAGE);
+            new Alert(Alert.AlertType.ERROR, "Error al guardar.").showAndWait();
         }
     }
 
-    private void eliminarPago() {
-        String num = txtNumeroFactura.getText().trim();
-        if (num.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Seleccione o ingrese un número de factura a eliminar.", "Atención", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        int confirm = JOptionPane.showConfirmDialog(this, "¿Está seguro de eliminar el pago con Nº de factura: " + num + "?", "Confirmar Eliminación", JOptionPane.YES_NO_OPTION);
-        if (confirm == JOptionPane.YES_OPTION) {
-            boolean exito = pagoController.eliminarPago(num);
-            if (exito) {
-                JOptionPane.showMessageDialog(this, "Pago eliminado exitosamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
-                limpiarFormulario();
-                cargarDatosTabla();
-            } else {
-                JOptionPane.showMessageDialog(this, "No se pudo eliminar el pago.", "Error", JOptionPane.ERROR_MESSAGE);
+    private void eliminarPago(Pago p) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "¿Eliminar el pago " + p.getNumeroFactura() + "?", ButtonType.YES, ButtonType.NO);
+        alert.showAndWait().ifPresent(res -> {
+            if (res == ButtonType.YES) {
+                if (pagoController.eliminarPago(p.getNumeroFactura())) {
+                    cargarDatosTabla();
+                } else {
+                    new Alert(Alert.AlertType.ERROR, "No se pudo eliminar.").showAndWait();
+                }
             }
-        }
-    }
-
-    private void limpiarFormulario() {
-        txtNumeroFactura.setText("");
-        if(cbProyectoCodigo.getItemCount() > 0) cbProyectoCodigo.setSelectedIndex(0);
-        txtMonto.setText("");
-        cbMetodo.setSelectedIndex(0);
-        dpFecha.clear();
-        cbTipo.setSelectedIndex(0);
-        cbEstado.setSelectedIndex(0);
-        tablePagos.clearSelection();
+        });
     }
 }
