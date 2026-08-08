@@ -15,6 +15,9 @@ import org.example.Model.DAO.ProyectoServicioDAO;
 import org.example.Model.Entity.Articulo;
 import org.example.Model.Entity.Proveedor;
 import org.example.Model.Entity.ProyectoServicio;
+import org.example.Model.Entity.enums.AmbienteArticulo;
+import org.example.Model.Entity.enums.CategoriaArticulo;
+import org.example.Model.Entity.enums.EstadoCompraArticulo;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -27,28 +30,24 @@ public class ArticuloView extends GenericCrudView<Articulo> {
 
     private TextField txtIdArticulo;
     private TextField txtNombre;
-    private ComboBox<String> cbCategoria;
-    private ComboBox<String> cbAmbiente;
+    private ComboBox<CategoriaArticulo> cbCategoria;
+    private ComboBox<AmbienteArticulo> cbAmbiente;
     private TextField txtCantidad;
     private TextField txtPrecioUnitario;
-    private ComboBox<String> cbEstadoCompra;
+    private ComboBox<EstadoCompraArticulo> cbEstadoCompra;
     private ComboBox<String> cbIdProyectoServicio;
     private ComboBox<String> cbProveedorNit;
 
     private Stage formStage;
-    private List<ProyectoServicio> listProyectoServicio;
-    private List<Proveedor> listProveedores;
 
     public ArticuloView() {
-        super("Gestión de Artículos", "Ver, buscar y administrar registros");
+        super("Gestión de Artículos", "Administra los artículos de mobiliario y decoración");
         this.articuloController = new ArticuloController(new ArticuloDAO());
         this.proyectoServicioDAO = new ProyectoServicioDAO();
         this.proveedorDAO = new ProveedorDAO();
 
         setupColumns();
         setupActions();
-        cargarProyectosServicios();
-        cargarProveedores();
         crearDialogoFormulario();
         cargarDatosTabla();
     }
@@ -57,8 +56,9 @@ public class ArticuloView extends GenericCrudView<Articulo> {
         addColumn("ID", "idArticulo");
         addColumn("NOMBRE", "nombre");
         addColumn("CATEGORÍA", "categoria");
+        addColumn("AMBIENTE", "ambiente");
         addColumn("CANTIDAD", "cantidad");
-        addMoneyColumn("PRECIO UNITARIO", "precioUnitario");
+        addColumn("PRECIO UNIT.", "precioUnitario");
         addColumn("ESTADO COMPRA", "estadoCompra");
     }
 
@@ -71,19 +71,11 @@ public class ArticuloView extends GenericCrudView<Articulo> {
     }
 
     @Override
-    protected boolean matchItem(Articulo item, String lowerCaseFilter) {
-        if (item.getNombre().toLowerCase().contains(lowerCaseFilter)) return true;
-        if (item.getCategoria().toLowerCase().contains(lowerCaseFilter)) return true;
-        if (item.getEstadoCompra().toLowerCase().contains(lowerCaseFilter)) return true;
+    protected boolean matchItem(Articulo a, String filter) {
+        if (a.getNombre().toLowerCase().contains(filter)) return true;
+        if (a.getCategoria() != null && a.getCategoria().name().toLowerCase().contains(filter)) return true;
+        if (a.getAmbiente() != null && a.getAmbiente().name().toLowerCase().contains(filter)) return true;
         return false;
-    }
-
-    private void cargarProyectosServicios() {
-        listProyectoServicio = proyectoServicioDAO.listarProyectoServicios();
-    }
-
-    private void cargarProveedores() {
-        listProveedores = proveedorDAO.listarProveedores();
     }
 
     private void crearDialogoFormulario() {
@@ -98,45 +90,36 @@ public class ArticuloView extends GenericCrudView<Articulo> {
         grid.setHgap(10);
         grid.setStyle("-fx-background-color: #ffffff;");
 
-        txtIdArticulo = new TextField("Automático");
-        txtIdArticulo.setEditable(false);
+        txtIdArticulo = new TextField();
+        txtIdArticulo.setDisable(true);
+
         txtNombre = new TextField();
-        cbCategoria = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.CATEGORIAS_ARTICULO));
-        cbAmbiente = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.AMBIENTES_ARTICULO));
+        cbCategoria = new ComboBox<>(FXCollections.observableArrayList(CategoriaArticulo.values()));
+        cbAmbiente = new ComboBox<>(FXCollections.observableArrayList(AmbienteArticulo.values()));
         txtCantidad = new TextField();
         txtPrecioUnitario = new TextField();
-        cbEstadoCompra = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.ESTADOS_COMPRA_ARTICULO));
+        cbEstadoCompra = new ComboBox<>(FXCollections.observableArrayList(EstadoCompraArticulo.values()));
 
         cbIdProyectoServicio = new ComboBox<>();
-        if (listProyectoServicio != null) {
-            for (ProyectoServicio ps : listProyectoServicio) {
-                cbIdProyectoServicio.getItems().add(String.valueOf(ps.getIdProyectoServicio()));
-            }
-        }
+        cargarProyectoServiciosEnCombo();
 
         cbProveedorNit = new ComboBox<>();
-        if (listProveedores != null) {
-            for (Proveedor p : listProveedores) {
-                cbProveedorNit.getItems().add(p.getNit() + " - " + p.getNombre());
-            }
-        }
-        UIValidationUtils.ejemplo(txtNombre, "Ej.: Sofá de tres puestos");
+        cargarProveedoresEnCombo();
+
+        UIValidationUtils.ejemplo(txtNombre, "Ej.: Sofía Minimalista 3 Cuerpos");
         UIValidationUtils.ejemplo(txtCantidad, "Ej.: 2");
-        UIValidationUtils.ejemplo(txtPrecioUnitario, "Ej.: 450,00");
-        UIValidationUtils.limitarTexto(txtNombre, 100);
-        UIValidationUtils.soloEnteros(txtCantidad, 6);
-        UIValidationUtils.soloDecimales(txtPrecioUnitario, 10, 2);
+        UIValidationUtils.ejemplo(txtPrecioUnitario, "Ej.: 450.00");
 
         int row = 0;
         addFormField(grid, "ID Artículo:", txtIdArticulo, row++);
-        addFormField(grid, "Nombre *:", txtNombre, row++);
+        addFormField(grid, "Nombre Artículo *:", txtNombre, row++);
         addFormField(grid, "Categoría *:", cbCategoria, row++);
         addFormField(grid, "Ambiente *:", cbAmbiente, row++);
         addFormField(grid, "Cantidad *:", txtCantidad, row++);
         addFormField(grid, "Precio Unitario *:", txtPrecioUnitario, row++);
         addFormField(grid, "Estado Compra *:", cbEstadoCompra, row++);
-        addFormField(grid, "Proyecto-Servicio (ID) *:", cbIdProyectoServicio, row++);
-        addFormField(grid, "Proveedor *:", cbProveedorNit, row++);
+        addFormField(grid, "Proyecto - Servicio *:", cbIdProyectoServicio, row++);
+        addFormField(grid, "Proveedor (NIT/RUC):", cbProveedorNit, row++);
 
         HBox btnBox = new HBox(10);
         btnBox.setPadding(new Insets(15, 0, 0, 0));
@@ -214,6 +197,26 @@ public class ArticuloView extends GenericCrudView<Articulo> {
         }
     }
 
+    private void cargarProyectoServiciosEnCombo() {
+        cbIdProyectoServicio.getItems().clear();
+        List<ProyectoServicio> psList = proyectoServicioDAO.listarProyectoServicio();
+        if (psList != null) {
+            for (ProyectoServicio ps : psList) {
+                cbIdProyectoServicio.getItems().add(ps.getIdProyectoServicio() + " - " + ps.getProyectoCodigo());
+            }
+        }
+    }
+
+    private void cargarProveedoresEnCombo() {
+        cbProveedorNit.getItems().clear();
+        List<Proveedor> provs = proveedorDAO.listarProveedor();
+        if (provs != null) {
+            for (Proveedor p : provs) {
+                cbProveedorNit.getItems().add(p.getNit() + " - " + p.getNombre());
+            }
+        }
+    }
+
     private void cargarDatosTabla() {
         try {
             var articulos = articuloController.listarArticulos();
@@ -245,12 +248,12 @@ public class ArticuloView extends GenericCrudView<Articulo> {
         a.setPrecioUnitario(precio);
         a.setEstadoCompra(cbEstadoCompra.getValue());
         
-        a.setIdProyectoServicio(Integer.parseInt(cbIdProyectoServicio.getValue()));
+        a.setIdProyectoServicio(Integer.parseInt(cbIdProyectoServicio.getValue().split(" - ")[0]));
         String provSel = cbProveedorNit.getValue();
         a.setProveedorNit(provSel != null ? provSel.split(" - ")[0] : null);
 
         boolean exito;
-        if (a.getIdArticulo() == 0) {
+        if (txtIdArticulo.getText().equals("Automático")) {
             exito = articuloController.insertarArticulo(a);
         } else {
             exito = articuloController.actualizarArticulo(a);

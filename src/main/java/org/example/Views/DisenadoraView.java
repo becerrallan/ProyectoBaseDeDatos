@@ -11,6 +11,7 @@ import javafx.stage.Stage;
 import org.example.Controller.DisenadoraController;
 import org.example.Model.DAO.DisenadoraDAO;
 import org.example.Model.Entity.Disenadora;
+import org.example.Model.Entity.enums.EspecialidadDisenadora;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -22,7 +23,7 @@ public class DisenadoraView extends GenericCrudView<Disenadora> {
     private TextField txtDocumento;
     private TextField txtNombre;
     private TextField txtApellido;
-    private ComboBox<String> cbEspecialidad;
+    private ComboBox<EspecialidadDisenadora> cbEspecialidad;
     private TextField txtTelefono;
     private TextField txtEmail;
     private DatePicker dpFechaIngreso;
@@ -31,7 +32,7 @@ public class DisenadoraView extends GenericCrudView<Disenadora> {
     private Stage formStage;
 
     public DisenadoraView() {
-        super("Gestión de Diseñadoras", "Ver, buscar y administrar registros");
+        super("Gestión de Diseñadoras", "Administra el equipo de diseñadoras de interiores");
         this.disenadoraController = new DisenadoraController(new DisenadoraDAO());
 
         setupColumns();
@@ -46,7 +47,7 @@ public class DisenadoraView extends GenericCrudView<Disenadora> {
         addColumn("APELLIDO", "apellido");
         addColumn("ESPECIALIDAD", "especialidad");
         addColumn("TELÉFONO", "telefono");
-        addMoneyColumn("TARIFA HORA", "tarifaHora");
+        addColumn("TARIFA/HORA", "tarifaHora");
     }
 
     private void setupActions() {
@@ -58,11 +59,11 @@ public class DisenadoraView extends GenericCrudView<Disenadora> {
     }
 
     @Override
-    protected boolean matchItem(Disenadora item, String lowerCaseFilter) {
-        if (item.getDocumento().toLowerCase().contains(lowerCaseFilter)) return true;
-        if (item.getNombre().toLowerCase().contains(lowerCaseFilter)) return true;
-        if (item.getApellido().toLowerCase().contains(lowerCaseFilter)) return true;
-        if (item.getEspecialidad().toLowerCase().contains(lowerCaseFilter)) return true;
+    protected boolean matchItem(Disenadora d, String filter) {
+        if (d.getDocumento().toLowerCase().contains(filter)) return true;
+        if (d.getNombre().toLowerCase().contains(filter)) return true;
+        if (d.getApellido().toLowerCase().contains(filter)) return true;
+        if (d.getEspecialidad() != null && d.getEspecialidad().name().toLowerCase().contains(filter)) return true;
         return false;
     }
 
@@ -81,33 +82,28 @@ public class DisenadoraView extends GenericCrudView<Disenadora> {
         txtDocumento = new TextField();
         txtNombre = new TextField();
         txtApellido = new TextField();
-        cbEspecialidad = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.ESPECIALIDADES_DISENADORA));
+        cbEspecialidad = new ComboBox<>(FXCollections.observableArrayList(EspecialidadDisenadora.values()));
         txtTelefono = new TextField();
         txtEmail = new TextField();
-        dpFechaIngreso = new DatePicker();
+        dpFechaIngreso = new DatePicker(LocalDate.now());
         txtTarifaHora = new TextField();
-        UIValidationUtils.ejemplo(txtDocumento, "Ej.: 0912345678");
-        UIValidationUtils.ejemplo(txtNombre, "Ej.: Diana");
-        UIValidationUtils.ejemplo(txtApellido, "Ej.: Torres");
-        UIValidationUtils.ejemplo(txtTelefono, "Ej.: 0987654321");
-        UIValidationUtils.ejemplo(txtEmail, "Ej.: diseno@correo.com");
-        UIValidationUtils.ejemplo(txtTarifaHora, "Ej.: 25");
-        UIValidationUtils.limitarTexto(txtDocumento, 20);
-        UIValidationUtils.limitarTexto(txtNombre, 50);
-        UIValidationUtils.limitarTexto(txtApellido, 50);
-        UIValidationUtils.telefono(txtTelefono);
-        UIValidationUtils.limitarTexto(txtEmail, 100);
-        UIValidationUtils.soloEnteros(txtTarifaHora, 7);
+
+        UIValidationUtils.ejemplo(txtDocumento, "Ej.: 1712345678");
+        UIValidationUtils.ejemplo(txtNombre, "Ej.: Ana María");
+        UIValidationUtils.ejemplo(txtApellido, "Ej.: Morales");
+        UIValidationUtils.ejemplo(txtTelefono, "Ej.: 0991234567");
+        UIValidationUtils.ejemplo(txtEmail, "Ej.: ana.morales@homestaging.com");
+        UIValidationUtils.ejemplo(txtTarifaHora, "Ej.: 45");
 
         int row = 0;
-        addFormField(grid, "Documento *:", txtDocumento, row++);
+        addFormField(grid, "Número Documento *:", txtDocumento, row++);
         addFormField(grid, "Nombre *:", txtNombre, row++);
         addFormField(grid, "Apellido *:", txtApellido, row++);
         addFormField(grid, "Especialidad *:", cbEspecialidad, row++);
-        addFormField(grid, "Teléfono:", txtTelefono, row++);
-        addFormField(grid, "Email:", txtEmail, row++);
+        addFormField(grid, "Teléfono *:", txtTelefono, row++);
+        addFormField(grid, "Correo Electrónico *:", txtEmail, row++);
         addFormField(grid, "Fecha Ingreso *:", dpFechaIngreso, row++);
-        addFormField(grid, "Tarifa Hora *:", txtTarifaHora, row++);
+        addFormField(grid, "Tarifa por Hora ($) *:", txtTarifaHora, row++);
 
         HBox btnBox = new HBox(10);
         btnBox.setPadding(new Insets(15, 0, 0, 0));
@@ -120,7 +116,8 @@ public class DisenadoraView extends GenericCrudView<Disenadora> {
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarDisenadora());
         UIValidationUtils.desactivarSiIncompleto(btnGuardar, txtDocumento.textProperty(), txtNombre.textProperty(),
-                txtApellido.textProperty(), cbEspecialidad.valueProperty(), dpFechaIngreso.valueProperty(), txtTarifaHora.textProperty());
+                txtApellido.textProperty(), cbEspecialidad.valueProperty(), txtTelefono.textProperty(),
+                txtEmail.textProperty(), dpFechaIngreso.valueProperty(), txtTarifaHora.textProperty());
 
         btnBox.getChildren().addAll(btnCancelar, btnGuardar);
         grid.add(btnBox, 0, row, 2, 1);

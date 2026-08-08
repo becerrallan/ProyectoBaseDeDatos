@@ -13,18 +13,18 @@ public class ProyectoServicioController {
     }
 
     public List<ProyectoServicio> listarProyectoServicio(){
-        return proyectoServiDao.listarProyectoServicios();
+        return proyectoServiDao.listarProyectoServicio();
     }
 
     public boolean insertarProyectoServicio(ProyectoServicio proyectoServi){
         return proyectoServiDao.insertarProyectoServicio(proyectoServi);
     }
 
-    public boolean actualizarProyectoServi(ProyectoServicio proyectoServi){
+    public boolean actualizarProyectoServicio(ProyectoServicio proyectoServi){
         return proyectoServiDao.actualizarProyectoServicio(proyectoServi);
     }
 
-    public boolean eliminarProyectoServi(int idProyectoSer){
+    public boolean eliminarProyectoServicio(int idProyectoSer){
         return proyectoServiDao.eliminarProyectoServicio(idProyectoSer);
     }
 

@@ -11,6 +11,7 @@ import org.example.Model.DAO.DisenadoraDAO;
 import org.example.Model.DAO.PropiedadDAO;
 import org.example.Model.DAO.ServicioDAO;
 import org.example.Model.Entity.*;
+import org.example.Model.Entity.enums.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -29,10 +30,10 @@ public class RegistroProyectoView extends ScrollPane {
     private DatePicker dpFechaVisita;
     private DatePicker dpFechaInicio;
     private DatePicker dpFechaFin;
-    private ComboBox<String> cbEstadoProyecto;
+    private ComboBox<EstadoProyecto> cbEstadoProyecto;
     private TextField txtPresupuesto;
     private TextField txtCostoFinal;
-    private ComboBox<String> cbPrioridad;
+    private ComboBox<PrioridadProyecto> cbPrioridad;
     private TextField txtObservaciones;
 
     // --- Componentes Sección 2: Servicios ---
@@ -46,10 +47,10 @@ public class RegistroProyectoView extends ScrollPane {
     // --- Componentes Sección 3: Pago Inicial ---
     private TextField txtNumeroFactura;
     private TextField txtMontoPago;
-    private ComboBox<String> cbMetodoPago;
+    private ComboBox<MetodoPago> cbMetodoPago;
     private DatePicker dpFechaPago;
-    private ComboBox<String> cbTipoPago;
-    private ComboBox<String> cbEstadoPago;
+    private ComboBox<TipoPago> cbTipoPago;
+    private ComboBox<EstadoPago> cbEstadoPago;
 
     private Button btnRegistrarTodo;
 
@@ -134,10 +135,10 @@ public class RegistroProyectoView extends ScrollPane {
         dpFechaVisita = new DatePicker();
         dpFechaInicio = new DatePicker();
         dpFechaFin = new DatePicker();
-        cbEstadoProyecto = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.ESTADOS_PROYECTO));
+        cbEstadoProyecto = new ComboBox<>(FXCollections.observableArrayList(EstadoProyecto.values()));
         txtPresupuesto = new TextField();
         txtCostoFinal = new TextField();
-        cbPrioridad = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.PRIORIDADES_PROYECTO));
+        cbPrioridad = new ComboBox<>(FXCollections.observableArrayList(PrioridadProyecto.values()));
         txtObservaciones = new TextField();
 
         UIValidationUtils.ejemplo(txtCodigo, "Ej.: PROY-2026-001");
@@ -255,14 +256,14 @@ public class RegistroProyectoView extends ScrollPane {
 
         txtNumeroFactura = new TextField();
         txtMontoPago = new TextField();
-        cbMetodoPago = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.METODOS_PAGO));
+        cbMetodoPago = new ComboBox<>(FXCollections.observableArrayList(MetodoPago.values()));
         dpFechaPago = new DatePicker();
         
-        cbTipoPago = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.TIPOS_PAGO));
-        cbTipoPago.setValue("Anticipo");
+        cbTipoPago = new ComboBox<>(FXCollections.observableArrayList(TipoPago.values()));
+        cbTipoPago.setValue(TipoPago.Anticipo);
         
-        cbEstadoPago = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.ESTADOS_PAGO));
-        cbEstadoPago.setValue("PAGADO");
+        cbEstadoPago = new ComboBox<>(FXCollections.observableArrayList(EstadoPago.values()));
+        cbEstadoPago.setValue(EstadoPago.PAGADO);
 
         UIValidationUtils.ejemplo(txtNumeroFactura, "Ej.: FAC-2026-001");
         UIValidationUtils.ejemplo(txtMontoPago, "Ej.: 1000,00");
@@ -297,7 +298,7 @@ public class RegistroProyectoView extends ScrollPane {
     private void cargarDatosDinamicos() {
         PropiedadDAO propDao = new PropiedadDAO();
         try {
-            List<Propiedad> props = propDao.listarPropiedades();
+            List<Propiedad> props = propDao.listarPropiedad();
             if(props != null) {
                 for(Propiedad p : props) {
                     cbPropiedad.getItems().add(p.getIdPropiedad() + " - " + p.getDireccion());
@@ -419,10 +420,10 @@ public class RegistroProyectoView extends ScrollPane {
         p.setFechaVisita(dpFechaVisita.getValue());
         p.setFechaInicio(dpFechaInicio.getValue());
         p.setFechaFin(dpFechaFin.getValue());
-        p.setEstado(cbEstadoProyecto.getValue() != null ? cbEstadoProyecto.getValue() : "");
+        p.setEstado(cbEstadoProyecto.getValue());
         p.setPresupuesto(presupuesto);
         p.setCostoFinal(costoF);
-        p.setPrioridad(cbPrioridad.getValue() != null ? cbPrioridad.getValue() : "");
+        p.setPrioridad(cbPrioridad.getValue());
         p.setObservaciones(txtObservaciones.getText().trim());
 
         // 2. CONSTRUIR LISTA DE SERVICIOS
@@ -434,7 +435,7 @@ public class RegistroProyectoView extends ScrollPane {
             ps.setIdServicio(idServ);
             ps.setCosto(item.getCosto());
             ps.setFechaEjecucion(item.getFechaEjecucion());
-            ps.setEstado("Pendiente"); 
+            ps.setEstado(EstadoProyectoServicio.PENDIENTE); 
             serviciosList.add(ps);
         }
 
@@ -442,10 +443,10 @@ public class RegistroProyectoView extends ScrollPane {
         Pago pago = new Pago();
         pago.setNumeroFactura(txtNumeroFactura.getText().trim());
         pago.setMonto(montoPago);
-        pago.setMetodo(cbMetodoPago.getValue() != null ? cbMetodoPago.getValue() : "");
+        pago.setMetodo(cbMetodoPago.getValue());
         pago.setFecha(dpFechaPago.getValue());
-        pago.setTipo(cbTipoPago.getValue() != null ? cbTipoPago.getValue() : "");
-        pago.setEstado(cbEstadoPago.getValue() != null ? cbEstadoPago.getValue() : "");
+        pago.setTipo(cbTipoPago.getValue());
+        pago.setEstado(cbEstadoPago.getValue());
 
         boolean exito = transaccionController.registrarProyectoCompleto(p, serviciosList, pago);
 
@@ -474,8 +475,8 @@ public class RegistroProyectoView extends ScrollPane {
         cbEstadoProyecto.getSelectionModel().selectFirst();
         cbPrioridad.getSelectionModel().selectFirst();
         cbMetodoPago.getSelectionModel().selectFirst();
-        cbTipoPago.setValue("Anticipo");
-        cbEstadoPago.setValue("PAGADO");
+        cbTipoPago.setValue(TipoPago.Anticipo);
+        cbEstadoPago.setValue(EstadoPago.PAGADO);
     }
 
     public static class ProyectoServicioTablaItem {

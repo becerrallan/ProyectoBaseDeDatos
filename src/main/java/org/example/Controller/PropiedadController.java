@@ -13,7 +13,7 @@ public class PropiedadController {
     }
 
     public List<Propiedad> listarPropiedad(){
-        return propiedadDao.listarPropiedades();
+        return propiedadDao.listarPropiedad();
     }
 
     public boolean insertarPropiedad(Propiedad propiedad){

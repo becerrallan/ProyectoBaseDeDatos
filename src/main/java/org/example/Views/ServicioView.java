@@ -11,6 +11,7 @@ import javafx.stage.Stage;
 import org.example.Controller.ServicioController;
 import org.example.Model.DAO.ServicioDAO;
 import org.example.Model.Entity.Servicio;
+import org.example.Model.Entity.enums.CategoriaServicio;
 
 import java.math.BigDecimal;
 
@@ -20,7 +21,7 @@ public class ServicioView extends GenericCrudView<Servicio> {
 
     private TextField txtIdServicio;
     private TextField txtNombre;
-    private ComboBox<String> cbCategoria;
+    private ComboBox<CategoriaServicio> cbCategoria;
     private TextField txtPrecioBase;
     private TextField txtDuracionEstimadaDias;
 
@@ -55,7 +56,7 @@ public class ServicioView extends GenericCrudView<Servicio> {
     @Override
     protected boolean matchItem(Servicio item, String lowerCaseFilter) {
         if (item.getNombre().toLowerCase().contains(lowerCaseFilter)) return true;
-        if (item.getCategoria().toLowerCase().contains(lowerCaseFilter)) return true;
+        if (item.getCategoria() != null && item.getCategoria().name().toLowerCase().contains(lowerCaseFilter)) return true;
         return false;
     }
 
@@ -74,7 +75,7 @@ public class ServicioView extends GenericCrudView<Servicio> {
         txtIdServicio = new TextField("Automático");
         txtIdServicio.setEditable(false);
         txtNombre = new TextField();
-        cbCategoria = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.CATEGORIAS_SERVICIO));
+        cbCategoria = new ComboBox<>(FXCollections.observableArrayList(CategoriaServicio.values()));
         txtPrecioBase = new TextField();
         txtDuracionEstimadaDias = new TextField();
         UIValidationUtils.ejemplo(txtNombre, "Ej.: Fotografía profesional");

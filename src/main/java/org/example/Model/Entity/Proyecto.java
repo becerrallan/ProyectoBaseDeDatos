@@ -1,5 +1,8 @@
 package org.example.Model.Entity;
 
+import org.example.Model.Entity.enums.EstadoProyecto;
+import org.example.Model.Entity.enums.PrioridadProyecto;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -11,18 +14,18 @@ public class Proyecto {
     private LocalDate fechaVisita;
     private LocalDate fechaInicio;
     private LocalDate fechaFin;
-    private String estado;
+    private EstadoProyecto estado;
     private BigDecimal presupuesto;
     private BigDecimal costoFinal;
-    private String prioridad;
+    private PrioridadProyecto prioridad;
     private String observaciones;
 
     public Proyecto() {
     }
 
     public Proyecto(String codigo, int idPropiedad, String disenadoraDocumento, LocalDate fechaSolicitud,
-                    LocalDate fechaVisita, LocalDate fechaInicio, LocalDate fechaFin, String estado,
-                    BigDecimal presupuesto, BigDecimal costoFinal, String prioridad, String observaciones) {
+                    LocalDate fechaVisita, LocalDate fechaInicio, LocalDate fechaFin, EstadoProyecto estado,
+                    BigDecimal presupuesto, BigDecimal costoFinal, PrioridadProyecto prioridad, String observaciones) {
         this.codigo = codigo;
         this.idPropiedad = idPropiedad;
         this.disenadoraDocumento = disenadoraDocumento;
@@ -47,10 +50,10 @@ public class Proyecto {
                 ", fechaVisita=" + fechaVisita +
                 ", fechaInicio=" + fechaInicio +
                 ", fechaFin=" + fechaFin +
-                ", estado='" + estado + '\'' +
+                ", estado=" + estado +
                 ", presupuesto=" + presupuesto +
                 ", costoFinal=" + costoFinal +
-                ", prioridad='" + prioridad + '\'' +
+                ", prioridad=" + prioridad +
                 ", observaciones='" + observaciones + '\'' +
                 '}';
     }
@@ -111,11 +114,11 @@ public class Proyecto {
         this.fechaFin = fechaFin;
     }
 
-    public String getEstado() {
+    public EstadoProyecto getEstado() {
         return estado;
     }
 
-    public void setEstado(String estado) {
+    public void setEstado(EstadoProyecto estado) {
         this.estado = estado;
     }
 
@@ -135,11 +138,11 @@ public class Proyecto {
         this.costoFinal = costoFinal;
     }
 
-    public String getPrioridad() {
+    public PrioridadProyecto getPrioridad() {
         return prioridad;
     }
 
-    public void setPrioridad(String prioridad) {
+    public void setPrioridad(PrioridadProyecto prioridad) {
         this.prioridad = prioridad;
     }
 

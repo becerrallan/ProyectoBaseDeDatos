@@ -15,6 +15,8 @@ import org.example.Model.DAO.ProyectoDAO;
 import org.example.Model.Entity.Disenadora;
 import org.example.Model.Entity.Propiedad;
 import org.example.Model.Entity.Proyecto;
+import org.example.Model.Entity.enums.EstadoProyecto;
+import org.example.Model.Entity.enums.PrioridadProyecto;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -33,37 +35,32 @@ public class ProyectoView extends GenericCrudView<Proyecto> {
     private DatePicker dpFechaVisita;
     private DatePicker dpFechaInicio;
     private DatePicker dpFechaFin;
-    private ComboBox<String> cbEstado;
+    private ComboBox<EstadoProyecto> cbEstado;
     private TextField txtPresupuesto;
     private TextField txtCostoFinal;
-    private ComboBox<String> cbPrioridad;
+    private ComboBox<PrioridadProyecto> cbPrioridad;
     private TextField txtObservaciones;
 
     private Stage formStage;
-    private List<Propiedad> listPropiedades;
-    private List<Disenadora> listDisenadoras;
 
     public ProyectoView() {
-        super("Gestión de Proyectos", "Ver, buscar y administrar registros");
+        super("Gestión de Proyectos", "Administra los proyectos de Home Staging");
         this.proyectoController = new ProyectoController(new ProyectoDAO());
         this.propiedadDAO = new PropiedadDAO();
         this.disenadoraDAO = new DisenadoraDAO();
 
         setupColumns();
         setupActions();
-        cargarOpcionesPropiedad();
-        cargarOpcionesDisenadora();
         crearDialogoFormulario();
         cargarDatosTabla();
     }
 
     private void setupColumns() {
         addColumn("CÓDIGO", "codigo");
-        addColumn("DOC. DISEÑADORA", "disenadoraDocumento");
+        addColumn("PROPIEDAD ID", "idPropiedad");
+        addColumn("DISEÑADORA", "disenadoraDocumento");
         addColumn("ESTADO", "estado");
-        addMoneyColumn("PRESUPUESTO", "presupuesto");
-        addMoneyColumn("COSTO FINAL", "costoFinal");
-        addDateColumn("FECHA FIN", "fechaFin");
+        addColumn("PRESUPUESTO", "presupuesto");
         addColumn("PRIORIDAD", "prioridad");
     }
 
@@ -76,19 +73,12 @@ public class ProyectoView extends GenericCrudView<Proyecto> {
     }
 
     @Override
-    protected boolean matchItem(Proyecto item, String lowerCaseFilter) {
-        if (item.getCodigo().toLowerCase().contains(lowerCaseFilter)) return true;
-        if (item.getEstado().toLowerCase().contains(lowerCaseFilter)) return true;
-        if (item.getPrioridad().toLowerCase().contains(lowerCaseFilter)) return true;
+    protected boolean matchItem(Proyecto p, String filter) {
+        if (p.getCodigo().toLowerCase().contains(filter)) return true;
+        if (p.getEstado() != null && p.getEstado().name().toLowerCase().contains(filter)) return true;
+        if (p.getPrioridad() != null && p.getPrioridad().name().toLowerCase().contains(filter)) return true;
+        if (p.getDisenadoraDocumento() != null && p.getDisenadoraDocumento().toLowerCase().contains(filter)) return true;
         return false;
-    }
-
-    private void cargarOpcionesPropiedad() {
-        listPropiedades = propiedadDAO.listarPropiedades();
-    }
-
-    private void cargarOpcionesDisenadora() {
-        listDisenadoras = disenadoraDAO.listarDisenadoras();
     }
 
     private void crearDialogoFormulario() {
@@ -104,38 +94,27 @@ public class ProyectoView extends GenericCrudView<Proyecto> {
         grid.setStyle("-fx-background-color: #ffffff;");
 
         txtCodigo = new TextField();
-        
         cbIdPropiedad = new ComboBox<>();
-        if (listPropiedades != null) {
-            for (Propiedad p : listPropiedades) {
-                cbIdPropiedad.getItems().add(p.getIdPropiedad() + " - " + p.getDireccion());
-            }
-        }
-        
-        cbDisenadoraDocumento = new ComboBox<>();
-        if (listDisenadoras != null) {
-            for (Disenadora d : listDisenadoras) {
-                cbDisenadoraDocumento.getItems().add(d.getDocumento() + " - " + d.getNombre() + " " + d.getApellido());
-            }
-        }
+        cargarPropiedadesEnCombo();
 
-        dpFechaSolicitud = new DatePicker();
+        cbDisenadoraDocumento = new ComboBox<>();
+        cargarDisenadorasEnCombo();
+
+        dpFechaSolicitud = new DatePicker(LocalDate.now());
         dpFechaVisita = new DatePicker();
         dpFechaInicio = new DatePicker();
         dpFechaFin = new DatePicker();
-        
-        cbEstado = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.ESTADOS_PROYECTO));
+
+        cbEstado = new ComboBox<>(FXCollections.observableArrayList(EstadoProyecto.values()));
         txtPresupuesto = new TextField();
         txtCostoFinal = new TextField();
-        cbPrioridad = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.PRIORIDADES_PROYECTO));
+        cbPrioridad = new ComboBox<>(FXCollections.observableArrayList(PrioridadProyecto.values()));
         txtObservaciones = new TextField();
-        UIValidationUtils.ejemplo(txtCodigo, "Ej.: PROY-2026-001");
-        UIValidationUtils.ejemplo(txtPresupuesto, "Ej.: 5000,00");
-        UIValidationUtils.ejemplo(txtCostoFinal, "Ej.: 4750,00");
-        UIValidationUtils.ejemplo(txtObservaciones, "Ej.: Preparación para venta");
-        UIValidationUtils.limitarTexto(txtCodigo, 20);
-        UIValidationUtils.soloDecimales(txtPresupuesto, 13, 2);
-        UIValidationUtils.soloDecimales(txtCostoFinal, 13, 2);
+
+        UIValidationUtils.ejemplo(txtCodigo, "Ej.: PRY-2024-01");
+        UIValidationUtils.ejemplo(txtPresupuesto, "Ej.: 3500.00");
+        UIValidationUtils.ejemplo(txtCostoFinal, "Ej.: 3200.00 (Opcional)");
+        UIValidationUtils.ejemplo(txtObservaciones, "Ej.: Proyecto urgente para venta rápida.");
 
         int row = 0;
         addFormField(grid, "Código Proyecto *:", txtCodigo, row++);
@@ -234,6 +213,26 @@ public class ProyectoView extends GenericCrudView<Proyecto> {
         }
     }
 
+    private void cargarPropiedadesEnCombo() {
+        cbIdPropiedad.getItems().clear();
+        List<Propiedad> props = propiedadDAO.listarPropiedad();
+        if (props != null) {
+            for (Propiedad p : props) {
+                cbIdPropiedad.getItems().add(p.getIdPropiedad() + " - " + p.getDireccion() + " (" + p.getCiudad() + ")");
+            }
+        }
+    }
+
+    private void cargarDisenadorasEnCombo() {
+        cbDisenadoraDocumento.getItems().clear();
+        List<Disenadora> disenadoras = disenadoraDAO.listarDisenadoras();
+        if (disenadoras != null) {
+            for (Disenadora d : disenadoras) {
+                cbDisenadoraDocumento.getItems().add(d.getDocumento() + " - " + d.getNombre() + " " + d.getApellido());
+            }
+        }
+    }
+
     private void cargarDatosTabla() {
         try {
             var proyectos = proyectoController.listarProyectos();
@@ -301,7 +300,7 @@ public class ProyectoView extends GenericCrudView<Proyecto> {
             cargarDatosTabla();
             UIValidationUtils.exito("Proyecto eliminado correctamente.");
         } else {
-            UIValidationUtils.error("No se pudo eliminar porque tiene pagos o servicios asociados.");
+            UIValidationUtils.error("No se pudo eliminar el proyecto.");
         }
     }
 }

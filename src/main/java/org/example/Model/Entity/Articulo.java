@@ -1,23 +1,27 @@
 package org.example.Model.Entity;
 
+import org.example.Model.Entity.enums.AmbienteArticulo;
+import org.example.Model.Entity.enums.CategoriaArticulo;
+import org.example.Model.Entity.enums.EstadoCompraArticulo;
+
 import java.math.BigDecimal;
 
 public class Articulo {
     private int idArticulo;
     private String nombre;
-    private String categoria;
-    private String ambiente;
+    private CategoriaArticulo categoria;
+    private AmbienteArticulo ambiente;
     private int cantidad;
     private BigDecimal precioUnitario;
-    private String estadoCompra;
+    private EstadoCompraArticulo estadoCompra;
     private int idProyectoServicio;
     private String proveedorNit;
 
     public Articulo() {
     }
 
-    public Articulo(int idArticulo, String nombre, String categoria, String ambiente, int cantidad,
-                    BigDecimal precioUnitario, String estadoCompra, int idProyectoServicio, String proveedorNit) {
+    public Articulo(int idArticulo, String nombre, CategoriaArticulo categoria, AmbienteArticulo ambiente, int cantidad,
+                    BigDecimal precioUnitario, EstadoCompraArticulo estadoCompra, int idProyectoServicio, String proveedorNit) {
         this.idArticulo = idArticulo;
         this.nombre = nombre;
         this.categoria = categoria;
@@ -34,11 +38,11 @@ public class Articulo {
         return "Articulo{" +
                 "idArticulo=" + idArticulo +
                 ", nombre='" + nombre + '\'' +
-                ", categoria='" + categoria + '\'' +
-                ", ambiente='" + ambiente + '\'' +
+                ", categoria=" + categoria +
+                ", ambiente=" + ambiente +
                 ", cantidad=" + cantidad +
                 ", precioUnitario=" + precioUnitario +
-                ", estadoCompra='" + estadoCompra + '\'' +
+                ", estadoCompra=" + estadoCompra +
                 ", idProyectoServicio=" + idProyectoServicio +
                 ", proveedorNit='" + proveedorNit + '\'' +
                 '}';
@@ -60,19 +64,19 @@ public class Articulo {
         this.nombre = nombre;
     }
 
-    public String getCategoria() {
+    public CategoriaArticulo getCategoria() {
         return categoria;
     }
 
-    public void setCategoria(String categoria) {
+    public void setCategoria(CategoriaArticulo categoria) {
         this.categoria = categoria;
     }
 
-    public String getAmbiente() {
+    public AmbienteArticulo getAmbiente() {
         return ambiente;
     }
 
-    public void setAmbiente(String ambiente) {
+    public void setAmbiente(AmbienteArticulo ambiente) {
         this.ambiente = ambiente;
     }
 
@@ -92,11 +96,11 @@ public class Articulo {
         this.precioUnitario = precioUnitario;
     }
 
-    public String getEstadoCompra() {
+    public EstadoCompraArticulo getEstadoCompra() {
         return estadoCompra;
     }
 
-    public void setEstadoCompra(String estadoCompra) {
+    public void setEstadoCompra(EstadoCompraArticulo estadoCompra) {
         this.estadoCompra = estadoCompra;
     }
 

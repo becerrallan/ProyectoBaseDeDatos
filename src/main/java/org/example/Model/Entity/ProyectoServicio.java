@@ -1,5 +1,7 @@
 package org.example.Model.Entity;
 
+import org.example.Model.Entity.enums.EstadoProyectoServicio;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -9,14 +11,14 @@ public class ProyectoServicio {
     private int idServicio;
     private BigDecimal costo;
     private LocalDate fechaEjecucion;
-    private String estado;
+    private EstadoProyectoServicio estado;
     private String fotografoDocumento;
 
     public ProyectoServicio() {
     }
 
     public ProyectoServicio(int idProyectoServicio, String proyectoCodigo, int idServicio,
-                            BigDecimal costo, LocalDate fechaEjecucion, String estado,
+                            BigDecimal costo, LocalDate fechaEjecucion, EstadoProyectoServicio estado,
                             String fotografoDocumento) {
         this.idProyectoServicio = idProyectoServicio;
         this.proyectoCodigo = proyectoCodigo;
@@ -35,7 +37,7 @@ public class ProyectoServicio {
                 ", idServicio=" + idServicio +
                 ", costo=" + costo +
                 ", fechaEjecucion=" + fechaEjecucion +
-                ", estado='" + estado + '\'' +
+                ", estado=" + estado +
                 ", fotografoDocumento='" + fotografoDocumento + '\'' +
                 '}';
     }
@@ -80,11 +82,11 @@ public class ProyectoServicio {
         this.fechaEjecucion = fechaEjecucion;
     }
 
-    public String getEstado() {
+    public EstadoProyectoServicio getEstado() {
         return estado;
     }
 
-    public void setEstado(String estado) {
+    public void setEstado(EstadoProyectoServicio estado) {
         this.estado = estado;
     }
 

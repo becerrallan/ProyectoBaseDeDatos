@@ -1,10 +1,12 @@
 package org.example.Model.Entity;
 
+import org.example.Model.Entity.enums.TipoCliente;
+import org.example.Model.Entity.enums.TipoDocumento;
 import java.time.LocalDate;
 
 public class Cliente {
     private String documento;
-    private String tipoDocumento;
+    private TipoDocumento tipoDocumento;
     private String nombre;
     private String apellido;
     private TipoCliente tipoCliente;
@@ -14,11 +16,10 @@ public class Cliente {
     private String direccion;
     private LocalDate fecha;
 
-    public Cliente(){
-
+    public Cliente() {
     }
 
-    public Cliente(String documento, String tipoDocumento, String nombre, String apellido, TipoCliente tipoCliente, String telefono, String email, String ciudad, String direccion, LocalDate fecha) {
+    public Cliente(String documento, TipoDocumento tipoDocumento, String nombre, String apellido, TipoCliente tipoCliente, String telefono, String email, String ciudad, String direccion, LocalDate fecha) {
         this.documento = documento;
         this.tipoDocumento = tipoDocumento;
         this.nombre = nombre;
@@ -31,12 +32,11 @@ public class Cliente {
         this.fecha = fecha;
     }
 
-
     @Override
     public String toString() {
         return "Cliente{" +
-                "documento=" + documento +
-                ", tipoDocumento='" + tipoDocumento + '\'' +
+                "documento='" + documento + '\'' +
+                ", tipoDocumento=" + tipoDocumento +
                 ", nombre='" + nombre + '\'' +
                 ", apellido='" + apellido + '\'' +
                 ", tipoCliente=" + tipoCliente +
@@ -56,11 +56,11 @@ public class Cliente {
         this.documento = documento;
     }
 
-    public String getTipoDocumento() {
+    public TipoDocumento getTipoDocumento() {
         return tipoDocumento;
     }
 
-    public void setTipoDocumento(String tipoDocumento) {
+    public void setTipoDocumento(TipoDocumento tipoDocumento) {
         this.tipoDocumento = tipoDocumento;
     }
 

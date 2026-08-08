@@ -1,18 +1,20 @@
 package org.example.Model.Entity;
 
+import org.example.Model.Entity.enums.CategoriaServicio;
+
 import java.math.BigDecimal;
 
 public class Servicio {
     private int idServicio;
     private String nombre;
-    private String categoria;
+    private CategoriaServicio categoria;
     private BigDecimal precioBase;
     private int duracionEstimadaDias;
 
     public Servicio() {
     }
 
-    public Servicio(int idServicio, String nombre, String categoria, BigDecimal precioBase, int duracionEstimadaDias) {
+    public Servicio(int idServicio, String nombre, CategoriaServicio categoria, BigDecimal precioBase, int duracionEstimadaDias) {
         this.idServicio = idServicio;
         this.nombre = nombre;
         this.categoria = categoria;
@@ -25,7 +27,7 @@ public class Servicio {
         return "Servicio{" +
                 "idServicio=" + idServicio +
                 ", nombre='" + nombre + '\'' +
-                ", categoria='" + categoria + '\'' +
+                ", categoria=" + categoria +
                 ", precioBase=" + precioBase +
                 ", duracionEstimadaDias=" + duracionEstimadaDias +
                 '}';
@@ -47,11 +49,11 @@ public class Servicio {
         this.nombre = nombre;
     }
 
-    public String getCategoria() {
+    public CategoriaServicio getCategoria() {
         return categoria;
     }
 
-    public void setCategoria(String categoria) {
+    public void setCategoria(CategoriaServicio categoria) {
         this.categoria = categoria;
     }
 

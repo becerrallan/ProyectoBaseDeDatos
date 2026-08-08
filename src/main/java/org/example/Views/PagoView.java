@@ -13,6 +13,9 @@ import org.example.Model.DAO.PagoDAO;
 import org.example.Model.DAO.ProyectoDAO;
 import org.example.Model.Entity.Pago;
 import org.example.Model.Entity.Proyecto;
+import org.example.Model.Entity.enums.EstadoPago;
+import org.example.Model.Entity.enums.MetodoPago;
+import org.example.Model.Entity.enums.TipoPago;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -26,32 +29,30 @@ public class PagoView extends GenericCrudView<Pago> {
     private TextField txtNumeroFactura;
     private ComboBox<String> cbProyectoCodigo;
     private TextField txtMonto;
-    private ComboBox<String> cbMetodo;
+    private ComboBox<MetodoPago> cbMetodo;
     private DatePicker dpFecha;
-    private ComboBox<String> cbTipo;
-    private ComboBox<String> cbEstado;
+    private ComboBox<TipoPago> cbTipo;
+    private ComboBox<EstadoPago> cbEstado;
 
     private Stage formStage;
-    private List<Proyecto> listProyectos;
 
     public PagoView() {
-        super("Gestión de Pagos", "Ver, buscar y administrar registros");
+        super("Gestión de Pagos", "Administra la facturación y pagos de proyectos");
         this.pagoController = new PagoController(new PagoDAO());
         this.proyectoDAO = new ProyectoDAO();
 
         setupColumns();
         setupActions();
-        cargarProyectos();
         crearDialogoFormulario();
         cargarDatosTabla();
     }
 
     private void setupColumns() {
-        addColumn("Nº FACTURA", "numeroFactura");
+        addColumn("FACTURA", "numeroFactura");
         addColumn("PROYECTO", "proyectoCodigo");
-        addMoneyColumn("MONTO", "monto");
-        addColumn("MÉTODO", "metodo");
-        addDateColumn("FECHA", "fecha");
+        addColumn("MONTO", "monto");
+        addColumn("MÉTODOS", "metodo");
+        addColumn("FECHA", "fecha");
         addColumn("ESTADO", "estado");
     }
 
@@ -64,15 +65,12 @@ public class PagoView extends GenericCrudView<Pago> {
     }
 
     @Override
-    protected boolean matchItem(Pago item, String lowerCaseFilter) {
-        if (item.getNumeroFactura().toLowerCase().contains(lowerCaseFilter)) return true;
-        if (item.getProyectoCodigo().toLowerCase().contains(lowerCaseFilter)) return true;
-        if (item.getMetodo().toLowerCase().contains(lowerCaseFilter)) return true;
+    protected boolean matchItem(Pago p, String filter) {
+        if (p.getNumeroFactura().toLowerCase().contains(filter)) return true;
+        if (p.getProyectoCodigo().toLowerCase().contains(filter)) return true;
+        if (p.getMetodo() != null && p.getMetodo().name().toLowerCase().contains(filter)) return true;
+        if (p.getEstado() != null && p.getEstado().name().toLowerCase().contains(filter)) return true;
         return false;
-    }
-
-    private void cargarProyectos() {
-        listProyectos = proyectoDAO.listarProyectos();
     }
 
     private void crearDialogoFormulario() {
@@ -88,31 +86,25 @@ public class PagoView extends GenericCrudView<Pago> {
         grid.setStyle("-fx-background-color: #ffffff;");
 
         txtNumeroFactura = new TextField();
-        
         cbProyectoCodigo = new ComboBox<>();
-        if (listProyectos != null) {
-            for (Proyecto p : listProyectos) {
-                cbProyectoCodigo.getItems().add(p.getCodigo());
-            }
-        }
-        
+        cargarProyectosEnCombo();
+
         txtMonto = new TextField();
-        cbMetodo = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.METODOS_PAGO));
-        dpFecha = new DatePicker();
-        cbTipo = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.TIPOS_PAGO));
-        cbEstado = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.ESTADOS_PAGO));
-        UIValidationUtils.ejemplo(txtNumeroFactura, "Ej.: FAC-2026-001");
-        UIValidationUtils.ejemplo(txtMonto, "Ej.: 500,00");
-        UIValidationUtils.limitarTexto(txtNumeroFactura, 20);
-        UIValidationUtils.soloDecimales(txtMonto, 10, 2);
+        cbMetodo = new ComboBox<>(FXCollections.observableArrayList(MetodoPago.values()));
+        dpFecha = new DatePicker(LocalDate.now());
+        cbTipo = new ComboBox<>(FXCollections.observableArrayList(TipoPago.values()));
+        cbEstado = new ComboBox<>(FXCollections.observableArrayList(EstadoPago.values()));
+
+        UIValidationUtils.ejemplo(txtNumeroFactura, "Ej.: FAC-001");
+        UIValidationUtils.ejemplo(txtMonto, "Ej.: 1500.00");
 
         int row = 0;
-        addFormField(grid, "Nº Factura *:", txtNumeroFactura, row++);
+        addFormField(grid, "Número Factura *:", txtNumeroFactura, row++);
         addFormField(grid, "Proyecto *:", cbProyectoCodigo, row++);
         addFormField(grid, "Monto *:", txtMonto, row++);
-        addFormField(grid, "Método *:", cbMetodo, row++);
+        addFormField(grid, "Método de Pago *:", cbMetodo, row++);
         addFormField(grid, "Fecha *:", dpFecha, row++);
-        addFormField(grid, "Tipo *:", cbTipo, row++);
+        addFormField(grid, "Tipo de Pago *:", cbTipo, row++);
         addFormField(grid, "Estado *:", cbEstado, row++);
 
         HBox btnBox = new HBox(10);
@@ -125,9 +117,8 @@ public class PagoView extends GenericCrudView<Pago> {
         Button btnGuardar = new Button("Guardar");
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarPago());
-        UIValidationUtils.desactivarSiIncompleto(btnGuardar, txtNumeroFactura.textProperty(),
-                cbProyectoCodigo.valueProperty(), txtMonto.textProperty(), cbMetodo.valueProperty(),
-                dpFecha.valueProperty(), cbTipo.valueProperty(), cbEstado.valueProperty());
+        UIValidationUtils.desactivarSiIncompleto(btnGuardar, txtNumeroFactura.textProperty(), cbProyectoCodigo.valueProperty(),
+                txtMonto.textProperty(), cbMetodo.valueProperty(), dpFecha.valueProperty(), cbTipo.valueProperty(), cbEstado.valueProperty());
 
         btnBox.getChildren().addAll(btnCancelar, btnGuardar);
         grid.add(btnBox, 0, row, 2, 1);
@@ -171,6 +162,16 @@ public class PagoView extends GenericCrudView<Pago> {
             formStage.initOwner(this.getScene().getWindow());
         }
         formStage.showAndWait();
+    }
+
+    private void cargarProyectosEnCombo() {
+        cbProyectoCodigo.getItems().clear();
+        List<Proyecto> proyectos = proyectoDAO.listarProyectos();
+        if (proyectos != null) {
+            for (Proyecto p : proyectos) {
+                cbProyectoCodigo.getItems().add(p.getCodigo());
+            }
+        }
     }
 
     private void cargarDatosTabla() {

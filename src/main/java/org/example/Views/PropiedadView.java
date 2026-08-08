@@ -13,6 +13,9 @@ import org.example.Model.DAO.ClienteDAO;
 import org.example.Model.DAO.PropiedadDAO;
 import org.example.Model.Entity.Cliente;
 import org.example.Model.Entity.Propiedad;
+import org.example.Model.Entity.enums.EstadoPropiedad;
+import org.example.Model.Entity.enums.ObjetivoPropiedad;
+import org.example.Model.Entity.enums.TipoPropiedad;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -23,63 +26,58 @@ public class PropiedadView extends GenericCrudView<Propiedad> {
     private final ClienteDAO clienteDAO;
 
     private TextField txtIdPropiedad;
-    private TextField txtDireccion;
+    private ComboBox<String> cbClienteDocumento;
     private ComboBox<String> cbProvincia;
     private ComboBox<String> cbCiudad;
+    private TextField txtDireccion;
     private TextField txtBarrio;
-    private ComboBox<String> cbTipo;
+    private ComboBox<TipoPropiedad> cbTipo;
     private TextField txtM2;
     private TextField txtHabitaciones;
     private TextField txtBanos;
     private ComboBox<String> cbEstrato;
-    private ComboBox<String> cbEstado;
+    private ComboBox<EstadoPropiedad> cbEstado;
     private ComboBox<String> cbAmoblada;
-    private ComboBox<String> cbObjetivo;
+    private ComboBox<ObjetivoPropiedad> cbObjetivo;
     private TextField txtValorEstimado;
-    private ComboBox<String> cbClienteDocumento;
 
     private Stage formStage;
-    private List<Cliente> listClientes;
 
     public PropiedadView() {
-        super("Gestión de Propiedades", "Ver, buscar y administrar inmuebles");
+        super("Gestión de Propiedades", "Administra los inmuebles registrados");
         this.propiedadController = new PropiedadController(new PropiedadDAO());
         this.clienteDAO = new ClienteDAO();
 
         setupColumns();
         setupActions();
-        cargarClientes();
         crearDialogoFormulario();
         cargarDatosTabla();
     }
 
     private void setupColumns() {
+        addColumn("ID", "idPropiedad");
         addColumn("DIRECCIÓN", "direccion");
         addColumn("CIUDAD", "ciudad");
         addColumn("TIPO", "tipo");
         addColumn("ESTADO", "estado");
-        addMoneyColumn("VALOR ESTIMADO", "valorEstimado");
-        addColumn("DOC. PROPIETARIO", "clienteDocumento");
+        addColumn("CLIENTE", "clienteDocumento");
     }
 
     private void setupActions() {
         setActions(
             () -> mostrarDialogoFormulario(null),
-            prop -> mostrarDialogoFormulario(prop),
-            prop -> eliminarPropiedad(prop)
+            p -> mostrarDialogoFormulario(p),
+            p -> eliminarPropiedad(p)
         );
     }
 
     @Override
-    protected boolean matchItem(Propiedad item, String lowerCaseFilter) {
-        if (item.getDireccion().toLowerCase().contains(lowerCaseFilter)) return true;
-        if (item.getCiudad().toLowerCase().contains(lowerCaseFilter)) return true;
-        if (item.getTipo().toLowerCase().contains(lowerCaseFilter)) return true;
+    protected boolean matchItem(Propiedad p, String filter) {
+        if (p.getDireccion().toLowerCase().contains(filter)) return true;
+        if (p.getCiudad().toLowerCase().contains(filter)) return true;
+        if (p.getTipo() != null && p.getTipo().name().toLowerCase().contains(filter)) return true;
+        if (p.getClienteDocumento().toLowerCase().contains(filter)) return true;
         return false;
-    }
-
-    private void cargarClientes() {
-        listClientes = clienteDAO.listarClientes();
     }
 
     private void crearDialogoFormulario() {
@@ -94,58 +92,52 @@ public class PropiedadView extends GenericCrudView<Propiedad> {
         grid.setHgap(10);
         grid.setStyle("-fx-background-color: #ffffff;");
 
-        txtIdPropiedad = new TextField("Automático");
-        txtIdPropiedad.setEditable(false);
-        txtDireccion = new TextField();
-        cbProvincia = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.getProvincias()));
+        txtIdPropiedad = new TextField();
+        txtIdPropiedad.setDisable(true);
+
+        cbClienteDocumento = new ComboBox<>();
+        cargarClientesEnCombo();
+
+        cbProvincia = new ComboBox<>(FXCollections.observableArrayList(UbicacionEcuador.getProvincias()));
         cbCiudad = new ComboBox<>();
+        
         cbProvincia.setOnAction(e -> {
-            String provincia = cbProvincia.getValue();
             cbCiudad.getItems().clear();
+            String provincia = cbProvincia.getValue();
             if (provincia != null) {
-                cbCiudad.getItems().addAll(OpcionesFormulario.getCiudadesPorProvincia(provincia));
+                cbCiudad.getItems().addAll(UbicacionEcuador.getCiudadesPorProvincia(provincia));
                 cbCiudad.getSelectionModel().selectFirst();
             }
         });
+
+        txtDireccion = new TextField();
         txtBarrio = new TextField();
-        cbTipo = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.TIPOS_PROPIEDAD));
+        cbTipo = new ComboBox<>(FXCollections.observableArrayList(TipoPropiedad.values()));
         txtM2 = new TextField();
         txtHabitaciones = new TextField();
         txtBanos = new TextField();
-        cbEstrato = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.ESTRATOS));
-        cbEstado = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.ESTADOS_PROPIEDAD));
-        cbAmoblada = new ComboBox<>(FXCollections.observableArrayList("SI", "NO"));
-        cbObjetivo = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.OBJETIVOS_PROPIEDAD));
+        cbEstrato = new ComboBox<>(FXCollections.observableArrayList("1", "2", "3", "4", "5", "6"));
+        cbEstado = new ComboBox<>(FXCollections.observableArrayList(EstadoPropiedad.values()));
+        cbAmoblada = new ComboBox<>(FXCollections.observableArrayList("Sí", "No"));
+        cbObjetivo = new ComboBox<>(FXCollections.observableArrayList(ObjetivoPropiedad.values()));
         txtValorEstimado = new TextField();
-        
-        cbClienteDocumento = new ComboBox<>();
-        if (listClientes != null) {
-            for (Cliente c : listClientes) {
-                cbClienteDocumento.getItems().add(c.getDocumento() + " - " + c.getNombre() + " " + c.getApellido());
-            }
-        }
-        UIValidationUtils.ejemplo(txtDireccion, "Ej.: Av. Principal 123");
-        UIValidationUtils.ejemplo(txtBarrio, "Ej.: Urdesa");
-        UIValidationUtils.ejemplo(txtM2, "Ej.: 120,50");
+
+        UIValidationUtils.ejemplo(txtDireccion, "Ej.: Av. Principal N45-12");
+        UIValidationUtils.ejemplo(txtBarrio, "Ej.: La Carolina");
+        UIValidationUtils.ejemplo(txtM2, "Ej.: 120.5");
         UIValidationUtils.ejemplo(txtHabitaciones, "Ej.: 3");
         UIValidationUtils.ejemplo(txtBanos, "Ej.: 2");
-        UIValidationUtils.ejemplo(txtValorEstimado, "Ej.: 95000,00");
-        UIValidationUtils.limitarTexto(txtDireccion, 100);
-        UIValidationUtils.limitarTexto(txtBarrio, 50);
-        UIValidationUtils.soloDecimales(txtM2, 8, 2);
-        UIValidationUtils.soloEnteros(txtHabitaciones, 3);
-        UIValidationUtils.soloEnteros(txtBanos, 2);
-        UIValidationUtils.soloDecimales(txtValorEstimado, 13, 2);
+        UIValidationUtils.ejemplo(txtValorEstimado, "Ej.: 85000");
 
         int row = 0;
         addFormField(grid, "ID Propiedad:", txtIdPropiedad, row++);
-        addFormField(grid, "Propietario *:", cbClienteDocumento, row++);
+        addFormField(grid, "Propietario / Cliente *:", cbClienteDocumento, row++);
         addFormField(grid, "Provincia *:", cbProvincia, row++);
         addFormField(grid, "Ciudad *:", cbCiudad, row++);
         addFormField(grid, "Dirección *:", txtDireccion, row++);
         addFormField(grid, "Barrio:", txtBarrio, row++);
-        addFormField(grid, "Tipo *:", cbTipo, row++);
-        addFormField(grid, "Área (m²) *:", txtM2, row++);
+        addFormField(grid, "Tipo Propiedad *:", cbTipo, row++);
+        addFormField(grid, "Área m² *:", txtM2, row++);
         addFormField(grid, "Habitaciones *:", txtHabitaciones, row++);
         addFormField(grid, "Baños *:", txtBanos, row++);
         addFormField(grid, "Estrato:", cbEstrato, row++);
@@ -204,7 +196,7 @@ public class PropiedadView extends GenericCrudView<Propiedad> {
             txtBanos.setText(String.valueOf(p.getBanos()));
             cbEstrato.setValue(String.valueOf(p.getEstrato()));
             cbEstado.setValue(p.getEstado());
-            cbAmoblada.setValue(p.isAmoblada() ? "SI" : "NO");
+            cbAmoblada.setValue(p.isAmoblada() ? "Sí" : "No");
             cbObjetivo.setValue(p.getObjetivo());
             txtValorEstimado.setText(String.valueOf(p.getValorEstimado()));
             seleccionarClienteEnCombo(p.getClienteDocumento());
@@ -232,8 +224,8 @@ public class PropiedadView extends GenericCrudView<Propiedad> {
 
     private void seleccionarCiudadEnCascada(String ciudad) {
         if (ciudad == null || ciudad.isEmpty()) return;
-        for (String prov : OpcionesFormulario.getProvincias()) {
-            for (String c : OpcionesFormulario.getCiudadesPorProvincia(prov)) {
+        for (String prov : UbicacionEcuador.getProvincias()) {
+            for (String c : UbicacionEcuador.getCiudadesPorProvincia(prov)) {
                 if (c.equalsIgnoreCase(ciudad)) {
                     cbProvincia.setValue(prov);
                     cbCiudad.setValue(c);
@@ -249,6 +241,16 @@ public class PropiedadView extends GenericCrudView<Propiedad> {
             if (item.startsWith(documento)) {
                 cbClienteDocumento.setValue(item);
                 return;
+            }
+        }
+    }
+
+    private void cargarClientesEnCombo() {
+        cbClienteDocumento.getItems().clear();
+        List<Cliente> clientes = clienteDAO.listarClientes();
+        if (clientes != null) {
+            for (Cliente c : clientes) {
+                cbClienteDocumento.getItems().add(c.getDocumento() + " - " + c.getNombre() + " " + c.getApellido());
             }
         }
     }
@@ -293,13 +295,13 @@ public class PropiedadView extends GenericCrudView<Propiedad> {
         p.setBanos(banos);
         p.setEstrato(cbEstrato.getValue() != null ? Integer.parseInt(cbEstrato.getValue()) : 1);
         p.setEstado(cbEstado.getValue());
-        p.setAmoblada("Sí".equals(cbAmoblada.getValue()));
+        p.setAmoblada("Sí".equalsIgnoreCase(cbAmoblada.getValue()));
         p.setObjetivo(cbObjetivo.getValue());
         p.setValorEstimado(valor.longValue());
         p.setClienteDocumento(docCliente);
 
         boolean exito;
-        if (p.getIdPropiedad() == 0) {
+        if (txtIdPropiedad.getText().equals("Automático")) {
             exito = propiedadController.insertarPropiedad(p);
         } else {
             exito = propiedadController.actualizarPropiedad(p);
@@ -310,17 +312,17 @@ public class PropiedadView extends GenericCrudView<Propiedad> {
             cargarDatosTabla();
             UIValidationUtils.exito("Propiedad guardada correctamente.");
         } else {
-            UIValidationUtils.error("No se pudo guardar la propiedad.");
+            UIValidationUtils.error("No se pudo guardar la propiedad. Verifique los datos de conexión.");
         }
     }
 
     private void eliminarPropiedad(Propiedad p) {
-        if (!UIValidationUtils.confirmarEliminacion("la propiedad ubicada en " + p.getDireccion())) return;
+        if (!UIValidationUtils.confirmarEliminacion("la propiedad en " + p.getDireccion())) return;
         if (propiedadController.eliminarPropiedad(p.getIdPropiedad())) {
             cargarDatosTabla();
             UIValidationUtils.exito("Propiedad eliminada correctamente.");
         } else {
-            UIValidationUtils.error("No se pudo eliminar porque puede tener proyectos relacionados.");
+            UIValidationUtils.error("No se pudo eliminar la propiedad. Verifique si tiene proyectos asociados.");
         }
     }
 }

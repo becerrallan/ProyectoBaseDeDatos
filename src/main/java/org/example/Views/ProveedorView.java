@@ -11,6 +11,7 @@ import javafx.stage.Stage;
 import org.example.Controller.ProveedorController;
 import org.example.Model.DAO.ProveedorDAO;
 import org.example.Model.Entity.Proveedor;
+import org.example.Model.Entity.enums.CategoriaProveedor;
 
 public class ProveedorView extends GenericCrudView<Proveedor> {
 
@@ -18,7 +19,7 @@ public class ProveedorView extends GenericCrudView<Proveedor> {
 
     private TextField txtNit;
     private TextField txtNombre;
-    private ComboBox<String> cbCategoria;
+    private ComboBox<CategoriaProveedor> cbCategoria;
     private ComboBox<String> cbProvincia;
     private ComboBox<String> cbCiudad;
     private TextField txtTelefono;
@@ -28,7 +29,7 @@ public class ProveedorView extends GenericCrudView<Proveedor> {
     private Stage formStage;
 
     public ProveedorView() {
-        super("Gestión de Proveedores", "Ver, buscar y administrar registros");
+        super("Gestión de Proveedores", "Administra los proveedores de insumos y mobiliario");
         this.proveedorController = new ProveedorController(new ProveedorDAO());
 
         setupColumns();
@@ -38,9 +39,9 @@ public class ProveedorView extends GenericCrudView<Proveedor> {
     }
 
     private void setupColumns() {
-        addColumn("NIT", "nit");
-        addColumn("NOMBRE", "nombreEmpresa");
-        addColumn("CATEGORÍA", "categoriaSuministro");
+        addColumn("NIT / RUC", "nit");
+        addColumn("NOMBRE", "nombre");
+        addColumn("CATEGORÍA", "categoria");
         addColumn("CIUDAD", "ciudad");
         addColumn("TELÉFONO", "telefono");
         addColumn("CALIFICACIÓN", "calificacion");
@@ -55,10 +56,11 @@ public class ProveedorView extends GenericCrudView<Proveedor> {
     }
 
     @Override
-    protected boolean matchItem(Proveedor item, String lowerCaseFilter) {
-        if (item.getNit().toLowerCase().contains(lowerCaseFilter)) return true;
-        if (item.getNombre().toLowerCase().contains(lowerCaseFilter)) return true;
-        if (item.getCategoria().toLowerCase().contains(lowerCaseFilter)) return true;
+    protected boolean matchItem(Proveedor p, String filter) {
+        if (p.getNit().toLowerCase().contains(filter)) return true;
+        if (p.getNombre().toLowerCase().contains(filter)) return true;
+        if (p.getCategoria() != null && p.getCategoria().name().toLowerCase().contains(filter)) return true;
+        if (p.getCiudad().toLowerCase().contains(filter)) return true;
         return false;
     }
 
@@ -76,41 +78,40 @@ public class ProveedorView extends GenericCrudView<Proveedor> {
 
         txtNit = new TextField();
         txtNombre = new TextField();
-        cbCategoria = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.CATEGORIAS_PROVEEDOR));
+        cbCategoria = new ComboBox<>(FXCollections.observableArrayList(CategoriaProveedor.values()));
         
-        cbProvincia = new ComboBox<>(FXCollections.observableArrayList(OpcionesFormulario.getProvincias()));
+        cbProvincia = new ComboBox<>(FXCollections.observableArrayList(UbicacionEcuador.getProvincias()));
         cbCiudad = new ComboBox<>();
+        
         cbProvincia.setOnAction(e -> {
-            String provincia = cbProvincia.getValue();
             cbCiudad.getItems().clear();
+            String provincia = cbProvincia.getValue();
             if (provincia != null) {
-                cbCiudad.getItems().addAll(OpcionesFormulario.getCiudadesPorProvincia(provincia));
+                cbCiudad.getItems().addAll(UbicacionEcuador.getCiudadesPorProvincia(provincia));
                 cbCiudad.getSelectionModel().selectFirst();
             }
         });
-        
+
         txtTelefono = new TextField();
         txtEmail = new TextField();
+        
         cbCalificacion = new ComboBox<>(FXCollections.observableArrayList(
-            "1 - Muy Malo", "2 - Malo", "3 - Regular", "4 - Bueno", "5 - Excelente"
+                "1 - Muy Malo", "2 - Malo", "3 - Regular", "4 - Bueno", "5 - Excelente"
         ));
+
         UIValidationUtils.ejemplo(txtNit, "Ej.: 1790012345001");
-        UIValidationUtils.ejemplo(txtNombre, "Ej.: Muebles del Pacífico");
-        UIValidationUtils.ejemplo(txtTelefono, "Ej.: 0987654321");
-        UIValidationUtils.ejemplo(txtEmail, "Ej.: ventas@empresa.com");
-        UIValidationUtils.limitarTexto(txtNit, 20);
-        UIValidationUtils.limitarTexto(txtNombre, 100);
-        UIValidationUtils.telefono(txtTelefono);
-        UIValidationUtils.limitarTexto(txtEmail, 100);
+        UIValidationUtils.ejemplo(txtNombre, "Ej.: Muebles & Decoraciones S.A.");
+        UIValidationUtils.ejemplo(txtTelefono, "Ej.: 022345678");
+        UIValidationUtils.ejemplo(txtEmail, "Ej.: ventas@proveedor.com");
 
         int row = 0;
-        addFormField(grid, "NIT/RUC *:", txtNit, row++);
-        addFormField(grid, "Nombre Empresa *:", txtNombre, row++);
+        addFormField(grid, "NIT / RUC *:", txtNit, row++);
+        addFormField(grid, "Nombre Comercial *:", txtNombre, row++);
         addFormField(grid, "Categoría *:", cbCategoria, row++);
         addFormField(grid, "Provincia *:", cbProvincia, row++);
         addFormField(grid, "Ciudad *:", cbCiudad, row++);
-        addFormField(grid, "Teléfono:", txtTelefono, row++);
-        addFormField(grid, "Email:", txtEmail, row++);
+        addFormField(grid, "Teléfono *:", txtTelefono, row++);
+        addFormField(grid, "Correo Electrónico *:", txtEmail, row++);
         addFormField(grid, "Calificación *:", cbCalificacion, row++);
 
         HBox btnBox = new HBox(10);
@@ -124,17 +125,13 @@ public class ProveedorView extends GenericCrudView<Proveedor> {
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarProveedor());
         UIValidationUtils.desactivarSiIncompleto(btnGuardar, txtNit.textProperty(), txtNombre.textProperty(),
-                cbCategoria.valueProperty(), cbProvincia.valueProperty(), cbCiudad.valueProperty(), cbCalificacion.valueProperty());
+                cbCategoria.valueProperty(), cbProvincia.valueProperty(), cbCiudad.valueProperty(),
+                txtTelefono.textProperty(), txtEmail.textProperty(), cbCalificacion.valueProperty());
 
         btnBox.getChildren().addAll(btnCancelar, btnGuardar);
         grid.add(btnBox, 0, row, 2, 1);
 
-        ScrollPane scroll = new ScrollPane(grid);
-        scroll.setFitToWidth(true);
-        scroll.setPrefHeight(450);
-        scroll.setStyle("-fx-background-color: #ffffff;");
-        
-        Scene scene = new Scene(scroll, 400, 450);
+        Scene scene = new Scene(grid, 400, 420);
         formStage.setScene(scene);
     }
 
@@ -188,8 +185,8 @@ public class ProveedorView extends GenericCrudView<Proveedor> {
 
     private void seleccionarCiudadEnCascada(String ciudad) {
         if (ciudad == null || ciudad.isEmpty()) return;
-        for (String prov : OpcionesFormulario.getProvincias()) {
-            for (String c : OpcionesFormulario.getCiudadesPorProvincia(prov)) {
+        for (String prov : UbicacionEcuador.getProvincias()) {
+            for (String c : UbicacionEcuador.getCiudadesPorProvincia(prov)) {
                 if (c.equalsIgnoreCase(ciudad)) {
                     cbProvincia.setValue(prov);
                     cbCiudad.setValue(c);
@@ -252,12 +249,12 @@ public class ProveedorView extends GenericCrudView<Proveedor> {
     }
 
     private void eliminarProveedor(Proveedor p) {
-        if (!UIValidationUtils.confirmarEliminacion("al proveedor " + p.getNombre())) return;
+        if (!UIValidationUtils.confirmarEliminacion("el proveedor " + p.getNombre())) return;
         if (proveedorController.eliminarProveedor(p.getNit())) {
             cargarDatosTabla();
             UIValidationUtils.exito("Proveedor eliminado correctamente.");
         } else {
-            UIValidationUtils.error("No se pudo eliminar porque puede tener artículos relacionados.");
+            UIValidationUtils.error("No se pudo eliminar el proveedor. Verifique si suministra artículos registrados.");
         }
     }
 }
