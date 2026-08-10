@@ -24,8 +24,8 @@ public class ClienteDAO {
                 c.setDocumento(result.getString("documento"));
                 String tdStr = result.getString("tipo_documento");
                 if (tdStr != null) {
-                    try { c.setTipoDocumento(TipoDocumento.valueOf(tdStr.toUpperCase().replace("É", "E"))); }
-                    catch (Exception e) { c.setTipoDocumento(TipoDocumento.CEDULA); }
+                    try { c.setTipoDocumento(TipoDocumento.valueOf(tdStr.toUpperCase())); }
+                    catch (Exception e) { c.setTipoDocumento(TipoDocumento.CÉDULA); }
                 }
                 c.setNombre(result.getString("nombre"));
                 c.setApellido(result.getString("apellido"));
@@ -51,13 +51,13 @@ public class ClienteDAO {
     }
 
     public boolean insertarCliente(Cliente cliente) {
-        String sql = "CALL insertar_cliente(?,?, ?, ?, ?::tipo_cliente_enum, ?, ?, ?, ?, ?)";
+        String sql = "CALL insertar_cliente(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conexion = ConexionDB.obtenerConexion();
              CallableStatement stmt = conexion.prepareCall(sql)) {
 
             stmt.setString(1, cliente.getDocumento());
-            stmt.setString(2, cliente.getTipoDocumento() != null ? cliente.getTipoDocumento().name() : TipoDocumento.CEDULA.name());
+            stmt.setString(2, cliente.getTipoDocumento() != null ? cliente.getTipoDocumento().name() : TipoDocumento.CÉDULA.name());
             stmt.setString(3, cliente.getNombre());
             stmt.setString(4, cliente.getApellido());
             stmt.setString(5, cliente.getTipoCliente() != null ? cliente.getTipoCliente().name() : TipoCliente.Particular.name());
@@ -77,13 +77,13 @@ public class ClienteDAO {
     }
 
     public boolean actualizarCliente(Cliente cliente) {
-        String sql = "CALL actualizar_cliente(?, ?, ?, ?, ?::tipo_cliente_enum, ?, ?, ?, ?, ?)";
+        String sql = "CALL actualizar_cliente(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conexion = ConexionDB.obtenerConexion();
              CallableStatement stmt = conexion.prepareCall(sql)) {
 
             stmt.setString(1, cliente.getDocumento());
-            stmt.setString(2, cliente.getTipoDocumento() != null ? cliente.getTipoDocumento().name() : TipoDocumento.CEDULA.name());
+            stmt.setString(2, cliente.getTipoDocumento() != null ? cliente.getTipoDocumento().name() : TipoDocumento.CÉDULA.name());
             stmt.setString(3, cliente.getNombre());
             stmt.setString(4, cliente.getApellido());
             stmt.setObject(5, cliente.getTipoCliente() != null ? cliente.getTipoCliente().name() : TipoCliente.Particular.name());

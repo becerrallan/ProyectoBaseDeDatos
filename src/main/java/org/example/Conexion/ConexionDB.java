@@ -12,7 +12,7 @@ public class ConexionDB {
         HikariConfig config = new HikariConfig();
         config.setJdbcUrl("jdbc:postgresql://localhost:5432/HomeStaging");
         config.setUsername("postgres");
-        config.setPassword("admin");
+        config.setPassword("Fortnite2.0");
 
         config.setMaximumPoolSize(10);
         config.setMinimumIdle(2);

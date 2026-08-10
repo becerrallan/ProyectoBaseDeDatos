@@ -27,7 +27,6 @@ CREATE DATABASE "HomeStaging" WITH TEMPLATE = template0 ENCODING = 'UTF8' LOCALE
 
 ALTER DATABASE "HomeStaging" OWNER TO postgres;
 
-\connect "HomeStaging"
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;

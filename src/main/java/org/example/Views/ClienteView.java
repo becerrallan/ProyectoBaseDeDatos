@@ -260,10 +260,10 @@ public class ClienteView extends GenericCrudView<Cliente> {
             exito = clienteController.modificarCliente(cliente);
         }
         if (exito) {
-            formStage.close();
             cargarDatosTabla();
             mostrarAlerta(Alert.AlertType.INFORMATION, "Operación exitosa",
                     clienteEnEdicion == null ? "Cliente creado correctamente." : "Cliente actualizado correctamente.");
+            formStage.close();
         } else {
             mostrarAlerta(Alert.AlertType.ERROR, "No se pudo guardar",
                     "La base de datos rechazó la operación. Revise que los datos sean válidos y que la conexión esté activa.");

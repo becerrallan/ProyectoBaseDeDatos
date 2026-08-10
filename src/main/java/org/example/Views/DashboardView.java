@@ -6,6 +6,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.scene.shape.SVGPath;
 import org.example.Controller.DashboardController;
 import org.example.Model.DAO.ProyectoDAO;
 import org.example.Model.Entity.Proyecto;
@@ -32,9 +33,9 @@ public class DashboardView extends VBox {
         // 1. Tarjetas Superiores de Métricas en Tiempo Real
         HBox topCards = new HBox(20);
         topCards.getChildren().addAll(
-            createMetricCard("👥", "Total Clientes Registrados", String.valueOf(totalClientes), "#eff6ff", "#3b82f6"),
-            createMetricCard("🏠", "Propiedades Registradas", String.valueOf(totalPropiedades), "#f0fdf4", "#22c55e"),
-            createMetricCard("💼", "Proyectos en Progreso", String.valueOf(totalProyectosProgreso), "#fef3c7", "#f59e0b")
+            createMetricCard("M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z", "Total Clientes Registrados", String.valueOf(totalClientes), "#eff6ff", "#3b82f6"),
+            createMetricCard("M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z", "Propiedades Registradas", String.valueOf(totalPropiedades), "#f0fdf4", "#22c55e"),
+            createMetricCard("M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z", "Proyectos en Progreso", String.valueOf(totalProyectosProgreso), "#fef3c7", "#f59e0b")
         );
 
         // 2. Sección Central (Gráficos y Visualización)
@@ -133,7 +134,7 @@ public class DashboardView extends VBox {
         this.getChildren().addAll(topCards, middleSection, bottomSection);
     }
 
-    private VBox createMetricCard(String icon, String title, String value, String bgCircleColor, String iconColor) {
+    private VBox createMetricCard(String svgData, String title, String value, String bgCircleColor, String iconColor) {
         VBox card = new VBox(10);
         card.getStyleClass().add("main-card");
         HBox.setHgrow(card, Priority.ALWAYS);
@@ -141,8 +142,14 @@ public class DashboardView extends VBox {
         HBox header = new HBox(15);
         header.setAlignment(Pos.CENTER_LEFT);
         
-        Label iconLbl = new Label(icon);
-        iconLbl.setStyle("-fx-background-color: " + bgCircleColor + "; -fx-text-fill: " + iconColor + "; -fx-background-radius: 50; -fx-padding: 15; -fx-font-size: 20px;");
+        SVGPath svg = new SVGPath();
+        svg.setContent(svgData);
+        svg.setFill(Color.web(iconColor));
+        svg.setScaleX(1.5);
+        svg.setScaleY(1.5);
+        
+        StackPane iconPane = new StackPane(svg);
+        iconPane.setStyle("-fx-background-color: " + bgCircleColor + "; -fx-background-radius: 50; -fx-padding: 15;");
         
         VBox texts = new VBox(5);
         Label titleLbl = new Label(title);
@@ -151,7 +158,7 @@ public class DashboardView extends VBox {
         valLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 26px; -fx-text-fill: #111827;");
         texts.getChildren().addAll(titleLbl, valLbl);
         
-        header.getChildren().addAll(iconLbl, texts);
+        header.getChildren().addAll(iconPane, texts);
         card.getChildren().add(header);
         
         return card;

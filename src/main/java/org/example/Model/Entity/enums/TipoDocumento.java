@@ -1,7 +1,7 @@
 package org.example.Model.Entity.enums;
 
 public enum TipoDocumento {
-    CEDULA("Cédula"),
+    CÉDULA("Cédula"),
     RUC("RUC"),
     PASAPORTE("Pasaporte");
 

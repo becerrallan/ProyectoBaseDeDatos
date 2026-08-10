@@ -23,7 +23,7 @@ public class MainLayout extends BorderPane {
     private Button activeButton = null;
 
     public MainLayout() {
-        this.getStyleClass().add("root");
+        this.getStyleClass().add("main-layout");
 
         // 1. Sidebar
         sidebar = createSidebar();
