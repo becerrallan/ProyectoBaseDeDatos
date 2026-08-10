@@ -92,14 +92,9 @@ base queda como estaba.
 │
 ├── datos/                 Los 10 archivos CSV normalizados (lo que lee la aplicación)
 │
-├── docs/                  Documentación y entregables
-│   ├── 01_Descripcion_y_Modelo_de_Negocio.md
-│   ├── 02_Proceso_de_Normalizacion.md
-│   ├── 03_Diccionario_de_Datos.md
-│   ├── 04_Modelo_Relacional.md
-│   ├── 05_Bitacora_de_Responsabilidades.md
-│   ├── 06_Triggers_y_Funciones.md
-│   ├── 07_Pendientes_Tecnicos.md
+├── docs/                  Documentación y entregables (ver docs/README.md)
+│   ├── pdf/               Los entregables 3, 6 y 7 en PDF, más un anexo
+│   ├── 01..07_*.md        Documentos fuente en Markdown
 │   ├── Entregable_1_HomeStaging_NoNormalizado.xlsx
 │   └── Entregable_2_HomeStaging_Normalizado_3FN.xlsx
 │

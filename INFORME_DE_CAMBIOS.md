@@ -175,7 +175,29 @@ cambia ni la tabla ni los diez triggers.
 | `06_Triggers_y_Funciones.md` | Diagnóstico y diseño de los objetos nuevos |
 | `07_Pendientes_Tecnicos.md` | Control interno del equipo |
 
-Más el `README.md` en la raíz, con las instrucciones de puesta en marcha desde cero.
+Más el `README.md` en la raíz, con las instrucciones de puesta en marcha desde cero, y
+`docs/README.md` con el índice de la carpeta.
+
+### 5.1 Entregables en PDF — `docs/pdf/`
+
+El enunciado pide los entregables 3, 6 y 7 **en formato PDF**. Ya están generados:
+
+| Archivo | Entregable | Páginas |
+|---|---|---|
+| `Entregable_3_Modelo_Relacional.pdf` | 3 | 6 |
+| `Entregable_6_Bitacora_de_Responsabilidades.pdf` | 6 | 5 |
+| `Entregable_7_Documentacion_del_Proyecto.pdf` | 7 (a, b, c, d) | 24 |
+| `Anexo_Triggers_y_Funciones.pdf` | anexo técnico | 8 |
+
+El entregable 7 concatena en un solo documento la descripción del modelo, el proceso de
+normalización y el diccionario de datos, como pide el enunciado.
+
+Se generan con `pandoc` → HTML → `msedge --headless --print-to-pdf`, usando la hoja de
+estilo `docs/estilo_pdf.css`. El procedimiento está en `docs/README.md`. **Los PDF se
+regeneran desde los `.md`: no hay que editarlos a mano.**
+
+> La sección *d) Capturas de la aplicación* del entregable 7 está marcada dentro del
+> propio PDF como pendiente. Al agregar las capturas hay que regenerarlo.
 
 ---
 
@@ -199,8 +221,12 @@ Más el `README.md` en la raíz, con las instrucciones de puesta en marcha desde
       hay que verificar.
 - [ ] **Aplicar y probar los tres scripts de `sql/`**, en este orden: `03`, luego el
       saneamiento, luego `01`, luego `02`.
-- [ ] **Capturas de la aplicación en funcionamiento** — entregable 7d. Faltan.
-- [ ] **Convertir los documentos de `docs/` a PDF.** El enunciado los pide en ese formato.
+- [ ] **Capturas de la aplicación en funcionamiento** — entregable 7d. Faltan. Al
+      agregarlas, regenerar `Entregable_7_Documentacion_del_Proyecto.pdf`.
+- [ ] **Regenerar `HomeStaging_Backup_Inserts.sql` después de importar.** El respaldo del
+      repositorio contiene hoy los 30 registros de prueba, no los 257 del proyecto, y
+      tampoco los triggers ni las funciones nuevas. El entregable 5 pide *"el script de la
+      base de datos que incluya los datos"*, así que este paso es obligatorio.
 - [ ] **Revisar la bitácora de responsabilidades** (`docs/05_...`) y confirmar que el
       reparto declarado coincide con lo que cada uno hizo.
 
