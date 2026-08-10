@@ -1,0 +1,16 @@
+documento,tipo_documento,nombre,apellido,tipo_cliente,telefono,email,ciudad,direccion,fecha_registro
+0913456782,CÉDULA,Juan Carlos,Pérez Alvarado,Particular,0981234001,jc.perez@gmail.com,Guayaquil,"Cdla. Kennedy Norte, Mz 12 V. 4",2025-01-14
+0924567893,CÉDULA,Ana Lucía,Domínguez Reyes,Propietario,0981234002,al.dominguez@hotmail.com,Samborondón,"Urb. Entre Ríos, Villa 45",2025-01-28
+0992223334001,RUC,Inmobiliaria,Costa Azul S.A.,Inmobiliaria,042881700,gerencia@costaazul.ec,Guayaquil,"Av. Francisco de Orellana 305, P. 8",2025-02-05
+1713456783,CÉDULA,Roberto Xavier,Cevallos Mora,Inversionista,0981234004,rx.cevallos@gmail.com,Quito,"Sector La Carolina, Edif. Titanium",2025-02-19
+0146789012,CÉDULA,Sofía Nicole,Andrade Loor,Particular,0981234005,sn.andrade@gmail.com,Cuenca,Av. Remigio Crespo 234,2025-03-03
+1392345678,CÉDULA,Diego Armando,Ponce Ibarra,Propietario,0981234006,da.ponce@yahoo.com,Manta,"Ciudadela Los Ceibos, calle 12",2025-03-21
+0935678904,CÉDULA,Valentina,Franco Suárez,Particular,0981234007,vi.franco@gmail.com,Guayaquil,"Urdesa Central, Guayacanes 512",2025-04-08
+0993334445001,RUC,Grupo,Vivienda Sur Cía.,Inmobiliaria,042445588,proyectos@viviendasur.ec,Durán,Av. Nicolás Lapentti Km 4.5,2025-04-22
+0947890125,CÉDULA,Esteban,Guamán Toapanta,Inversionista,0981234009,ep.guaman@gmail.com,Guayaquil,"Alborada 6ta etapa, Mz 8 V. 21",2025-05-09
+1714567894,CÉDULA,Paula Andrea,Sánchez Morán,Particular,0981234010,pa.sanchez@outlook.com,Quito,Av. Amazonas y Naciones Unidas,2025-05-27
+0958901236,CÉDULA,Miguel Ángel,Quiñónez Cedeño,Propietario,0981234011,ma.quinonez@gmail.com,Salinas,"Malecón, Edif. Marbella, dpto 7B",2025-06-16
+0994445556001,RUC,Constructora,Puerta del Sol,Inmobiliaria,042712340,ventas@puertadelsol.ec,Samborondón,"Km 2.5 Vía Samborondón, of. 302",2025-07-02
+1393456789,CÉDULA,Camila,Rosales Vera,Particular,0981234013,cf.rosales@gmail.com,Manta,"Barrio Córdova, calle 20",2025-08-11
+0969012348,CÉDULA,Andrés,Palacios Bravo,Inversionista,0981234014,as.palacios@gmail.com,Guayaquil,"Los Ceibos, Av. Rodrigo Chávez",2025-09-23
+0147890123,CÉDULA,María Belén,Ochoa Rivadeneira,Particular,0981234015,mb.ochoa@gmail.com,Cuenca,"Puertas del Sol, calle Los Cerezos",2025-10-14

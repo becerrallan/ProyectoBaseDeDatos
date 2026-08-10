@@ -1,0 +1,22 @@
+codigo,id_propiedad,disenadora_documento,fecha_solicitud,fecha_visita,fecha_inicio,fecha_fin,estado,presupuesto,costo_final,prioridad,observaciones
+PRJ-2025-001,1,0912345678,2025-01-20,2025-01-24,2025-01-28,2025-02-14,FINALIZADO,3200,2995,ALTA,Casa familiar vacía. Se vendió a las 3 semanas de publicada.
+PRJ-2025-002,8,0923456789,2025-02-10,2025-02-14,2025-02-20,2025-03-10,FINALIZADO,4100,4306,ALTA,Cliente con urgencia por reubicación laboral.
+PRJ-2025-003,6,0145678901,2025-03-06,2025-03-12,2025-03-18,2025-04-04,FINALIZADO,2900,2965,MEDIA,"Casa en Cuenca, estilo clásico solicitado por la propietaria."
+PRJ-2025-004,4,0934567890,2025-03-25,2025-03-28,2025-04-02,2025-04-18,FINALIZADO,3600,2685,ALTA,Adecuación para Airbnb. Se entregó con inventario fotografiado.
+PRJ-2025-005,11,0912345678,2025-05-12,2025-05-16,2025-05-21,2025-06-05,FINALIZADO,2400,1280,MEDIA,Arriendo familiar. Presupuesto ajustado por pedido del cliente.
+PRJ-2025-006,5,1712345678,2025-06-02,2025-06-06,2025-06-11,2025-06-24,FINALIZADO,2100,1445,BAJA,Loft pequeño en Quito. Ambientación mínima.
+PRJ-2025-007,16,0923456789,2025-08-18,2025-08-22,2025-08-27,2025-09-15,FINALIZADO,2650,2242,MEDIA,Departamento en Manta para arriendo vacacional.
+PRJ-2025-008,18,0145678901,2025-10-20,2025-10-24,2025-10-30,2025-11-20,FINALIZADO,3300,3652,MEDIA,Casa en Cuenca. Se incluyó jardín por pedido del cliente.
+PRJ-2025-009,9,0934567890,2025-11-10,2025-11-14,2025-11-19,2025-12-08,FINALIZADO,2200,2075,BAJA,Casa modelo de conjunto. Contrato por volumen con la constructora.
+PRJ-2025-010,10,0934567890,2025-11-10,2025-11-14,2025-11-21,2025-12-10,FINALIZADO,2200,2075,BAJA,Segunda casa del mismo conjunto. Réplica del montaje anterior.
+PRJ-2026-001,2,0923456789,2026-01-15,2026-01-20,2026-01-26,2026-02-20,FINALIZADO,5200,6720,ALTA,Villa en Entre Ríos. Proyecto premium con mobiliario importado.
+PRJ-2026-002,15,0912345678,2026-02-09,2026-02-13,2026-02-19,2026-03-14,FINALIZADO,4800,6130,ALTA,Casa de la constructora para catálogo de ventas.
+PRJ-2026-003,12,1712345678,2026-03-16,2026-03-19,2026-03-24,2026-04-08,FINALIZADO,1900,2260,MEDIA,Oficina en Iñaquito. Home office staging para arriendo corporativo.
+PRJ-2026-004,14,0934567890,2026-04-06,2026-04-10,2026-04-16,2026-05-15,FINALIZADO,6400,10770,URGENTE,Casa modelo para sala de ventas. Montaje permanente.
+PRJ-2026-005,17,0145678901,2026-05-11,2026-05-15,2026-05-20,2026-06-05,FINALIZADO,2700,2680,MEDIA,Local comercial. Vitrinismo para captar arrendatario.
+PRJ-2026-006,13,0923456789,2026-06-15,2026-06-19,2026-06-25,2026-07-25,EN_EJECUCION,5900,5800,ALTA,Penthouse en Salinas. Atrasado: retraso en la importación del mobiliario.
+PRJ-2026-007,7,0912345678,2026-07-01,2026-07-06,2026-07-13,2026-08-05,EN_EJECUCION,3400,2284,ALTA,Casa en Manta. Atrasado por lluvias que frenaron la pintura exterior.
+PRJ-2026-008,3,1712345678,2026-07-20,2026-07-24,2026-07-30,2026-08-25,EN_EJECUCION,3100,2335,MEDIA,Departamento en Puerto Santa Ana. En montaje.
+PRJ-2026-009,6,0934567890,2026-07-28,2026-08-03,,,EN_VISITA,2800,1080,MEDIA,Segunda intervención sobre la misma casa. Diagnóstico entregado.
+PRJ-2026-010,11,0145678901,2026-08-04,,,,SOLICITADO,2300,800,BAJA,Solicitud recibida por la web. Pendiente agendar visita.
+PRJ-2026-011,5,0923456789,2026-04-20,2026-04-24,,,CANCELADO,2000,0,BAJA,Cancelado tras la visita: el propietario decidió vender sin intervención. No se facturó.

@@ -1,0 +1,19 @@
+id_propiedad,direccion,ciudad,barrio,tipo,m2,habitaciones,banos,estrato,estado,amoblada,objetivo,valor_estimado,cliente_documento
+1,"Cdla. Kennedy Norte, Mz 12 V. 4",Guayaquil,Kennedy Norte,Casa,185,4,3,5,Vendida,FALSE,Venta,165000,0913456782
+2,"Urb. Entre Ríos, Villa 45",Samborondón,Entre Ríos,Casa,240.5,4,4,6,Disponible,FALSE,Venta,285000,0924567893
+3,"Torre Bellini, dpto 1204",Guayaquil,Puerto Santa Ana,Apartamento,98,2,2,6,En Remodelación,FALSE,Arriendo,142000,0992223334001
+4,"Torre Bellini, dpto 806",Guayaquil,Puerto Santa Ana,Apartamento,86.5,2,2,6,Disponible,TRUE,Airbnb,128000,0992223334001
+5,"Edif. Titanium, suite 903",Quito,La Carolina,Loft,62,1,1,5,Disponible,FALSE,Airbnb,96000,1713456783
+6,Av. Remigio Crespo 234,Cuenca,El Vergel,Casa,210,3,3,5,Disponible,FALSE,Venta,178000,0146789012
+7,"Ciudadela Los Ceibos, calle 12",Manta,Los Ceibos,Casa,160,3,2,4,En Remodelación,FALSE,Venta,132000,1392345678
+8,"Urdesa Central, Guayacanes 512",Guayaquil,Urdesa,Casa,195,4,3,5,Vendida,FALSE,Venta,158000,0935678904
+9,"Conj. Vista Sur, casa 22",Durán,Vista Sur,Casa,120,3,2,3,Disponible,FALSE,Venta,78000,0993334445001
+10,"Conj. Vista Sur, casa 31",Durán,Vista Sur,Casa,120,3,2,3,Disponible,FALSE,Venta,78000,0993334445001
+11,"Alborada 6ta etapa, Mz 8 V. 21",Guayaquil,Alborada,Casa,140,3,2,4,Disponible,FALSE,Arriendo,95000,0947890125
+12,"Av. Amazonas, Edif. Prisma, of. 501",Quito,Iñaquito,Oficina,74,0,1,5,Disponible,FALSE,Arriendo,88000,1714567894
+13,"Edif. Marbella, dpto 7B",Salinas,Chipipe,Penthouse,155,3,3,6,En Remodelación,FALSE,Airbnb,215000,0958901236
+14,"Km 2.5 Vía Samborondón, casa modelo",Samborondón,La Puntilla,Casa,310,5,5,6,Disponible,TRUE,Vitrinismo,420000,0994445556001
+15,"Km 2.5 Vía Samborondón, casa 2",Samborondón,La Puntilla,Casa,280,4,4,6,Disponible,FALSE,Venta,365000,0994445556001
+16,"Barrio Córdova, calle 20",Manta,Córdova,Apartamento,78,2,2,4,Disponible,FALSE,Arriendo,68000,1393456789
+17,"Los Ceibos, Av. Rodrigo Chávez",Guayaquil,Los Ceibos,Local Comercial,92,0,1,5,Disponible,FALSE,Arriendo,112000,0969012348
+18,"Puertas del Sol, calle Los Cerezos",Cuenca,Puertas del Sol,Casa,168,3,3,4,Disponible,FALSE,Venta,145000,0147890123

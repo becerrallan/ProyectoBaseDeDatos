@@ -1,0 +1,59 @@
+id_articulo,nombre,categoria,ambiente,cantidad,precio_unitario,estado_compra,id_proyecto_servicio,proveedor_nit
+1,Sofá 3 puestos lino gris,Mueble,Sala,1,620,ALQUILADO,3,0992345678001
+2,Mesa de centro madera teca,Mueble,Sala,1,180,ALQUILADO,3,0992345678001
+3,Alfombra yute 200x290,Alfombra,Sala,1,145,COMPRADO,3,0993344556001
+4,Lámpara de pie arco,Iluminación,Sala,1,120,ALQUILADO,3,1791234567001
+5,Juego de comedor 6 puestos,Mueble,Comedor,1,780,ALQUILADO,6,0992345678001
+6,Cuadro abstracto 90x120,Cuadro,Sala,2,95,COMPRADO,6,0991122334001
+7,Juego de sábanas premium,Textil,Alcoba Principal,2,78,COMPRADO,6,0993344556001
+8,Cabecera tapizada king,Mueble,Alcoba Principal,1,340,ALQUILADO,7,0992345678001
+9,Sillón individual clásico,Mueble,Sala,2,290,ALQUILADO,12,0992345678001
+10,Espejo marco dorado,Accesorio,Sala,1,160,COMPRADO,12,0991122334001
+11,Cortinas blackout lino,Textil,Alcoba Principal,3,85,COMPRADO,12,0993344556001
+12,Sofá cama 2 puestos,Mueble,Sala,1,540,COMPRADO,15,0992345678001
+13,Cafetera de filtro,Electrodoméstico,Cocina,1,85,COMPRADO,15,0994455667001
+14,Set de vajilla 12 piezas,Accesorio,Cocina,1,110,COMPRADO,15,0997788990001
+15,Lámpara colgante ratán,Iluminación,Comedor,2,75,COMPRADO,15,1791234567001
+16,Cortinas voile beige,Textil,Sala,4,45,COMPRADO,19,0993344556001
+17,Cuadro paisaje costero,Cuadro,Comedor,1,90,COMPRADO,19,1396677889001
+18,Escritorio minimalista 120cm,Mueble,Estudio,1,260,ALQUILADO,22,0992345678001
+19,Silla ergonómica,Mueble,Estudio,1,180,ALQUILADO,22,0992345678001
+20,Lámpara de escritorio LED,Iluminación,Estudio,1,55,COMPRADO,22,1791234567001
+21,Juego de terraza 4 puestos,Mueble,Terraza,1,480,ALQUILADO,25,0992345678001
+22,Alfombra exterior 160x230,Alfombra,Terraza,1,120,COMPRADO,25,0993344556001
+23,Set de cojines decorativos,Textil,Sala,6,22,COMPRADO,25,1396677889001
+24,Sofá seccional 4 puestos,Mueble,Sala,1,890,ALQUILADO,31,0992345678001
+25,Mesa auxiliar mármol,Mueble,Sala,2,130,ALQUILADO,31,0992345678001
+26,Maceteros de cerámica grandes,Accesorio,Jardín,4,48,COMPRADO,30,1396677889001
+27,Juego de sala 3 piezas,Mueble,Sala,1,720,ALQUILADO,34,0992345678001
+28,Cuadro tríptico moderno,Cuadro,Sala,1,135,COMPRADO,34,0991122334001
+29,Juego de sala 3 piezas,Mueble,Sala,1,720,ALQUILADO,37,0992345678001
+30,Cuadro tríptico moderno,Cuadro,Sala,1,135,COMPRADO,37,0991122334001
+31,Sofá modular importado,Mueble,Sala,1,1450,ALQUILADO,41,0992345678001
+32,Comedor 8 puestos roble,Mueble,Comedor,1,980,ALQUILADO,41,0992345678001
+33,Araña de cristal,Iluminación,Comedor,1,420,ALQUILADO,41,1791234567001
+34,Alfombra persa 250x350,Alfombra,Sala,1,380,ALQUILADO,41,0993344556001
+35,Set de plantas ornamentales,Accesorio,Jardín,8,35,COMPRADO,42,1396677889001
+36,Juego de alcoba king completo,Mueble,Alcoba Principal,1,1150,ALQUILADO,47,0992345678001
+37,Juego de alcoba queen,Mueble,Alcoba Secundaria,1,850,ALQUILADO,47,0992345678001
+38,Refrigeradora side by side,Electrodoméstico,Cocina,1,890,ALQUILADO,47,0994455667001
+39,Espejo de cuerpo entero,Accesorio,Alcoba Principal,2,145,COMPRADO,46,0991122334001
+40,Escritorio ejecutivo en L,Mueble,Estudio,1,480,ALQUILADO,51,0992345678001
+41,Librero modular 5 cuerpos,Mueble,Estudio,1,320,ALQUILADO,51,0992345678001
+42,Panel acústico decorativo,Accesorio,Estudio,4,65,COMPRADO,51,0195566778001
+43,Sofá chesterfield 4 puestos,Mueble,Sala,1,1320,ALQUILADO,56,0992345678001
+44,Comedor 10 puestos,Mueble,Comedor,1,1180,ALQUILADO,56,0992345678001
+45,Set completo de alcobas (3),Mueble,Alcoba Principal,3,780,ALQUILADO,57,0992345678001
+46,Cocina equipada demo,Electrodoméstico,Cocina,1,1250,ALQUILADO,57,0994455667001
+47,Jardinera vertical,Accesorio,Jardín,2,190,COMPRADO,58,1396677889001
+48,Mostrador de exhibición,Mueble,Sala,2,340,ALQUILADO,62,0992345678001
+49,Riel de iluminación dirigible,Iluminación,Sala,3,120,COMPRADO,62,1791234567001
+50,Sofá curvo boucle,Mueble,Sala,1,1280,ALQUILADO,66,0992345678001
+51,Mesa de centro travertino,Mueble,Sala,1,460,ALQUILADO,66,0992345678001
+52,Lámparas de mesa (par),Iluminación,Alcoba Principal,2,130,COMPRADO,66,1791234567001
+53,Comedor 6 puestos vidrio,Mueble,Comedor,1,760,PENDIENTE,67,
+54,Juego de sala 3 piezas,Mueble,Sala,1,690,PENDIENTE,71,
+55,Cortinas blackout gris,Textil,Alcoba Principal,3,88,COMPRADO,70,0993344556001
+56,Escritorio compacto 100cm,Mueble,Estudio,1,240,ALQUILADO,74,0992345678001
+57,Estantería flotante,Accesorio,Estudio,3,55,COMPRADO,74,0195566778001
+58,Sofá 2 puestos gris,Mueble,Sala,1,580,PENDIENTE,75,

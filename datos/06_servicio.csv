@@ -1,0 +1,11 @@
+id_servicio,nombre,categoria,precio_base,duracion_estimada_dias
+1,Limpieza profunda,Limpieza,180,2
+2,Pintura de interiores,Pintura,650,4
+3,Diseño y ambientación integral,Diseño Interior,1200,7
+4,Sesión fotográfica profesional,Fotografía,250,1
+5,Alquiler de mobiliario,Diseño Interior,900,3
+6,Transporte y montaje,Transporte,220,1
+7,Mantenimiento de jardín,Jardinería,300,2
+8,Reparaciones de plomería,Plomería,180,1
+9,Revisión eléctrica,Electricidad,200,1
+10,Home office staging,Diseño Interior,550,3
