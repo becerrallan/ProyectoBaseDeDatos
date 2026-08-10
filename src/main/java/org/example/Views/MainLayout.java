@@ -133,6 +133,7 @@ public class MainLayout extends BorderPane {
         addNavButton(vbox, "Pagos", "Pagos", "M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z");
         addNavButton(vbox, "Asignaciones", "Asignaciones", "M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z");
         addNavButton(vbox, "Nuevo Proyecto", "Nuevo Proyecto", "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z");
+        addNavButton(vbox, "Importar Datos", "Importar Datos", "M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z");
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
@@ -176,7 +177,8 @@ public class MainLayout extends BorderPane {
         views.put("Pagos", new PagoView());
         views.put("Asignaciones", new ProyectoServicioView());
         views.put("Nuevo Proyecto", new RegistroProyectoView());
-        
+        views.put("Importar Datos", new ImportacionView());
+
         switchView("Dashboard");
         
         if (!sidebar.getChildren().isEmpty()) {
