@@ -46,7 +46,7 @@ public class ServicioDAO {
              CallableStatement stmt = conexion.prepareCall(sql)) {
 
             stmt.setString(1, servicio.getNombre());
-            stmt.setString(2, servicio.getCategoria() != null ? servicio.getCategoria().name() : CategoriaServicio.Diseno_Interior.name());
+            stmt.setString(2, servicio.getCategoria() != null ? servicio.getCategoria().toString() : CategoriaServicio.Diseno_Interior.toString());
             stmt.setBigDecimal(3, servicio.getPrecioBase());
             stmt.setInt(4, servicio.getDuracionEstimadaDias());
 
@@ -66,7 +66,7 @@ public class ServicioDAO {
 
             stmt.setInt(1, servicio.getIdServicio());
             stmt.setString(2, servicio.getNombre());
-            stmt.setString(3, servicio.getCategoria() != null ? servicio.getCategoria().name() : CategoriaServicio.Diseno_Interior.name());
+            stmt.setString(3, servicio.getCategoria() != null ? servicio.getCategoria().toString() : CategoriaServicio.Diseno_Interior.toString());
             stmt.setBigDecimal(4, servicio.getPrecioBase());
             stmt.setInt(5, servicio.getDuracionEstimadaDias());
 

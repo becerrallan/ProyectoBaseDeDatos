@@ -9,16 +9,19 @@ import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.example.Controller.DisenadoraController;
+import org.example.Model.DAO.BusquedaDAO;
 import org.example.Model.DAO.DisenadoraDAO;
 import org.example.Model.Entity.Disenadora;
 import org.example.Model.Entity.enums.EspecialidadDisenadora;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 public class DisenadoraView extends GenericCrudView<Disenadora> {
 
     private final DisenadoraController disenadoraController;
+    private final BusquedaDAO busquedaDAO = new BusquedaDAO();
 
     private TextField txtDocumento;
     private TextField txtNombre;
@@ -59,12 +62,8 @@ public class DisenadoraView extends GenericCrudView<Disenadora> {
     }
 
     @Override
-    protected boolean matchItem(Disenadora d, String filter) {
-        if (d.getDocumento().toLowerCase().contains(filter)) return true;
-        if (d.getNombre().toLowerCase().contains(filter)) return true;
-        if (d.getApellido().toLowerCase().contains(filter)) return true;
-        if (d.getEspecialidad() != null && d.getEspecialidad().name().toLowerCase().contains(filter)) return true;
-        return false;
+    protected List<Disenadora> buscarEnBaseDeDatos(String termino) {
+        return busquedaDAO.buscarDisenadoras(termino);
     }
 
     private void crearDialogoFormulario() {
@@ -94,6 +93,12 @@ public class DisenadoraView extends GenericCrudView<Disenadora> {
         UIValidationUtils.ejemplo(txtTelefono, "Ej.: 0991234567");
         UIValidationUtils.ejemplo(txtEmail, "Ej.: ana.morales@homestaging.com");
         UIValidationUtils.ejemplo(txtTarifaHora, "Ej.: 45");
+        UIValidationUtils.soloEnteros(txtDocumento, 13);
+        UIValidationUtils.soloLetras(txtNombre, 50);
+        UIValidationUtils.soloLetras(txtApellido, 50);
+        UIValidationUtils.telefono(txtTelefono);
+        UIValidationUtils.limitarTexto(txtEmail, 100);
+        UIValidationUtils.soloEnteros(txtTarifaHora, 7);
 
         int row = 0;
         addFormField(grid, "Número Documento *:", txtDocumento, row++);
@@ -115,7 +120,18 @@ public class DisenadoraView extends GenericCrudView<Disenadora> {
         Button btnGuardar = new Button("Guardar");
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarDisenadora());
-        UIValidationUtils.desactivarSiIncompleto(btnGuardar, txtDocumento.textProperty(), txtNombre.textProperty(),
+        UIValidationUtils.desactivarSiInvalido(btnGuardar, () ->
+                        UIValidationUtils.documentoNumericoValido(txtDocumento.getText(), 6, 13)
+                        && UIValidationUtils.textoValido(txtNombre.getText(), 2, 50)
+                        && UIValidationUtils.nombreValido(txtNombre.getText())
+                        && UIValidationUtils.textoValido(txtApellido.getText(), 2, 50)
+                        && UIValidationUtils.nombreValido(txtApellido.getText())
+                        && UIValidationUtils.telefonoValido(txtTelefono.getText()) && !txtTelefono.getText().isBlank()
+                        && UIValidationUtils.emailValido(txtEmail.getText()) && !txtEmail.getText().isBlank()
+                        && dpFechaIngreso.getValue() != null && !dpFechaIngreso.getValue().isAfter(LocalDate.now())
+                        && UIValidationUtils.enteroEnRango(txtTarifaHora.getText(), 1, 9_999_999) != null
+                        && cbEspecialidad.getValue() != null,
+                txtDocumento.textProperty(), txtNombre.textProperty(),
                 txtApellido.textProperty(), cbEspecialidad.valueProperty(), txtTelefono.textProperty(),
                 txtEmail.textProperty(), dpFechaIngreso.valueProperty(), txtTarifaHora.textProperty());
 
@@ -177,8 +193,8 @@ public class DisenadoraView extends GenericCrudView<Disenadora> {
     }
 
     private void guardarDisenadora() {
-        if (!UIValidationUtils.identificadorValido(txtDocumento.getText().trim(), 5, 20)) {
-            UIValidationUtils.advertencia("El documento debe tener de 5 a 20 letras, números, guiones o guiones bajos."); return;
+        if (!UIValidationUtils.documentoNumericoValido(txtDocumento.getText().trim(), 6, 13)) {
+            UIValidationUtils.advertencia("El documento debe contener entre 6 y 13 dígitos."); return;
         }
         if (!UIValidationUtils.nombreValido(txtNombre.getText().trim())
                 || !UIValidationUtils.nombreValido(txtApellido.getText().trim())) {

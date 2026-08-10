@@ -9,6 +9,7 @@ import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.example.Controller.PropiedadController;
+import org.example.Model.DAO.BusquedaDAO;
 import org.example.Model.DAO.ClienteDAO;
 import org.example.Model.DAO.PropiedadDAO;
 import org.example.Model.Entity.Cliente;
@@ -23,6 +24,7 @@ import java.util.List;
 public class PropiedadView extends GenericCrudView<Propiedad> {
 
     private final PropiedadController propiedadController;
+    private final BusquedaDAO busquedaDAO = new BusquedaDAO();
     private final ClienteDAO clienteDAO;
 
     private TextField txtIdPropiedad;
@@ -72,12 +74,8 @@ public class PropiedadView extends GenericCrudView<Propiedad> {
     }
 
     @Override
-    protected boolean matchItem(Propiedad p, String filter) {
-        if (p.getDireccion().toLowerCase().contains(filter)) return true;
-        if (p.getCiudad().toLowerCase().contains(filter)) return true;
-        if (p.getTipo() != null && p.getTipo().name().toLowerCase().contains(filter)) return true;
-        if (p.getClienteDocumento().toLowerCase().contains(filter)) return true;
-        return false;
+    protected List<Propiedad> buscarEnBaseDeDatos(String termino) {
+        return busquedaDAO.buscarPropiedades(termino);
     }
 
     private void crearDialogoFormulario() {
@@ -128,6 +126,12 @@ public class PropiedadView extends GenericCrudView<Propiedad> {
         UIValidationUtils.ejemplo(txtHabitaciones, "Ej.: 3");
         UIValidationUtils.ejemplo(txtBanos, "Ej.: 2");
         UIValidationUtils.ejemplo(txtValorEstimado, "Ej.: 85000");
+        UIValidationUtils.limitarTexto(txtDireccion, 100);
+        UIValidationUtils.limitarTexto(txtBarrio, 50);
+        UIValidationUtils.soloDecimales(txtM2, 6, 2);
+        UIValidationUtils.soloEnteros(txtHabitaciones, 3);
+        UIValidationUtils.soloEnteros(txtBanos, 2);
+        UIValidationUtils.soloDecimales(txtValorEstimado, 13, 2);
 
         int row = 0;
         addFormField(grid, "ID Propiedad:", txtIdPropiedad, row++);
@@ -140,7 +144,7 @@ public class PropiedadView extends GenericCrudView<Propiedad> {
         addFormField(grid, "Área m² *:", txtM2, row++);
         addFormField(grid, "Habitaciones *:", txtHabitaciones, row++);
         addFormField(grid, "Baños *:", txtBanos, row++);
-        addFormField(grid, "Estrato:", cbEstrato, row++);
+        addFormField(grid, "Estrato *:", cbEstrato, row++);
         addFormField(grid, "Estado *:", cbEstado, row++);
         addFormField(grid, "Amoblada *:", cbAmoblada, row++);
         addFormField(grid, "Objetivo *:", cbObjetivo, row++);
@@ -156,10 +160,18 @@ public class PropiedadView extends GenericCrudView<Propiedad> {
         Button btnGuardar = new Button("Guardar");
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarPropiedad());
-        UIValidationUtils.desactivarSiIncompleto(btnGuardar, cbClienteDocumento.valueProperty(), cbProvincia.valueProperty(),
+        UIValidationUtils.desactivarSiInvalido(btnGuardar, () ->
+                        cbClienteDocumento.getValue() != null && cbProvincia.getValue() != null && cbCiudad.getValue() != null
+                        && UIValidationUtils.textoValido(txtDireccion.getText(), 5, 100) && cbTipo.getValue() != null
+                        && UIValidationUtils.decimalPositivo(txtM2.getText()) != null
+                        && UIValidationUtils.enteroEnRango(txtHabitaciones.getText(), 1, 100) != null
+                        && UIValidationUtils.enteroEnRango(txtBanos.getText(), 1, 50) != null
+                        && cbEstrato.getValue() != null && cbEstado.getValue() != null && cbAmoblada.getValue() != null
+                        && cbObjetivo.getValue() != null && UIValidationUtils.decimalPositivo(txtValorEstimado.getText()) != null,
+                cbClienteDocumento.valueProperty(), cbProvincia.valueProperty(),
                 cbCiudad.valueProperty(), txtDireccion.textProperty(), cbTipo.valueProperty(), txtM2.textProperty(),
                 txtHabitaciones.textProperty(), txtBanos.textProperty(), cbEstado.valueProperty(), cbAmoblada.valueProperty(),
-                cbObjetivo.valueProperty(), txtValorEstimado.textProperty());
+                cbEstrato.valueProperty(), cbObjetivo.valueProperty(), txtValorEstimado.textProperty());
 
         btnBox.getChildren().addAll(btnCancelar, btnGuardar);
         grid.add(btnBox, 0, row, 2, 1);

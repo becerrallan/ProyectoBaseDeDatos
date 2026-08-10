@@ -57,7 +57,7 @@ public class ImportacionView extends VBox {
         HBox kpiPanel = new HBox(15);
         kpiPanel.setAlignment(Pos.CENTER_RIGHT);
         lblRegistros = new Label("0");
-        kpiPanel.getChildren().add(createKpiCard("📦 Registros Cargados", lblRegistros, "#387BFF"));
+        kpiPanel.getChildren().add(createKpiCard("📦 Registros Procesados", lblRegistros, "#387BFF"));
         lblEstado = new Label("Listo");
         kpiPanel.getChildren().add(createKpiCard("⚡ Estado", lblEstado, "#10b981"));
         headerPanel.setRight(kpiPanel);
@@ -97,6 +97,7 @@ public class ImportacionView extends VBox {
             "La carpeta debe contener los diez archivos numerados en orden de carga: " +
             "01_cliente.csv, 02_propiedad.csv, 03_disenadora.csv, 04_fotografo.csv, 05_proveedor.csv, " +
             "06_servicio.csv, 07_proyecto.csv, 08_proyecto_servicio.csv, 09_articulo.csv y 10_pago.csv. " +
+            "Sin vaciar, los registros existentes se actualizan y los nuevos se insertan. " +
             "Toda la carga se ejecuta en una sola transaccion: si algo falla, no se guarda nada.");
         lblAyuda.setWrapText(true);
         lblAyuda.setStyle("-fx-font-size: 12px; -fx-text-fill: #6b7280;");

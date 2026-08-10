@@ -15,7 +15,7 @@ triggers de regla de negocio y las funciones del dashboard, y ordena el reposito
 |---|---|
 | Aplicación | Módulo de importación de archivos CSV (3 clases nuevas + 2 líneas en `MainLayout`) |
 | Datos | Los dos Excel entregables y los 10 CSV normalizados |
-| Base de datos | 9 triggers de negocio, 12 funciones nuevas, corrección de la bitácora |
+| Base de datos | 3 triggers de negocio, 14 funciones de dashboard, 10 búsquedas y corrección de la bitácora |
 | Documentación | 7 documentos + `README.md` de puesta en marcha |
 | Repositorio | Se arregla el clonado en Windows y se ordenan los scripts SQL |
 
@@ -84,12 +84,11 @@ desde el archivo plano reproduce el archivo normalizado, tabla por tabla.
 
 Los datos son **ecuatorianos** y coherentes con el esquema real: cédulas de 10 dígitos,
 RUC de 13, montos en dólares, ciudades del país, y todos los valores de dominio
-correspondiendo uno a uno con los 18 tipos `ENUM` de `schema.sql`.
+correspondiendo uno a uno con los 17 tipos `ENUM` de `schema.sql`.
 
-Además **respetan por construcción las reglas de negocio** de los triggers nuevos: fechas
-en orden, fotógrafo solo en servicios de fotografía, artículos comprados con proveedor y
-precio, pagos que nunca exceden el valor del proyecto, y `costo_final` calculado como suma
-real. La carga no debería ser rechazada por ninguna validación.
+Además **respetan por construcción las reglas de negocio**: fechas en orden, pagos que
+nunca exceden el valor del proyecto y costos coherentes. La carga no debería ser
+rechazada por los tres triggers definitivos.
 
 ### 3.2 Los archivos CSV — `datos/`
 
@@ -110,10 +109,10 @@ Esto cierra también el entregable 2, que pedía *archivos* en plural.
 
 ## 4. Cambios en la base de datos
 
-Los tres scripts de `sql/` **no se han ejecutado todavía**. Están escritos contra el
-esquema real y revisados, pero hay que aplicarlos y probarlos.
+Los cuatro scripts canónicos de `sql/` se integraron contra el esquema real. Su orden de
+ejecución está documentado en el `README.md`.
 
-### 4.1 `sql/01_triggers_negocio.sql` — 9 triggers
+### 4.1 `sql/01_triggers_negocio.sql` — 3 triggers
 
 Diagnóstico previo: la base tenía 10 triggers, pero **los diez ejecutaban la misma
 función** (`registrar_cambio`). Existía una sola función de tipo trigger y ninguna regla
@@ -122,21 +121,16 @@ cualquier `INSERT` desde pgAdmin la esquiva.
 
 | Trigger | Tabla | Qué protege |
 |---|---|---|
-| `trg_recalcular_costo_servicio` / `_articulo` | `proyecto_servicio`, `articulo` | `costo_final` es derivado y se recalcula solo |
+| `trg_recalcular_costo_proyecto` | `proyecto_servicio` | `costo_final` es derivado y se recalcula solo |
 | `trg_validar_pago_proyecto` | `pago` | Que los abonos no superen el valor del proyecto |
 | `trg_validar_fechas_proyecto` | `proyecto` | Solicitud ≤ visita ≤ inicio ≤ fin |
-| `trg_validar_fotografo_servicio` | `proyecto_servicio` | Que no se asigne un fotógrafo a un servicio de plomería |
-| `trg_sincronizar_estado_propiedad` | `proyecto` | Que una propiedad en obra no se ofrezca como disponible |
-| `trg_validar_articulo` | `articulo` | Trazabilidad: lo comprado exige proveedor y precio |
-| `trg_bloquear_servicio_cerrado` / `_pago_cerrado` | `proyecto_servicio`, `pago` | Cierre contable de proyectos finalizados |
 
 El más importante es el primero: `costo_final` se teclea a mano hoy, y por eso hay
 proyectos en ejecución con valor cero, lo que corrompe todo indicador financiero.
 
-**Antes de aplicarlo**, ejecutar el bloque *SANEAMIENTO PREVIO* del final del archivo: los
-datos de ejemplo del backup incumplen algunas reglas y hay que corregirlos primero.
+El script es idempotente y no instala los triggers de validación genéricos descartados.
 
-### 4.2 `sql/02_funciones_dashboard.sql` — 12 funciones
+### 4.2 `sql/02_funciones_dashboard.sql` — 14 funciones
 
 Los tres indicadores actuales son conteos (cuántos clientes, cuántas propiedades).
 Responden preguntas de volumen, no de negocio. Se agregan:
@@ -147,6 +141,9 @@ promedio y duración promedio de ejecución.
 **7 reportes:** servicios más solicitados, proyectos atrasados en detalle, cartera por
 cliente, compras por proveedor, carga de las diseñadoras, ingresos mensuales y
 clasificación de la cartera de un cliente.
+
+**2 funciones para gráficos:** distribución de clientes y actividad de proyectos por
+vista semanal, mensual o anual.
 
 Siguen la convención de las funciones existentes (`RETURNS TABLE` + `RETURN QUERY`), así
 que `ReportesDAO` y `DashboardDAO` las consumen **sin cambios en la capa de acceso a
@@ -160,6 +157,11 @@ implícito y `RETURN NEXT`, aplicando el PL/pgSQL de los talleres de la asignatu
 `registrar_cambio()` concatenaba `'Tabla' || TG_TABLE_NAME` sin espacio, guardando
 `Tablacliente`. El formato del enunciado es `tabla cliente`. Se corrige el texto; no
 cambia ni la tabla ni los diez triggers.
+
+### 4.4 `sql/04_funciones_busqueda.sql` — 10 funciones
+
+Centraliza en PostgreSQL las búsquedas de clientes, propiedades, proyectos, servicios,
+artículos, proveedores, fotógrafos, diseñadoras, pagos y asignaciones.
 
 ---
 
@@ -185,9 +187,9 @@ El enunciado pide los entregables 3, 6 y 7 **en formato PDF**. Ya están generad
 | Archivo | Entregable | Páginas |
 |---|---|---|
 | `Entregable_3_Modelo_Relacional.pdf` | 3 | 6 |
-| `Entregable_6_Bitacora_de_Responsabilidades.pdf` | 6 | 5 |
-| `Entregable_7_Documentacion_del_Proyecto.pdf` | 7 (a, b, c, d) | 24 |
-| `Anexo_Triggers_y_Funciones.pdf` | anexo técnico | 8 |
+| `Entregable_6_Bitacora_de_Responsabilidades.pdf` | 6 | 4 |
+| `Entregable_7_Documentacion_del_Proyecto.pdf` | 7 (a, b, c, d) | 23 |
+| `Anexo_Triggers_y_Funciones.pdf` | anexo técnico | 3 |
 
 El entregable 7 concatena en un solo documento la descripción del modelo, el proceso de
 normalización y el diccionario de datos, como pide el enunciado.
@@ -252,11 +254,8 @@ regeneran desde los `.md`: no hay que editarlos a mano.**
 
 Están detallados en `docs/07_Pendientes_Tecnicos.md`. Los que valen la pena:
 
-- **Procedimientos duplicados por sobrecarga** (`insertar_cliente`, `insertar_propiedad`,
-  `insertar_servicio` y sus `actualizar_`): existen en versión `varchar` y en versión
-  `ENUM`. Hoy funciona porque los DAO usan conversiones explícitas, pero cualquier llamada
-  sin la conversión dará `function ... is not unique`. Conviene eliminar las versiones
-  `varchar`.
+- **Procedimientos duplicados por sobrecarga — resuelto:** se dejó una sola firma canónica
+  compatible con los tipos enviados por los DAO.
 - **Montos sin decimales**: todas las columnas monetarias son `numeric(15,0)` o
   `numeric(12,0)`. Con datos en dólares se pierden los centavos. Migrar a `numeric(12,2)`.
 - **`cliente.tipo_cliente` sigue siendo `varchar(20)`** aunque `tipo_cliente_enum` existe.
@@ -272,10 +271,6 @@ Están detallados en `docs/07_Pendientes_Tecnicos.md`. Los que valen la pena:
 
 ## 8. Advertencia importante
 
-**El módulo de importación y los tres scripts SQL no se probaron contra una base de datos
-en ejecución.** El proyecto compila sin errores y el SQL está escrito contra el esquema
-real, pero no hubo forma de conectarse a PostgreSQL durante este trabajo.
-
-Antes de integrar a `main`, alguien tiene que levantar la base y verificarlo. Si algo
-falla, lo más probable es que sea una conversión de tipo en los `INSERT` del importador
-o algún dato de ejemplo que incumple una de las reglas nuevas.
+El módulo de importación y los cuatro scripts SQL forman parte de la versión integrada.
+La evidencia definitiva debe obtenerse ejecutando los scripts contra `HomeStaging` y
+compilando el proyecto con Maven.

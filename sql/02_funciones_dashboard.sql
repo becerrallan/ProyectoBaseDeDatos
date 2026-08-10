@@ -485,6 +485,71 @@ $$;
 
 
 -- #####################################################################################
+--  GRÁFICOS PRINCIPALES CONSUMIDOS POR DashboardDAO
+-- #####################################################################################
+
+CREATE OR REPLACE FUNCTION public.fn_dashboard_distribucion_clientes()
+RETURNS TABLE(tipo_cliente text, cantidad bigint)
+LANGUAGE sql
+STABLE
+AS $$
+    SELECT c.tipo_cliente::text, COUNT(*)::bigint
+    FROM public.cliente c
+    GROUP BY c.tipo_cliente
+    ORDER BY COUNT(*) DESC, c.tipo_cliente::text;
+$$;
+
+CREATE OR REPLACE FUNCTION public.fn_dashboard_actividad_proyectos(p_vista text DEFAULT 'SEMANAL')
+RETURNS TABLE(etiqueta text, orden integer, cantidad bigint)
+LANGUAGE plpgsql
+STABLE
+AS $$
+BEGIN
+    IF UPPER(TRIM(p_vista)) = 'SEMANAL' THEN
+        RETURN QUERY
+        WITH dias AS (
+            SELECT fecha::date, EXTRACT(ISODOW FROM fecha)::integer AS numero_dia
+            FROM generate_series(date_trunc('week', CURRENT_DATE)::date,
+                                 date_trunc('week', CURRENT_DATE)::date + 6,
+                                 interval '1 day') AS fecha
+        )
+        SELECT CASE d.numero_dia
+                   WHEN 1 THEN 'Lun' WHEN 2 THEN 'Mar' WHEN 3 THEN 'Mié'
+                   WHEN 4 THEN 'Jue' WHEN 5 THEN 'Vie' WHEN 6 THEN 'Sáb'
+                   ELSE 'Dom'
+               END,
+               d.numero_dia,
+               COUNT(p.codigo)::bigint
+        FROM dias d
+        LEFT JOIN public.proyecto p ON p.fecha_solicitud = d.fecha
+        GROUP BY d.fecha, d.numero_dia
+        ORDER BY d.fecha;
+    ELSIF UPPER(TRIM(p_vista)) = 'MENSUAL' THEN
+        RETURN QUERY
+        WITH meses AS (
+            SELECT fecha::date, ROW_NUMBER() OVER (ORDER BY fecha)::integer AS numero_mes
+            FROM generate_series(date_trunc('month', CURRENT_DATE)::date - interval '5 months',
+                                 date_trunc('month', CURRENT_DATE)::date,
+                                 interval '1 month') AS fecha
+        )
+        SELECT to_char(m.fecha, 'TMMon'), m.numero_mes, COUNT(p.codigo)::bigint
+        FROM meses m
+        LEFT JOIN public.proyecto p ON date_trunc('month', p.fecha_solicitud) = m.fecha
+        GROUP BY m.fecha, m.numero_mes
+        ORDER BY m.fecha;
+    ELSE
+        RAISE EXCEPTION 'Vista no válida: %. Use SEMANAL o MENSUAL.', p_vista
+            USING ERRCODE = '22023';
+    END IF;
+END;
+$$;
+
+COMMENT ON FUNCTION public.fn_dashboard_distribucion_clientes() IS
+'Cantidad real de clientes agrupada por tipo para el gráfico circular.';
+COMMENT ON FUNCTION public.fn_dashboard_actividad_proyectos(text) IS
+'Solicitudes de proyectos de la semana actual o de los últimos seis meses.';
+
+-- #####################################################################################
 --  PRUEBAS DE VERIFICACIÓN
 -- #####################################################################################
 --  Indicadores
@@ -494,6 +559,8 @@ $$;
 --     SELECT public.fn_kpi_proyectos_atrasados();
 --     SELECT public.fn_kpi_ticket_promedio();
 --     SELECT public.fn_kpi_dias_promedio_ejecucion();
+--     SELECT * FROM public.fn_dashboard_distribucion_clientes();
+--     SELECT * FROM public.fn_dashboard_actividad_proyectos('SEMANAL');
 --
 --  Reportes
 --     SELECT * FROM public.fn_reporte_servicios_mas_solicitados();

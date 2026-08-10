@@ -82,17 +82,15 @@ estructura y datos— y eliminar `create_enums.sql`, `populate_data.sql`,
 que son guiones de migración ya aplicados y absorbidos por el respaldo. Documentar en un
 `README.md` cuál se debe ejecutar.
 
-### P2.2 · Procedimientos duplicados por sobrecarga
+### P2.2 · Procedimientos duplicados por sobrecarga — RESUELTO
 
-Existen dos versiones de varios procedimientos, una con parámetros `varchar` y otra con
-tipos `ENUM`: `insertar_cliente`, `actualizar_cliente`, `insertar_propiedad`,
-`actualizar_propiedad`, `insertar_servicio`, `actualizar_servicio`.
+Se eliminaron las seis firmas antiguas que provocaban ambigüedad en
+`insertar_cliente`, `actualizar_cliente`, `insertar_propiedad`, `actualizar_propiedad`,
+`insertar_servicio` y `actualizar_servicio`.
 
-Los DAO lo resuelven con conversiones explícitas (`?::tipo_cliente_enum`), por lo que hoy
-funciona. Pero cualquier llamada sin la conversión provocará el error
-`function ... is not unique`.
-
-**Solución.** Eliminar las versiones `varchar` y dejar solo las de tipo `ENUM`.
+Se conserva una única firma canónica con parámetros `varchar`, `integer` y `bigint`,
+según corresponda, porque coincide con las llamadas `setString`, `setInt` y `setLong`
+de los DAO. PostgreSQL ya no debe producir `function ... is not unique`.
 
 ---
 

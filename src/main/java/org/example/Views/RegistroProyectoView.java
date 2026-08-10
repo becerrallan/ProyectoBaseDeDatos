@@ -90,23 +90,29 @@ public class RegistroProyectoView extends ScrollPane {
         btnRegistrarTodo.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-padding: 10 20 10 20; -fx-background-radius: 10;");
         btnRegistrarTodo.setOnAction(e -> ejecutarTransaccion());
         btnRegistrarTodo.disableProperty().bind(Bindings.createBooleanBinding(
-                () -> txtCodigo.getText().trim().isEmpty()
+                () -> !UIValidationUtils.identificadorValido(txtCodigo.getText(), 3, 20)
                         || cbPropiedad.getValue() == null
                         || cbDisenadora.getValue() == null
                         || dpFechaSolicitud.getValue() == null
                         || cbEstadoProyecto.getValue() == null
-                        || txtPresupuesto.getText().trim().isEmpty()
+                        || UIValidationUtils.decimalPositivo(txtPresupuesto.getText()) == null
+                        || (!txtCostoFinal.getText().isBlank()
+                            && UIValidationUtils.decimalPositivo(txtCostoFinal.getText()) == null)
+                        || !UIValidationUtils.fechasEnOrden(dpFechaSolicitud.getValue(), dpFechaVisita.getValue(),
+                            dpFechaInicio.getValue(), dpFechaFin.getValue())
                         || cbPrioridad.getValue() == null
                         || tableServicios.getItems().isEmpty()
-                        || txtNumeroFactura.getText().trim().isEmpty()
-                        || txtMontoPago.getText().trim().isEmpty()
+                        || !UIValidationUtils.identificadorValido(txtNumeroFactura.getText(), 3, 20)
+                        || UIValidationUtils.decimalPositivo(txtMontoPago.getText()) == null
                         || cbMetodoPago.getValue() == null
                         || dpFechaPago.getValue() == null
+                        || dpFechaPago.getValue().isAfter(LocalDate.now())
                         || cbTipoPago.getValue() == null
                         || cbEstadoPago.getValue() == null,
                 txtCodigo.textProperty(), cbPropiedad.valueProperty(), cbDisenadora.valueProperty(),
                 dpFechaSolicitud.valueProperty(), cbEstadoProyecto.valueProperty(), txtPresupuesto.textProperty(),
-                cbPrioridad.valueProperty(), tableServicios.getItems(), txtNumeroFactura.textProperty(),
+                txtCostoFinal.textProperty(), dpFechaVisita.valueProperty(), dpFechaInicio.valueProperty(),
+                dpFechaFin.valueProperty(), cbPrioridad.valueProperty(), tableServicios.getItems(), txtNumeroFactura.textProperty(),
                 txtMontoPago.textProperty(), cbMetodoPago.valueProperty(), dpFechaPago.valueProperty(),
                 cbTipoPago.valueProperty(), cbEstadoPago.valueProperty()));
         bottomBox.getChildren().add(btnRegistrarTodo);
@@ -184,7 +190,13 @@ public class RegistroProyectoView extends ScrollPane {
         btnAddServicio = new Button("Añadir a lista");
         btnAddServicio.setStyle("-fx-background-color: #3b82f6; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnAddServicio.setOnAction(e -> agregarServicioATabla());
-        UIValidationUtils.desactivarSiIncompleto(btnAddServicio, cbServicioAdd.valueProperty(),
+        UIValidationUtils.desactivarSiInvalido(btnAddServicio, () ->
+                        cbServicioAdd.getValue() != null
+                        && UIValidationUtils.decimalPositivo(txtCostoServicioAdd.getText()) != null
+                        && dpFechaServicioAdd.getValue() != null
+                        && UIValidationUtils.fechasEnOrden(dpFechaSolicitud.getValue(), dpFechaServicioAdd.getValue(),
+                                dpFechaFin.getValue()),
+                cbServicioAdd.valueProperty(),
                 txtCostoServicioAdd.textProperty(), dpFechaServicioAdd.valueProperty());
 
         addBox.getChildren().addAll(

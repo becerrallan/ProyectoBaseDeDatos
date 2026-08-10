@@ -48,7 +48,7 @@ public class ProveedorDAO {
 
             stmt.setString(1, proveedor.getNit());
             stmt.setString(2, proveedor.getNombre());
-            stmt.setString(3, proveedor.getCategoria() != null ? proveedor.getCategoria().name() : CategoriaProveedor.Muebles.name());
+            stmt.setString(3, proveedor.getCategoria() != null ? proveedor.getCategoria().toString() : CategoriaProveedor.Muebles.toString());
             stmt.setString(4, proveedor.getCiudad());
             stmt.setString(5, proveedor.getTelefono());
             stmt.setString(6, proveedor.getEmail());
@@ -70,7 +70,7 @@ public class ProveedorDAO {
 
             stmt.setString(1, proveedor.getNit());
             stmt.setString(2, proveedor.getNombre());
-            stmt.setString(3, proveedor.getCategoria() != null ? proveedor.getCategoria().name() : CategoriaProveedor.Muebles.name());
+            stmt.setString(3, proveedor.getCategoria() != null ? proveedor.getCategoria().toString() : CategoriaProveedor.Muebles.toString());
             stmt.setString(4, proveedor.getCiudad());
             stmt.setString(5, proveedor.getTelefono());
             stmt.setString(6, proveedor.getEmail());

@@ -254,7 +254,7 @@ Criterio mixto, según si el negocio ya provee un identificador confiable:
 ## 7. Control de dominios mediante tipos ENUM
 
 Como refuerzo de la normalización, los atributos de dominio cerrado no quedaron como
-`VARCHAR` libre: se declararon **18 tipos `ENUM` en PostgreSQL**. Esto evita la
+`VARCHAR` libre: se declararon **17 tipos `ENUM` en PostgreSQL**. Esto evita la
 inconsistencia clásica de tener `"Pagado"`, `"PAGADO"` y `"pagado"` conviviendo como
 valores distintos del mismo concepto.
 

@@ -9,15 +9,18 @@ import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.example.Controller.ServicioController;
+import org.example.Model.DAO.BusquedaDAO;
 import org.example.Model.DAO.ServicioDAO;
 import org.example.Model.Entity.Servicio;
 import org.example.Model.Entity.enums.CategoriaServicio;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public class ServicioView extends GenericCrudView<Servicio> {
 
     private final ServicioController servicioController;
+    private final BusquedaDAO busquedaDAO = new BusquedaDAO();
 
     private TextField txtIdServicio;
     private TextField txtNombre;
@@ -54,10 +57,8 @@ public class ServicioView extends GenericCrudView<Servicio> {
     }
 
     @Override
-    protected boolean matchItem(Servicio item, String lowerCaseFilter) {
-        if (item.getNombre().toLowerCase().contains(lowerCaseFilter)) return true;
-        if (item.getCategoria() != null && item.getCategoria().name().toLowerCase().contains(lowerCaseFilter)) return true;
-        return false;
+    protected List<Servicio> buscarEnBaseDeDatos(String termino) {
+        return busquedaDAO.buscarServicios(termino);
     }
 
     private void crearDialogoFormulario() {
@@ -102,7 +103,12 @@ public class ServicioView extends GenericCrudView<Servicio> {
         Button btnGuardar = new Button("Guardar");
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarServicio());
-        UIValidationUtils.desactivarSiIncompleto(btnGuardar, txtNombre.textProperty(), cbCategoria.valueProperty(),
+        UIValidationUtils.desactivarSiInvalido(btnGuardar, () ->
+                        UIValidationUtils.textoValido(txtNombre.getText(), 3, 50)
+                        && cbCategoria.getValue() != null
+                        && UIValidationUtils.decimalPositivo(txtPrecioBase.getText()) != null
+                        && UIValidationUtils.enteroEnRango(txtDuracionEstimadaDias.getText(), 1, 365) != null,
+                txtNombre.textProperty(), cbCategoria.valueProperty(),
                 txtPrecioBase.textProperty(), txtDuracionEstimadaDias.textProperty());
 
         btnBox.getChildren().addAll(btnCancelar, btnGuardar);

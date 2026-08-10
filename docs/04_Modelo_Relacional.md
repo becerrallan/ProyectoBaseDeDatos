@@ -1,9 +1,9 @@
 # Modelo Relacional
 
 **Base de datos:** `HomeStaging` — PostgreSQL
-**11 tablas · 11 claves primarias · 9 claves foráneas · 18 tipos ENUM · 10 triggers de auditoría**
+**11 tablas · 11 claves primarias · 9 claves foráneas · 17 tipos ENUM · 13 triggers activos**
 
-> A los 10 triggers de auditoría se suman 9 triggers de regla de negocio, definidos en
+> A los 10 triggers de auditoría se suman 3 triggers de regla de negocio, definidos en
 > `sql/01_triggers_negocio.sql` y documentados en `06_Triggers_y_Funciones.md`.
 
 ---

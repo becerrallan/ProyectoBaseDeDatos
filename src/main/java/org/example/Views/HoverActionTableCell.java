@@ -30,8 +30,9 @@ public class HoverActionTableCell<T> extends TableCell<T, Void> {
         
         editBtn.getChildren().add(editIcon);
         editBtn.setOnMouseClicked(e -> {
-            T item = getTableView().getItems().get(getIndex());
-            if (onEdit != null) onEdit.accept(item);
+            T item = getTableRow() == null ? null : getTableRow().getItem();
+            if (onEdit != null && item != null) onEdit.accept(item);
+            e.consume();
         });
 
         // Delete Button (Red Trash)
@@ -48,25 +49,12 @@ public class HoverActionTableCell<T> extends TableCell<T, Void> {
         
         deleteBtn.getChildren().add(deleteIcon);
         deleteBtn.setOnMouseClicked(e -> {
-            T item = getTableView().getItems().get(getIndex());
-            if (onDelete != null) onDelete.accept(item);
+            T item = getTableRow() == null ? null : getTableRow().getItem();
+            if (onDelete != null && item != null) onDelete.accept(item);
+            e.consume();
         });
 
         pane.getChildren().addAll(editBtn, deleteBtn);
-        
-        // Initially hide the action buttons
-        pane.setVisible(false);
-        
-        // Setup row hover visibility
-        this.tableRowProperty().addListener((obs, oldRow, newRow) -> {
-            if (newRow != null) {
-                newRow.hoverProperty().addListener((o, wasHovered, isHovered) -> {
-                    if (newRow.getItem() != null) {
-                        pane.setVisible(isHovered);
-                    }
-                });
-            }
-        });
     }
 
     @Override
@@ -76,8 +64,7 @@ public class HoverActionTableCell<T> extends TableCell<T, Void> {
             setGraphic(null);
         } else {
             setGraphic(pane);
-            // Check current hover state of the row just in case
-            pane.setVisible(getTableRow().isHover());
+            pane.setVisible(true);
         }
     }
 }

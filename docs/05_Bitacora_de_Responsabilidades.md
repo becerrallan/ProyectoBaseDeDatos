@@ -64,7 +64,7 @@ integrantes.
   primarias (estrategia mixta natural/sustituta) y de las 9 claves foráneas.
 - Escritura del **DDL completo** (`schema.sql`): tablas, secuencias, restricciones
   `PRIMARY KEY`, `FOREIGN KEY`, `NOT NULL`, `DEFAULT` y `CHECK`.
-- Definición de los **18 tipos `ENUM`** para el control de dominios cerrados
+- Definición de los **17 tipos `ENUM`** para el control de dominios cerrados
   (`create_enums.sql`, `alter_tables_enums.sql`).
 - Programación de los **30+ procedimientos almacenados** `insertar_*`, `actualizar_*` y
   `eliminar_*` para las diez tablas de negocio.

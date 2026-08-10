@@ -10,6 +10,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.example.Controller.ArticuloController;
 import org.example.Model.DAO.ArticuloDAO;
+import org.example.Model.DAO.BusquedaDAO;
 import org.example.Model.DAO.ProveedorDAO;
 import org.example.Model.DAO.ProyectoServicioDAO;
 import org.example.Model.Entity.Articulo;
@@ -25,6 +26,7 @@ import java.util.List;
 public class ArticuloView extends GenericCrudView<Articulo> {
 
     private final ArticuloController articuloController;
+    private final BusquedaDAO busquedaDAO = new BusquedaDAO();
     private final ProyectoServicioDAO proyectoServicioDAO;
     private final ProveedorDAO proveedorDAO;
 
@@ -71,11 +73,8 @@ public class ArticuloView extends GenericCrudView<Articulo> {
     }
 
     @Override
-    protected boolean matchItem(Articulo a, String filter) {
-        if (a.getNombre().toLowerCase().contains(filter)) return true;
-        if (a.getCategoria() != null && a.getCategoria().name().toLowerCase().contains(filter)) return true;
-        if (a.getAmbiente() != null && a.getAmbiente().name().toLowerCase().contains(filter)) return true;
-        return false;
+    protected List<Articulo> buscarEnBaseDeDatos(String termino) {
+        return busquedaDAO.buscarArticulos(termino);
     }
 
     private void crearDialogoFormulario() {
@@ -109,6 +108,9 @@ public class ArticuloView extends GenericCrudView<Articulo> {
         UIValidationUtils.ejemplo(txtNombre, "Ej.: Sofía Minimalista 3 Cuerpos");
         UIValidationUtils.ejemplo(txtCantidad, "Ej.: 2");
         UIValidationUtils.ejemplo(txtPrecioUnitario, "Ej.: 450.00");
+        UIValidationUtils.limitarTexto(txtNombre, 100);
+        UIValidationUtils.soloEnteros(txtCantidad, 6);
+        UIValidationUtils.soloDecimales(txtPrecioUnitario, 10, 2);
 
         int row = 0;
         addFormField(grid, "ID Artículo:", txtIdArticulo, row++);
@@ -131,9 +133,15 @@ public class ArticuloView extends GenericCrudView<Articulo> {
         Button btnGuardar = new Button("Guardar");
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarArticulo());
-        UIValidationUtils.desactivarSiIncompleto(btnGuardar, txtNombre.textProperty(), cbCategoria.valueProperty(),
+        UIValidationUtils.desactivarSiInvalido(btnGuardar, () ->
+                        UIValidationUtils.textoValido(txtNombre.getText(), 2, 100)
+                        && UIValidationUtils.enteroEnRango(txtCantidad.getText(), 1, 999_999) != null
+                        && UIValidationUtils.decimalPositivo(txtPrecioUnitario.getText()) != null
+                        && cbCategoria.getValue() != null && cbAmbiente.getValue() != null
+                        && cbEstadoCompra.getValue() != null && cbIdProyectoServicio.getValue() != null,
+                txtNombre.textProperty(), cbCategoria.valueProperty(),
                 cbAmbiente.valueProperty(), txtCantidad.textProperty(), txtPrecioUnitario.textProperty(),
-                cbEstadoCompra.valueProperty(), cbIdProyectoServicio.valueProperty(), cbProveedorNit.valueProperty());
+                cbEstadoCompra.valueProperty(), cbIdProyectoServicio.valueProperty());
 
         btnBox.getChildren().addAll(btnCancelar, btnGuardar);
         grid.add(btnBox, 0, row, 2, 1);

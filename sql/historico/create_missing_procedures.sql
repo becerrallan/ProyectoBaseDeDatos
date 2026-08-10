@@ -95,16 +95,21 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE OR REPLACE PROCEDURE insertar_propiedad(p_direccion character varying, p_ciudad character varying, p_barrio character varying, p_tipo character varying, p_m2 numeric, p_habitaciones smallint, p_banos smallint, p_estrato smallint, p_estado character varying, p_amoblada boolean, p_objetivo character varying, p_valor_estimado numeric, p_cliente_documento character varying) AS $$
+CREATE OR REPLACE PROCEDURE insertar_propiedad(p_direccion character varying, p_ciudad character varying, p_barrio character varying, p_tipo character varying, p_m2 numeric, p_habitaciones integer, p_banos integer, p_estrato integer, p_estado character varying, p_amoblada boolean, p_objetivo character varying, p_valor_estimado bigint, p_cliente_documento character varying) AS $$
 BEGIN
     INSERT INTO propiedad (direccion, ciudad, barrio, tipo, m2, habitaciones, banos, estrato, estado, amoblada, objetivo, valor_estimado, cliente_documento)
-    VALUES (p_direccion, p_ciudad, p_barrio, p_tipo, p_m2, p_habitaciones, p_banos, p_estrato, p_estado, p_amoblada, p_objetivo, p_valor_estimado, p_cliente_documento);
+    VALUES (p_direccion, p_ciudad, p_barrio, p_tipo::public.tipo_propiedad_enum, p_m2, p_habitaciones, p_banos, p_estrato, p_estado::public.estado_propiedad_enum, p_amoblada, p_objetivo::public.objetivo_propiedad_enum, p_valor_estimado, p_cliente_documento);
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE OR REPLACE PROCEDURE actualizar_propiedad(p_id_propiedad integer, p_direccion character varying, p_ciudad character varying, p_barrio character varying, p_tipo character varying, p_m2 numeric, p_habitaciones smallint, p_banos smallint, p_estrato smallint, p_estado character varying, p_amoblada boolean, p_objetivo character varying, p_valor_estimado numeric) AS $$
+CREATE OR REPLACE PROCEDURE actualizar_propiedad(p_id_propiedad integer, p_direccion character varying, p_ciudad character varying, p_barrio character varying, p_tipo character varying, p_m2 numeric, p_habitaciones integer, p_banos integer, p_estrato integer, p_estado character varying, p_amoblada boolean, p_objetivo character varying, p_valor_estimado bigint, p_cliente_documento character varying) AS $$
 BEGIN
-    UPDATE propiedad SET direccion = p_direccion, ciudad = p_ciudad, barrio = p_barrio, tipo = p_tipo, m2 = p_m2, habitaciones = p_habitaciones, banos = p_banos, estrato = p_estrato, estado = p_estado, amoblada = p_amoblada, objetivo = p_objetivo, valor_estimado = p_valor_estimado WHERE id_propiedad = p_id_propiedad;
+    UPDATE propiedad SET direccion = p_direccion, ciudad = p_ciudad, barrio = p_barrio,
+        tipo = p_tipo::public.tipo_propiedad_enum, m2 = p_m2, habitaciones = p_habitaciones,
+        banos = p_banos, estrato = p_estrato, estado = p_estado::public.estado_propiedad_enum,
+        amoblada = p_amoblada, objetivo = p_objetivo::public.objetivo_propiedad_enum,
+        valor_estimado = p_valor_estimado, cliente_documento = p_cliente_documento
+    WHERE id_propiedad = p_id_propiedad;
 END;
 $$ LANGUAGE plpgsql;
 
@@ -203,16 +208,18 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE OR REPLACE PROCEDURE insertar_servicio(p_nombre character varying, p_categoria character varying, p_precio_base numeric, p_duracion_estimada_dias smallint) AS $$
+CREATE OR REPLACE PROCEDURE insertar_servicio(p_nombre character varying, p_categoria character varying, p_precio_base numeric, p_duracion_estimada_dias integer) AS $$
 BEGIN
     INSERT INTO servicio (nombre, categoria, precio_base, duracion_estimada_dias)
-    VALUES (p_nombre, p_categoria, p_precio_base, p_duracion_estimada_dias);
+    VALUES (p_nombre, p_categoria::public.categoria_servicio_enum, p_precio_base, p_duracion_estimada_dias);
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE OR REPLACE PROCEDURE actualizar_servicio(p_id_servicio integer, p_nombre character varying, p_categoria character varying, p_precio_base numeric, p_duracion_estimada_dias smallint) AS $$
+CREATE OR REPLACE PROCEDURE actualizar_servicio(p_id_servicio integer, p_nombre character varying, p_categoria character varying, p_precio_base numeric, p_duracion_estimada_dias integer) AS $$
 BEGIN
-    UPDATE servicio SET nombre = p_nombre, categoria = p_categoria, precio_base = p_precio_base, duracion_estimada_dias = p_duracion_estimada_dias WHERE id_servicio = p_id_servicio;
+    UPDATE servicio SET nombre = p_nombre, categoria = p_categoria::public.categoria_servicio_enum,
+        precio_base = p_precio_base, duracion_estimada_dias = p_duracion_estimada_dias
+    WHERE id_servicio = p_id_servicio;
 END;
 $$ LANGUAGE plpgsql;
 

@@ -9,16 +9,19 @@ import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.example.Controller.ClienteController;
+import org.example.Model.DAO.BusquedaDAO;
 import org.example.Model.DAO.ClienteDAO;
 import org.example.Model.Entity.Cliente;
 import org.example.Model.Entity.enums.TipoCliente;
 import org.example.Model.Entity.enums.TipoDocumento;
 
 import java.time.LocalDate;
+import java.util.List;
 
 public class ClienteView extends GenericCrudView<Cliente> {
 
     private final ClienteController clienteController;
+    private final BusquedaDAO busquedaDAO = new BusquedaDAO();
 
     private TextField txtDocumento;
     private ComboBox<TipoDocumento> cbTipoDocumento;
@@ -32,6 +35,7 @@ public class ClienteView extends GenericCrudView<Cliente> {
     private TextField txtDireccion;
 
     private Stage formStage;
+    private Button btnGuardar;
     private Cliente clienteEnEdicion;
 
     public ClienteView() {
@@ -61,11 +65,8 @@ public class ClienteView extends GenericCrudView<Cliente> {
     }
 
     @Override
-    protected boolean matchItem(Cliente item, String lowerCaseFilter) {
-        if (item.getDocumento().toLowerCase().contains(lowerCaseFilter)) return true;
-        if (item.getNombre().toLowerCase().contains(lowerCaseFilter)) return true;
-        if (item.getApellido().toLowerCase().contains(lowerCaseFilter)) return true;
-        return false;
+    protected List<Cliente> buscarEnBaseDeDatos(String termino) {
+        return busquedaDAO.buscarClientes(termino);
     }
 
     private void crearDialogoFormulario() {
@@ -90,6 +91,7 @@ public class ClienteView extends GenericCrudView<Cliente> {
         txtDireccion = new TextField();
 
         aplicarRestriccionesDeEntrada();
+        cbTipoDocumento.setOnAction(e -> actualizarAyudaDocumento());
         UIValidationUtils.ejemplo(txtDocumento, "Ej.: 0912345678");
         UIValidationUtils.ejemplo(txtNombre, "Ej.: María");
         UIValidationUtils.ejemplo(txtApellido, "Ej.: López");
@@ -121,12 +123,13 @@ public class ClienteView extends GenericCrudView<Cliente> {
         btnCancelar.setStyle("-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-background-radius: 5;");
         btnCancelar.setOnAction(e -> formStage.close());
 
-        Button btnGuardar = new Button("Guardar");
+        btnGuardar = new Button("Guardar cliente");
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarCliente());
-        UIValidationUtils.desactivarSiIncompleto(btnGuardar,
+        UIValidationUtils.desactivarSiInvalido(btnGuardar, this::formularioClienteValido,
                 txtDocumento.textProperty(), cbTipoDocumento.valueProperty(), txtNombre.textProperty(),
-                txtApellido.textProperty(), cbTipoCliente.valueProperty(), cbProvincia.valueProperty(), cbCiudad.valueProperty());
+                txtApellido.textProperty(), cbTipoCliente.valueProperty(), txtTelefono.textProperty(),
+                txtEmail.textProperty(), cbProvincia.valueProperty(), cbCiudad.valueProperty());
 
         btnBox.getChildren().addAll(btnCancelar, btnGuardar);
         grid.add(btnBox, 0, row, 2, 1);
@@ -148,6 +151,9 @@ public class ClienteView extends GenericCrudView<Cliente> {
 
     private void mostrarDialogoFormulario(Cliente cliente) {
         clienteEnEdicion = cliente;
+        boolean editando = cliente != null;
+        formStage.setTitle(editando ? "Editar cliente" : "Nuevo cliente");
+        btnGuardar.setText(editando ? "Actualizar cliente" : "Guardar cliente");
         if (cliente != null) {
             txtDocumento.setEditable(false);
             txtDocumento.setText(cliente.getDocumento());
@@ -163,6 +169,7 @@ public class ClienteView extends GenericCrudView<Cliente> {
             txtDocumento.setEditable(true);
             txtDocumento.clear();
             cbTipoDocumento.getSelectionModel().selectFirst();
+            actualizarAyudaDocumento();
             txtNombre.clear();
             txtApellido.clear();
             cbTipoCliente.getSelectionModel().selectFirst();
@@ -210,12 +217,26 @@ public class ClienteView extends GenericCrudView<Cliente> {
 
     private void guardarCliente() {
         String documento = txtDocumento.getText().trim();
+        String nombre = txtNombre.getText().trim();
+        String apellido = txtApellido.getText().trim();
         String email = txtEmail.getText().trim();
         String telefono = txtTelefono.getText().trim();
 
-        if (documento.length() < 5) {
+        if (!documentoValido(documento, cbTipoDocumento.getValue())) {
             mostrarAlerta(Alert.AlertType.WARNING, "Documento inválido",
-                    "El número de documento debe tener al menos 5 caracteres.");
+                    mensajeDocumentoEsperado(cbTipoDocumento.getValue()));
+            return;
+        }
+
+        if (!UIValidationUtils.nombreValido(nombre) || nombre.length() < 2 || nombre.length() > 50) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Nombre inválido",
+                    "El nombre debe contener únicamente letras y tener entre 2 y 50 caracteres.");
+            return;
+        }
+
+        if (!UIValidationUtils.nombreValido(apellido) || apellido.length() < 2 || apellido.length() > 50) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Apellido inválido",
+                    "El apellido debe contener únicamente letras y tener entre 2 y 50 caracteres.");
             return;
         }
 
@@ -231,7 +252,8 @@ public class ClienteView extends GenericCrudView<Cliente> {
             return;
         }
 
-        boolean docExiste = clienteController.obtenerClientes().stream().anyMatch(c -> c.getDocumento().equals(documento));
+        boolean docExiste = busquedaDAO.buscarClientes(documento).stream()
+                .anyMatch(c -> c.getDocumento().equals(documento));
         if (clienteEnEdicion == null && docExiste) {
             mostrarAlerta(Alert.AlertType.WARNING, "Documento duplicado",
                     "Ya existe un cliente registrado con el documento " + documento + ".");
@@ -241,8 +263,8 @@ public class ClienteView extends GenericCrudView<Cliente> {
         Cliente cliente = new Cliente(
                 documento,
                 cbTipoDocumento.getValue(),
-                txtNombre.getText().trim(),
-                txtApellido.getText().trim(),
+                nombre,
+                apellido,
                 cbTipoCliente.getValue(),
                 txtTelefono.getText().trim(),
                 txtEmail.getText().trim(),
@@ -272,17 +294,55 @@ public class ClienteView extends GenericCrudView<Cliente> {
 
     private void aplicarRestriccionesDeEntrada() {
         txtDocumento.setTextFormatter(new TextFormatter<String>(change ->
-                change.getControlNewText().matches("[A-Za-z0-9-]{0,20}") ? change : null));
+                change.getControlNewText().matches("\\d{0,13}") ? change : null));
         txtTelefono.setTextFormatter(new TextFormatter<String>(change ->
-                change.getControlNewText().matches("[0-9+ -]{0,15}") ? change : null));
+                change.getControlNewText().matches("\\d{0,15}") ? change : null));
         txtNombre.setTextFormatter(new TextFormatter<String>(change ->
-                change.getControlNewText().length() <= 50 ? change : null));
+                change.getControlNewText().length() <= 50
+                        && change.getControlNewText().matches("[\\p{L} .'-]*") ? change : null));
         txtApellido.setTextFormatter(new TextFormatter<String>(change ->
-                change.getControlNewText().length() <= 50 ? change : null));
+                change.getControlNewText().length() <= 50
+                        && change.getControlNewText().matches("[\\p{L} .'-]*") ? change : null));
         txtEmail.setTextFormatter(new TextFormatter<String>(change ->
                 change.getControlNewText().length() <= 100 ? change : null));
         txtDireccion.setTextFormatter(new TextFormatter<String>(change ->
                 change.getControlNewText().length() <= 100 ? change : null));
+    }
+
+    private boolean formularioClienteValido() {
+        String telefono = txtTelefono.getText().trim();
+        String email = txtEmail.getText().trim();
+        return documentoValido(txtDocumento.getText().trim(), cbTipoDocumento.getValue())
+                && UIValidationUtils.nombreValido(txtNombre.getText().trim())
+                && txtNombre.getText().trim().length() >= 2
+                && txtNombre.getText().trim().length() <= 50
+                && UIValidationUtils.nombreValido(txtApellido.getText().trim())
+                && txtApellido.getText().trim().length() >= 2
+                && txtApellido.getText().trim().length() <= 50
+                && cbTipoCliente.getValue() != null
+                && (telefono.isEmpty() || UIValidationUtils.telefonoValido(telefono))
+                && (email.isEmpty() || UIValidationUtils.emailValido(email))
+                && cbProvincia.getValue() != null
+                && cbCiudad.getValue() != null;
+    }
+
+    private boolean documentoValido(String documento, TipoDocumento tipo) {
+        if (tipo == null || documento == null || !documento.matches("\\d{6,13}")) return false;
+        return switch (tipo) {
+            case CÉDULA -> documento.length() == 10;
+            case RUC -> documento.length() == 13;
+            case PASAPORTE -> documento.length() >= 6 && documento.length() <= 13;
+        };
+    }
+
+    private String mensajeDocumentoEsperado(TipoDocumento tipo) {
+        if (tipo == TipoDocumento.CÉDULA) return "La cédula debe contener exactamente 10 dígitos.";
+        if (tipo == TipoDocumento.RUC) return "El RUC debe contener exactamente 13 dígitos.";
+        return "El documento debe contener únicamente entre 6 y 13 dígitos.";
+    }
+
+    private void actualizarAyudaDocumento() {
+        txtDocumento.setPromptText(mensajeDocumentoEsperado(cbTipoDocumento.getValue()));
     }
 
     private void eliminarCliente(Cliente cliente) {

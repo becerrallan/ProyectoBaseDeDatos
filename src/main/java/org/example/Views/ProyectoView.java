@@ -9,6 +9,7 @@ import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.example.Controller.ProyectoController;
+import org.example.Model.DAO.BusquedaDAO;
 import org.example.Model.DAO.DisenadoraDAO;
 import org.example.Model.DAO.PropiedadDAO;
 import org.example.Model.DAO.ProyectoDAO;
@@ -25,6 +26,7 @@ import java.util.List;
 public class ProyectoView extends GenericCrudView<Proyecto> {
 
     private final ProyectoController proyectoController;
+    private final BusquedaDAO busquedaDAO = new BusquedaDAO();
     private final PropiedadDAO propiedadDAO;
     private final DisenadoraDAO disenadoraDAO;
 
@@ -73,12 +75,8 @@ public class ProyectoView extends GenericCrudView<Proyecto> {
     }
 
     @Override
-    protected boolean matchItem(Proyecto p, String filter) {
-        if (p.getCodigo().toLowerCase().contains(filter)) return true;
-        if (p.getEstado() != null && p.getEstado().name().toLowerCase().contains(filter)) return true;
-        if (p.getPrioridad() != null && p.getPrioridad().name().toLowerCase().contains(filter)) return true;
-        if (p.getDisenadoraDocumento() != null && p.getDisenadoraDocumento().toLowerCase().contains(filter)) return true;
-        return false;
+    protected List<Proyecto> buscarEnBaseDeDatos(String termino) {
+        return busquedaDAO.buscarProyectos(termino);
     }
 
     private void crearDialogoFormulario() {
@@ -115,6 +113,10 @@ public class ProyectoView extends GenericCrudView<Proyecto> {
         UIValidationUtils.ejemplo(txtPresupuesto, "Ej.: 3500.00");
         UIValidationUtils.ejemplo(txtCostoFinal, "Ej.: 3200.00 (Opcional)");
         UIValidationUtils.ejemplo(txtObservaciones, "Ej.: Proyecto urgente para venta rápida.");
+        UIValidationUtils.limitarTexto(txtCodigo, 20);
+        UIValidationUtils.soloDecimales(txtPresupuesto, 13, 2);
+        UIValidationUtils.soloDecimales(txtCostoFinal, 13, 2);
+        UIValidationUtils.limitarTexto(txtObservaciones, 500);
 
         int row = 0;
         addFormField(grid, "Código Proyecto *:", txtCodigo, row++);
@@ -140,9 +142,18 @@ public class ProyectoView extends GenericCrudView<Proyecto> {
         Button btnGuardar = new Button("Guardar");
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarProyecto());
-        UIValidationUtils.desactivarSiIncompleto(btnGuardar, txtCodigo.textProperty(), cbIdPropiedad.valueProperty(),
+        UIValidationUtils.desactivarSiInvalido(btnGuardar, () ->
+                        UIValidationUtils.identificadorValido(txtCodigo.getText(), 3, 20)
+                        && cbIdPropiedad.getValue() != null && cbDisenadoraDocumento.getValue() != null
+                        && dpFechaSolicitud.getValue() != null && cbEstado.getValue() != null
+                        && UIValidationUtils.decimalPositivo(txtPresupuesto.getText()) != null
+                        && (txtCostoFinal.getText().isBlank() || UIValidationUtils.decimalPositivo(txtCostoFinal.getText()) != null)
+                        && UIValidationUtils.fechasEnOrden(dpFechaSolicitud.getValue(), dpFechaVisita.getValue(),
+                                dpFechaInicio.getValue(), dpFechaFin.getValue()) && cbPrioridad.getValue() != null,
+                txtCodigo.textProperty(), cbIdPropiedad.valueProperty(),
                 cbDisenadoraDocumento.valueProperty(), dpFechaSolicitud.valueProperty(), cbEstado.valueProperty(),
-                txtPresupuesto.textProperty(), cbPrioridad.valueProperty());
+                txtPresupuesto.textProperty(), txtCostoFinal.textProperty(), dpFechaVisita.valueProperty(),
+                dpFechaInicio.valueProperty(), dpFechaFin.valueProperty(), cbPrioridad.valueProperty());
 
         btnBox.getChildren().addAll(btnCancelar, btnGuardar);
         grid.add(btnBox, 0, row, 2, 1);

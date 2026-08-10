@@ -9,13 +9,17 @@ import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.example.Controller.ProveedorController;
+import org.example.Model.DAO.BusquedaDAO;
 import org.example.Model.DAO.ProveedorDAO;
 import org.example.Model.Entity.Proveedor;
 import org.example.Model.Entity.enums.CategoriaProveedor;
 
+import java.util.List;
+
 public class ProveedorView extends GenericCrudView<Proveedor> {
 
     private final ProveedorController proveedorController;
+    private final BusquedaDAO busquedaDAO = new BusquedaDAO();
 
     private TextField txtNit;
     private TextField txtNombre;
@@ -56,12 +60,8 @@ public class ProveedorView extends GenericCrudView<Proveedor> {
     }
 
     @Override
-    protected boolean matchItem(Proveedor p, String filter) {
-        if (p.getNit().toLowerCase().contains(filter)) return true;
-        if (p.getNombre().toLowerCase().contains(filter)) return true;
-        if (p.getCategoria() != null && p.getCategoria().name().toLowerCase().contains(filter)) return true;
-        if (p.getCiudad().toLowerCase().contains(filter)) return true;
-        return false;
+    protected List<Proveedor> buscarEnBaseDeDatos(String termino) {
+        return busquedaDAO.buscarProveedores(termino);
     }
 
     private void crearDialogoFormulario() {
@@ -103,6 +103,10 @@ public class ProveedorView extends GenericCrudView<Proveedor> {
         UIValidationUtils.ejemplo(txtNombre, "Ej.: Muebles & Decoraciones S.A.");
         UIValidationUtils.ejemplo(txtTelefono, "Ej.: 022345678");
         UIValidationUtils.ejemplo(txtEmail, "Ej.: ventas@proveedor.com");
+        UIValidationUtils.soloEnteros(txtNit, 13);
+        UIValidationUtils.limitarTexto(txtNombre, 100);
+        UIValidationUtils.telefono(txtTelefono);
+        UIValidationUtils.limitarTexto(txtEmail, 100);
 
         int row = 0;
         addFormField(grid, "NIT / RUC *:", txtNit, row++);
@@ -124,7 +128,14 @@ public class ProveedorView extends GenericCrudView<Proveedor> {
         Button btnGuardar = new Button("Guardar");
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarProveedor());
-        UIValidationUtils.desactivarSiIncompleto(btnGuardar, txtNit.textProperty(), txtNombre.textProperty(),
+        UIValidationUtils.desactivarSiInvalido(btnGuardar, () ->
+                        UIValidationUtils.documentoNumericoValido(txtNit.getText(), 10, 13)
+                        && UIValidationUtils.textoValido(txtNombre.getText(), 2, 100)
+                        && cbCategoria.getValue() != null && cbProvincia.getValue() != null && cbCiudad.getValue() != null
+                        && !txtTelefono.getText().isBlank() && UIValidationUtils.telefonoValido(txtTelefono.getText())
+                        && !txtEmail.getText().isBlank() && UIValidationUtils.emailValido(txtEmail.getText())
+                        && cbCalificacion.getValue() != null,
+                txtNit.textProperty(), txtNombre.textProperty(),
                 cbCategoria.valueProperty(), cbProvincia.valueProperty(), cbCiudad.valueProperty(),
                 txtTelefono.textProperty(), txtEmail.textProperty(), cbCalificacion.valueProperty());
 
@@ -208,8 +219,8 @@ public class ProveedorView extends GenericCrudView<Proveedor> {
     }
 
     private void guardarProveedor() {
-        if (!txtNit.getText().trim().matches("[A-Za-z0-9-]{5,20}")) {
-            UIValidationUtils.advertencia("El NIT/RUC debe contener entre 5 y 20 letras, números o guiones."); return;
+        if (!UIValidationUtils.documentoNumericoValido(txtNit.getText().trim(), 10, 13)) {
+            UIValidationUtils.advertencia("El NIT/RUC debe contener entre 10 y 13 dígitos."); return;
         }
         if (!UIValidationUtils.telefonoValido(txtTelefono.getText().trim())) {
             UIValidationUtils.advertencia("El teléfono debe contener entre 7 y 15 dígitos."); return;

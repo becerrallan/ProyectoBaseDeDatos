@@ -6,6 +6,7 @@ import org.example.Model.Entity.enums.EstadoPropiedad;
 import org.example.Model.Entity.enums.ObjetivoPropiedad;
 import org.example.Model.Entity.enums.TipoPropiedad;
 
+import java.math.BigDecimal;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -72,14 +73,14 @@ public class PropiedadDAO {
             stmt.setString(1, propiedad.getDireccion());
             stmt.setString(2, propiedad.getCiudad());
             stmt.setString(3, propiedad.getBarrio());
-            stmt.setString(4, propiedad.getTipo() != null ? propiedad.getTipo().name() : TipoPropiedad.Casa.name());
-            stmt.setDouble(5, propiedad.getM2());
+            stmt.setString(4, propiedad.getTipo() != null ? propiedad.getTipo().toString() : TipoPropiedad.Casa.toString());
+            stmt.setBigDecimal(5, BigDecimal.valueOf(propiedad.getM2()));
             stmt.setInt(6, propiedad.getHabitaciones());
             stmt.setInt(7, propiedad.getBanos());
             stmt.setInt(8, propiedad.getEstrato());
-            stmt.setString(9, propiedad.getEstado() != null ? propiedad.getEstado().name() : EstadoPropiedad.Disponible.name());
+            stmt.setString(9, propiedad.getEstado() != null ? propiedad.getEstado().toString() : EstadoPropiedad.Disponible.toString());
             stmt.setBoolean(10, propiedad.isAmoblada());
-            stmt.setString(11, propiedad.getObjetivo() != null ? propiedad.getObjetivo().name() : ObjetivoPropiedad.Venta.name());
+            stmt.setString(11, propiedad.getObjetivo() != null ? propiedad.getObjetivo().toString() : ObjetivoPropiedad.Venta.toString());
             stmt.setLong(12, propiedad.getValorEstimado());
             stmt.setString(13, propiedad.getClienteDocumento());
 
@@ -102,14 +103,14 @@ public class PropiedadDAO {
             stmt.setString(2, propiedad.getDireccion());
             stmt.setString(3, propiedad.getCiudad());
             stmt.setString(4, propiedad.getBarrio());
-            stmt.setString(5, propiedad.getTipo() != null ? propiedad.getTipo().name() : TipoPropiedad.Casa.name());
-            stmt.setDouble(6, propiedad.getM2());
+            stmt.setString(5, propiedad.getTipo() != null ? propiedad.getTipo().toString() : TipoPropiedad.Casa.toString());
+            stmt.setBigDecimal(6, BigDecimal.valueOf(propiedad.getM2()));
             stmt.setInt(7, propiedad.getHabitaciones());
             stmt.setInt(8, propiedad.getBanos());
             stmt.setInt(9, propiedad.getEstrato());
-            stmt.setString(10, propiedad.getEstado() != null ? propiedad.getEstado().name() : EstadoPropiedad.Disponible.name());
+            stmt.setString(10, propiedad.getEstado() != null ? propiedad.getEstado().toString() : EstadoPropiedad.Disponible.toString());
             stmt.setBoolean(11, propiedad.isAmoblada());
-            stmt.setString(12, propiedad.getObjetivo() != null ? propiedad.getObjetivo().name() : ObjetivoPropiedad.Venta.name());
+            stmt.setString(12, propiedad.getObjetivo() != null ? propiedad.getObjetivo().toString() : ObjetivoPropiedad.Venta.toString());
             stmt.setLong(13, propiedad.getValorEstimado());
             stmt.setString(14, propiedad.getClienteDocumento());
 

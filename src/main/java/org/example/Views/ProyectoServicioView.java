@@ -9,6 +9,7 @@ import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.example.Controller.ProyectoServicioController;
+import org.example.Model.DAO.BusquedaDAO;
 import org.example.Model.DAO.FotografoDAO;
 import org.example.Model.DAO.ProyectoDAO;
 import org.example.Model.DAO.ProyectoServicioDAO;
@@ -26,6 +27,7 @@ import java.util.List;
 public class ProyectoServicioView extends GenericCrudView<ProyectoServicio> {
 
     private final ProyectoServicioController proyectoServicioController;
+    private final BusquedaDAO busquedaDAO = new BusquedaDAO();
     private final ProyectoDAO proyectoDAO;
     private final ServicioDAO servicioDAO;
     private final FotografoDAO fotografoDAO;
@@ -72,10 +74,8 @@ public class ProyectoServicioView extends GenericCrudView<ProyectoServicio> {
     }
 
     @Override
-    protected boolean matchItem(ProyectoServicio ps, String filter) {
-        if (ps.getProyectoCodigo().toLowerCase().contains(filter)) return true;
-        if (ps.getEstado() != null && ps.getEstado().name().toLowerCase().contains(filter)) return true;
-        return false;
+    protected List<ProyectoServicio> buscarEnBaseDeDatos(String termino) {
+        return busquedaDAO.buscarProyectoServicios(termino);
     }
 
     private void crearDialogoFormulario() {
@@ -107,6 +107,7 @@ public class ProyectoServicioView extends GenericCrudView<ProyectoServicio> {
         cargarFotografosEnCombo();
 
         UIValidationUtils.ejemplo(txtCosto, "Ej.: 450.00");
+        UIValidationUtils.soloDecimales(txtCosto, 10, 2);
 
         int row = 0;
         addFormField(grid, "ID Proyecto-Servicio:", txtIdProyectoServicio, row++);
@@ -127,7 +128,11 @@ public class ProyectoServicioView extends GenericCrudView<ProyectoServicio> {
         Button btnGuardar = new Button("Guardar");
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarProyectoServicio());
-        UIValidationUtils.desactivarSiIncompleto(btnGuardar, cbProyectoCodigo.valueProperty(),
+        UIValidationUtils.desactivarSiInvalido(btnGuardar, () ->
+                        cbProyectoCodigo.getValue() != null && cbIdServicio.getValue() != null
+                        && UIValidationUtils.decimalPositivo(txtCosto.getText()) != null
+                        && dpFechaEjecucion.getValue() != null && cbEstado.getValue() != null,
+                cbProyectoCodigo.valueProperty(),
                 cbIdServicio.valueProperty(), txtCosto.textProperty(), dpFechaEjecucion.valueProperty(),
                 cbEstado.valueProperty());
 

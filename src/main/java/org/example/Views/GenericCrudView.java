@@ -1,16 +1,17 @@
 package org.example.Views;
 
+import javafx.animation.PauseTransition;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.collections.transformation.FilteredList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.*;
-import javafx.scene.text.Text;
+import javafx.util.Duration;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 public class GenericCrudView<T> extends StackPane {
@@ -22,10 +23,9 @@ public class GenericCrudView<T> extends StackPane {
     
     protected TableView<T> table;
     protected final ObservableList<T> masterData = FXCollections.observableArrayList();
-    private final FilteredList<T> filteredData = new FilteredList<>(masterData, item -> true);
     private final ObservableList<T> pageData = FXCollections.observableArrayList();
+    private final PauseTransition searchDelay = new PauseTransition(Duration.millis(350));
     protected TextField searchField;
-    protected ComboBox<String> filterCombo;
     protected Label paginationLabel;
     private Button btnPrev;
     private Button btnPage;
@@ -75,23 +75,12 @@ public class GenericCrudView<T> extends StackPane {
         Label lblSearch = new Label("BUSCAR");
         lblSearch.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #9ca3af;");
         searchField = new TextField();
-        searchField.setPromptText("Buscar en registros...");
+        searchField.setPromptText("Buscar mediante PostgreSQL...");
         searchField.getStyleClass().add("search-field");
         searchField.setPrefWidth(400);
         searchBox.getChildren().addAll(lblSearch, searchField);
         
-        VBox filterBox = new VBox(5);
-        Label lblFilter = new Label("FILTRAR POR");
-        lblFilter.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #9ca3af;");
-        filterCombo = new ComboBox<>();
-        filterCombo.getItems().add("Todos");
-        filterCombo.getSelectionModel().selectFirst();
-        filterCombo.setPrefWidth(200);
-        filterCombo.setStyle("-fx-background-color: #ffffff; -fx-border-color: #e5e7eb; -fx-border-radius: 5;");
-        filterBox.getChildren().addAll(lblFilter, filterCombo);
-        
         filtersArea.setLeft(searchBox);
-        filtersArea.setRight(filterBox);
 
         // 3. Table
         table = new TableView<>();
@@ -110,7 +99,9 @@ public class GenericCrudView<T> extends StackPane {
         });
         table.setItems(pageData);
         VBox.setVgrow(table, Priority.ALWAYS);
-        searchField.textProperty().addListener((observable, oldValue, newValue) -> aplicarFiltro(newValue));
+        searchDelay.setOnFinished(event -> ejecutarBusquedaEnPostgreSQL(searchField.getText()));
+        searchField.textProperty().addListener((observable, oldValue, newValue) ->
+                searchDelay.playFromStart());
         
         // 4. Pagination
         BorderPane paginationArea = new BorderPane();
@@ -201,37 +192,50 @@ public class GenericCrudView<T> extends StackPane {
     }
     
     public void setData(ObservableList<T> data) {
+        if (searchField != null && !searchField.getText().isBlank()) {
+            ejecutarBusquedaEnPostgreSQL(searchField.getText());
+            return;
+        }
         masterData.setAll(data == null ? FXCollections.observableArrayList() : data);
-        aplicarFiltro(searchField.getText());
-    }
-
-    private void aplicarFiltro(String text) {
-        String normalized = text == null ? "" : text.trim().toLowerCase();
-        filteredData.setPredicate(item -> normalized.isEmpty()
-                || item.toString().toLowerCase().contains(normalized)
-                || matchItem(item, normalized));
         currentPage = 0;
         actualizarPagina();
     }
-    
-    protected boolean matchItem(T item, String lowerCaseFilter) {
-        return false;
+
+    private void ejecutarBusquedaEnPostgreSQL(String text) {
+        try {
+            List<T> resultados = buscarEnBaseDeDatos(text == null ? "" : text.trim());
+            if (resultados != null) {
+                masterData.setAll(resultados);
+                currentPage = 0;
+                actualizarPagina();
+            }
+        } catch (RuntimeException error) {
+            UIValidationUtils.error(error.getMessage());
+        }
+    }
+
+    /**
+     * Cada módulo sobrescribe este método y llama a su función fn_buscar_*.
+     * Devolver null mantiene los datos actuales y evita cualquier filtrado local.
+     */
+    protected List<T> buscarEnBaseDeDatos(String termino) {
+        return null;
     }
     
     private int calcularTotalPaginas() {
-        return Math.max(1, (int) Math.ceil(filteredData.size() / (double) PAGE_SIZE));
+        return Math.max(1, (int) Math.ceil(masterData.size() / (double) PAGE_SIZE));
     }
 
     private void actualizarPagina() {
         if (paginationLabel == null || btnPrev == null || btnPage == null || btnNext == null) return;
 
-        int totalRegistros = filteredData.size();
+        int totalRegistros = masterData.size();
         int totalPaginas = calcularTotalPaginas();
         currentPage = Math.max(0, Math.min(currentPage, totalPaginas - 1));
 
         int desde = Math.min(currentPage * PAGE_SIZE, totalRegistros);
         int hasta = Math.min(desde + PAGE_SIZE, totalRegistros);
-        pageData.setAll(filteredData.subList(desde, hasta));
+        pageData.setAll(masterData.subList(desde, hasta));
 
         if (totalRegistros == 0) {
             paginationLabel.setText("Mostrando 0 registros");

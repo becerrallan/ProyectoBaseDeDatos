@@ -4,6 +4,7 @@ import org.example.Conexion.ConexionDB;
 import org.example.Model.Entity.Disenadora;
 import org.example.Model.Entity.enums.EspecialidadDisenadora;
 
+import java.math.BigDecimal;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -56,11 +57,11 @@ public class DisenadoraDAO {
             stmt.setString(1, d.getDocumento());
             stmt.setString(2, d.getNombre());
             stmt.setString(3, d.getApellido());
-            stmt.setString(4, d.getEspecialidad() != null ? d.getEspecialidad().name() : EspecialidadDisenadora.Minimalista.name());
+            stmt.setString(4, d.getEspecialidad() != null ? d.getEspecialidad().toString() : EspecialidadDisenadora.Minimalista.toString());
             stmt.setString(5, d.getTelefono());
             stmt.setString(6, d.getEmail());
             stmt.setDate(7, d.getFechaIngreso() != null ? Date.valueOf(d.getFechaIngreso()) : new Date(System.currentTimeMillis()));
-            stmt.setInt(8, d.getTarifaHora());
+            stmt.setBigDecimal(8, BigDecimal.valueOf(d.getTarifaHora()));
 
             stmt.execute();
             return true;
@@ -79,11 +80,11 @@ public class DisenadoraDAO {
             stmt.setString(1, d.getDocumento());
             stmt.setString(2, d.getNombre());
             stmt.setString(3, d.getApellido());
-            stmt.setString(4, d.getEspecialidad() != null ? d.getEspecialidad().name() : EspecialidadDisenadora.Minimalista.name());
+            stmt.setString(4, d.getEspecialidad() != null ? d.getEspecialidad().toString() : EspecialidadDisenadora.Minimalista.toString());
             stmt.setString(5, d.getTelefono());
             stmt.setString(6, d.getEmail());
             stmt.setDate(7, d.getFechaIngreso() != null ? Date.valueOf(d.getFechaIngreso()) : new Date(System.currentTimeMillis()));
-            stmt.setInt(8, d.getTarifaHora());
+            stmt.setBigDecimal(8, BigDecimal.valueOf(d.getTarifaHora()));
 
             stmt.execute();
             return true;

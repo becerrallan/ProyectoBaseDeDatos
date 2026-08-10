@@ -37,7 +37,7 @@ psql -U postgres -d HomeStaging -f HomeStaging_Backup_Inserts.sql
 O desde pgAdmin: crear la base `HomeStaging`, abrir el Query Tool sobre ella y ejecutar el
 contenido de `HomeStaging_Backup_Inserts.sql`.
 
-Ese archivo es **autocontenido**: crea el esquema, los 18 tipos `ENUM`, las 11 tablas, los
+Ese archivo es **autocontenido**: crea el esquema, los 17 tipos `ENUM`, las 11 tablas, los
 procedimientos almacenados, las funciones, los 10 triggers de auditoría y carga los datos
 de ejemplo. Empieza con `DROP SCHEMA public CASCADE`, así que se puede volver a ejecutar
 para dejar la base como nueva.
@@ -48,11 +48,12 @@ para dejar la base como nueva.
 psql -U postgres -d HomeStaging -f sql/03_correccion_auditoria.sql
 psql -U postgres -d HomeStaging -f sql/01_triggers_negocio.sql
 psql -U postgres -d HomeStaging -f sql/02_funciones_dashboard.sql
+psql -U postgres -d HomeStaging -f sql/04_funciones_busqueda.sql
+psql -U postgres -d HomeStaging -f sql/05_correcciones_crud.sql
 ```
 
-> Antes de aplicar `01_triggers_negocio.sql`, revisar el bloque **SANEAMIENTO PREVIO** que
-> está al final de ese archivo. Los datos de ejemplo del backup incumplen algunas de las
-> reglas nuevas, y conviene corregirlos primero.
+Los scripts son idempotentes. El primero instala únicamente los tres triggers de negocio
+definitivos; el cuarto crea las búsquedas que consumen los módulos Java.
 
 ### 3. Ejecutar la aplicación
 
@@ -99,9 +100,11 @@ base queda como estaba.
 │   └── Entregable_2_HomeStaging_Normalizado_3FN.xlsx
 │
 ├── sql/
-│   ├── 01_triggers_negocio.sql       9 triggers de regla de negocio
-│   ├── 02_funciones_dashboard.sql    5 indicadores + 7 reportes
+│   ├── 01_triggers_negocio.sql       3 triggers de regla de negocio
+│   ├── 02_funciones_dashboard.sql    5 indicadores + 7 reportes + 2 gráficos
 │   ├── 03_correccion_auditoria.sql   Corrección del formato de la bitácora
+│   ├── 04_funciones_busqueda.sql     10 búsquedas del lado de PostgreSQL
+│   ├── 05_correcciones_crud.sql      Procedimientos CRUD faltantes del respaldo
 │   └── historico/                    Scripts de migración ya aplicados
 │
 ├── HomeStaging_Backup_Inserts.sql    Respaldo completo (estructura + datos)
@@ -122,8 +125,8 @@ base queda como estaba.
 
 ## El modelo
 
-11 tablas · 9 claves foráneas · 18 tipos `ENUM` · 30+ procedimientos almacenados ·
-19 triggers · 1 proceso transaccional.
+11 tablas · 9 claves foráneas · 17 tipos `ENUM` · 30+ procedimientos almacenados ·
+13 triggers (10 de auditoría + 3 de negocio) · 1 proceso transaccional.
 
 ```
 cliente ──< propiedad ──< proyecto ──< proyecto_servicio ──< articulo

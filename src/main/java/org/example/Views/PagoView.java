@@ -9,6 +9,7 @@ import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.example.Controller.PagoController;
+import org.example.Model.DAO.BusquedaDAO;
 import org.example.Model.DAO.PagoDAO;
 import org.example.Model.DAO.ProyectoDAO;
 import org.example.Model.Entity.Pago;
@@ -24,6 +25,7 @@ import java.util.List;
 public class PagoView extends GenericCrudView<Pago> {
 
     private final PagoController pagoController;
+    private final BusquedaDAO busquedaDAO = new BusquedaDAO();
     private final ProyectoDAO proyectoDAO;
 
     private TextField txtNumeroFactura;
@@ -65,12 +67,8 @@ public class PagoView extends GenericCrudView<Pago> {
     }
 
     @Override
-    protected boolean matchItem(Pago p, String filter) {
-        if (p.getNumeroFactura().toLowerCase().contains(filter)) return true;
-        if (p.getProyectoCodigo().toLowerCase().contains(filter)) return true;
-        if (p.getMetodo() != null && p.getMetodo().name().toLowerCase().contains(filter)) return true;
-        if (p.getEstado() != null && p.getEstado().name().toLowerCase().contains(filter)) return true;
-        return false;
+    protected List<Pago> buscarEnBaseDeDatos(String termino) {
+        return busquedaDAO.buscarPagos(termino);
     }
 
     private void crearDialogoFormulario() {
@@ -97,6 +95,8 @@ public class PagoView extends GenericCrudView<Pago> {
 
         UIValidationUtils.ejemplo(txtNumeroFactura, "Ej.: FAC-001");
         UIValidationUtils.ejemplo(txtMonto, "Ej.: 1500.00");
+        UIValidationUtils.limitarTexto(txtNumeroFactura, 20);
+        UIValidationUtils.soloDecimales(txtMonto, 13, 2);
 
         int row = 0;
         addFormField(grid, "Número Factura *:", txtNumeroFactura, row++);
@@ -117,7 +117,12 @@ public class PagoView extends GenericCrudView<Pago> {
         Button btnGuardar = new Button("Guardar");
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarPago());
-        UIValidationUtils.desactivarSiIncompleto(btnGuardar, txtNumeroFactura.textProperty(), cbProyectoCodigo.valueProperty(),
+        UIValidationUtils.desactivarSiInvalido(btnGuardar, () ->
+                        UIValidationUtils.identificadorValido(txtNumeroFactura.getText(), 3, 20)
+                        && UIValidationUtils.decimalPositivo(txtMonto.getText()) != null
+                        && cbProyectoCodigo.getValue() != null && cbMetodo.getValue() != null
+                        && dpFecha.getValue() != null && cbTipo.getValue() != null && cbEstado.getValue() != null,
+                txtNumeroFactura.textProperty(), cbProyectoCodigo.valueProperty(),
                 txtMonto.textProperty(), cbMetodo.valueProperty(), dpFecha.valueProperty(), cbTipo.valueProperty(), cbEstado.valueProperty());
 
         btnBox.getChildren().addAll(btnCancelar, btnGuardar);

@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.Locale;
+import java.util.function.BooleanSupplier;
 
 public final class UIValidationUtils {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -54,10 +55,24 @@ public final class UIValidationUtils {
                 change.getControlNewText().matches("\\d{0,15}") ? change : null));
     }
 
+    public static void soloLetras(TextField field, int maximo) {
+        field.setTextFormatter(new TextFormatter<String>(change -> {
+            String text = change.getControlNewText();
+            return text.length() <= maximo && text.matches("[\\p{L} .'-]*") ? change : null;
+        }));
+    }
+
     @SafeVarargs
     public static void desactivarSiIncompleto(Button button, ObservableValue<?>... values) {
         button.disableProperty().bind(Bindings.createBooleanBinding(
                 () -> Arrays.stream(values).anyMatch(UIValidationUtils::estaVacio), values));
+    }
+
+    @SafeVarargs
+    public static void desactivarSiInvalido(Button button, BooleanSupplier formularioValido,
+                                            ObservableValue<?>... values) {
+        button.disableProperty().bind(Bindings.createBooleanBinding(
+                () -> !formularioValido.getAsBoolean(), values));
     }
 
     private static boolean estaVacio(ObservableValue<?> value) {
@@ -80,6 +95,18 @@ public final class UIValidationUtils {
 
     public static boolean identificadorValido(String value, int minimo, int maximo) {
         return value != null && value.matches("[A-Za-z0-9_-]{" + minimo + "," + maximo + "}");
+    }
+
+    public static boolean documentoNumericoValido(String value, int minimo, int maximo) {
+        return value != null && value.matches("\\d{" + minimo + "," + maximo + "}");
+    }
+
+    public static boolean textoValido(String value, int minimo, int maximo) {
+        return value != null && value.trim().length() >= minimo && value.trim().length() <= maximo;
+    }
+
+    public static boolean urlValida(String value) {
+        return value == null || value.isBlank() || value.matches("(?i)^https?://\\S+$");
     }
 
     public static BigDecimal decimalPositivo(String value) {

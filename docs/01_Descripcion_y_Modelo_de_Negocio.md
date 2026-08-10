@@ -109,16 +109,16 @@ propuestos en `06_Triggers_y_Funciones.md`.
 | R2 | Todo proyecto se ejecuta sobre una propiedad y lo dirige una diseñadora | ✅ FK NOT NULL a `propiedad` y `disenadora` |
 | R3 | Un mismo servicio se cobra distinto según el proyecto | ✅ `proyecto_servicio.costo` separado de `servicio.precio_base` |
 | R4 | Los artículos pertenecen a una ejecución de servicio concreta, no al proyecto en general | ✅ FK `articulo → proyecto_servicio` |
-| R5 | Los estados operativos son valores cerrados | ✅ 18 tipos `ENUM` |
+| R5 | Los estados operativos son valores cerrados | ✅ 17 tipos `ENUM` |
 | R6 | La calificación de un proveedor va de 1 a 5 | ✅ `CHECK (calificacion BETWEEN 1 AND 5)` |
 | R7 | Toda modificación de datos queda auditada | ✅ 10 triggers → `control_cambio` |
 | R8 | El cliente no puede pagar más de lo que vale su proyecto | ⚙️ Trigger `trg_validar_pago_proyecto` |
 | R9 | El costo final del proyecto es la suma real de servicios y artículos | ⚙️ Trigger `trg_recalcular_costo_proyecto` |
 | R10 | El cronograma debe ser coherente (solicitud ≤ visita ≤ inicio ≤ fin) | ⚙️ Trigger `trg_validar_fechas_proyecto` |
-| R11 | Solo un servicio de fotografía admite fotógrafo asignado | ⚙️ Trigger `trg_validar_fotografo_servicio` |
-| R12 | La propiedad refleja si está siendo intervenida | ⚙️ Trigger `trg_sincronizar_estado_propiedad` |
-| R13 | Un artículo comprado o alquilado debe tener proveedor (trazabilidad) | ⚙️ Trigger `trg_validar_articulo` |
-| R14 | Un proyecto cerrado no se modifica (cierre contable) | ⚙️ Trigger `trg_bloquear_proyecto_cerrado` |
+| R11 | Solo un servicio de fotografía admite fotógrafo asignado | 📝 Alternativa documentada, no activa |
+| R12 | La propiedad refleja si está siendo intervenida | 📝 Alternativa documentada, no activa |
+| R13 | Un artículo comprado o alquilado debe tener proveedor (trazabilidad) | 📝 Alternativa documentada, no activa |
+| R14 | Un proyecto cerrado no se modifica (cierre contable) | 📝 Alternativa documentada, no activa |
 
 ---
 

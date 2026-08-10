@@ -9,14 +9,17 @@ import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.example.Controller.FotografoController;
+import org.example.Model.DAO.BusquedaDAO;
 import org.example.Model.DAO.FotografoDAO;
 import org.example.Model.Entity.Fotografo;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public class FotografoView extends GenericCrudView<Fotografo> {
 
     private final FotografoController fotografoController;
+    private final BusquedaDAO busquedaDAO = new BusquedaDAO();
 
     private TextField txtDocumento;
     private TextField txtNombre;
@@ -55,11 +58,8 @@ public class FotografoView extends GenericCrudView<Fotografo> {
     }
 
     @Override
-    protected boolean matchItem(Fotografo item, String lowerCaseFilter) {
-        if (item.getDocumento().toLowerCase().contains(lowerCaseFilter)) return true;
-        if (item.getNombre().toLowerCase().contains(lowerCaseFilter)) return true;
-        if (item.getEmail().toLowerCase().contains(lowerCaseFilter)) return true;
-        return false;
+    protected List<Fotografo> buscarEnBaseDeDatos(String termino) {
+        return busquedaDAO.buscarFotografos(termino);
     }
 
     private void crearDialogoFormulario() {
@@ -86,8 +86,8 @@ public class FotografoView extends GenericCrudView<Fotografo> {
         UIValidationUtils.ejemplo(txtEmail, "Ej.: foto@correo.com");
         UIValidationUtils.ejemplo(txtTarifaSesion, "Ej.: 150,00");
         UIValidationUtils.ejemplo(txtPortafolioUrl, "Ej.: https://portafolio.com");
-        UIValidationUtils.limitarTexto(txtDocumento, 20);
-        UIValidationUtils.limitarTexto(txtNombre, 100);
+        UIValidationUtils.soloEnteros(txtDocumento, 13);
+        UIValidationUtils.soloLetras(txtNombre, 100);
         UIValidationUtils.telefono(txtTelefono);
         UIValidationUtils.limitarTexto(txtEmail, 100);
         UIValidationUtils.soloDecimales(txtTarifaSesion, 10, 2);
@@ -111,8 +111,16 @@ public class FotografoView extends GenericCrudView<Fotografo> {
         Button btnGuardar = new Button("Guardar");
         btnGuardar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnGuardar.setOnAction(e -> guardarFotografo());
-        UIValidationUtils.desactivarSiIncompleto(btnGuardar, txtDocumento.textProperty(),
-                txtNombre.textProperty(), txtTarifaSesion.textProperty());
+        UIValidationUtils.desactivarSiInvalido(btnGuardar, () ->
+                        UIValidationUtils.documentoNumericoValido(txtDocumento.getText(), 6, 13)
+                        && UIValidationUtils.textoValido(txtNombre.getText(), 2, 100)
+                        && UIValidationUtils.nombreValido(txtNombre.getText())
+                        && UIValidationUtils.telefonoValido(txtTelefono.getText())
+                        && UIValidationUtils.emailValido(txtEmail.getText())
+                        && UIValidationUtils.decimalPositivo(txtTarifaSesion.getText()) != null
+                        && UIValidationUtils.urlValida(txtPortafolioUrl.getText()),
+                txtDocumento.textProperty(), txtNombre.textProperty(), txtTelefono.textProperty(),
+                txtEmail.textProperty(), txtTarifaSesion.textProperty(), txtPortafolioUrl.textProperty());
 
         btnBox.getChildren().addAll(btnCancelar, btnGuardar);
         grid.add(btnBox, 0, row, 2, 1);
@@ -168,8 +176,8 @@ public class FotografoView extends GenericCrudView<Fotografo> {
     }
 
     private void guardarFotografo() {
-        if (!UIValidationUtils.identificadorValido(txtDocumento.getText().trim(), 5, 20)) {
-            UIValidationUtils.advertencia("El documento debe tener de 5 a 20 letras, números, guiones o guiones bajos."); return;
+        if (!UIValidationUtils.documentoNumericoValido(txtDocumento.getText().trim(), 6, 13)) {
+            UIValidationUtils.advertencia("El documento debe contener entre 6 y 13 dígitos."); return;
         }
         if (!UIValidationUtils.nombreValido(txtNombre.getText().trim())) {
             UIValidationUtils.advertencia("El nombre solo puede contener letras y separadores habituales."); return;
@@ -179,6 +187,9 @@ public class FotografoView extends GenericCrudView<Fotografo> {
         }
         if (!UIValidationUtils.emailValido(txtEmail.getText().trim())) {
             UIValidationUtils.advertencia("Ingrese un correo electrónico válido."); return;
+        }
+        if (!UIValidationUtils.urlValida(txtPortafolioUrl.getText().trim())) {
+            UIValidationUtils.advertencia("El portafolio debe comenzar con http:// o https://."); return;
         }
         BigDecimal tarifa = UIValidationUtils.decimalPositivo(txtTarifaSesion.getText());
         if (tarifa == null) { UIValidationUtils.advertencia("La tarifa debe ser mayor que cero."); return; }

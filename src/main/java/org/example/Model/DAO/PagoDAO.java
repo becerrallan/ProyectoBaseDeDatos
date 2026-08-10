@@ -66,9 +66,9 @@ public class PagoDAO {
             stmt.setString(1, pago.getNumeroFactura());
             stmt.setString(2, pago.getProyectoCodigo());
             stmt.setBigDecimal(3, pago.getMonto());
-            stmt.setString(4, pago.getMetodo() != null ? pago.getMetodo().name() : MetodoPago.Efectivo.name());
+            stmt.setString(4, valorMetodoPago(pago.getMetodo()));
             stmt.setDate(5, pago.getFecha() != null ? Date.valueOf(pago.getFecha()) : new Date(System.currentTimeMillis()));
-            stmt.setString(6, pago.getTipo() != null ? pago.getTipo().name() : TipoPago.Abono.name());
+            stmt.setString(6, pago.getTipo() != null ? pago.getTipo().toString() : TipoPago.Abono.toString());
             stmt.setString(7, pago.getEstado() != null ? pago.getEstado().name() : EstadoPago.PENDIENTE.name());
 
             stmt.execute();
@@ -88,9 +88,9 @@ public class PagoDAO {
             stmt.setString(1, pago.getNumeroFactura());
             stmt.setString(2, pago.getProyectoCodigo());
             stmt.setBigDecimal(3, pago.getMonto());
-            stmt.setString(4, pago.getMetodo() != null ? pago.getMetodo().name() : MetodoPago.Efectivo.name());
+            stmt.setString(4, valorMetodoPago(pago.getMetodo()));
             stmt.setDate(5, pago.getFecha() != null ? Date.valueOf(pago.getFecha()) : new Date(System.currentTimeMillis()));
-            stmt.setString(6, pago.getTipo() != null ? pago.getTipo().name() : TipoPago.Abono.name());
+            stmt.setString(6, pago.getTipo() != null ? pago.getTipo().toString() : TipoPago.Abono.toString());
             stmt.setString(7, pago.getEstado() != null ? pago.getEstado().name() : EstadoPago.PENDIENTE.name());
 
             stmt.execute();
@@ -115,5 +115,14 @@ public class PagoDAO {
             System.err.println("Error al eliminar pago: " + e.getMessage());
             return false;
         }
+    }
+
+    private String valorMetodoPago(MetodoPago metodo) {
+        if (metodo == null) return "Efectivo";
+        return switch (metodo) {
+            case Tarjeta_Credito -> "Tarjeta Crédito";
+            case Tarjeta_Debito -> "Tarjeta Débito";
+            default -> metodo.toString();
+        };
     }
 }

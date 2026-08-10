@@ -63,8 +63,8 @@ public class ArticuloDAO {
              CallableStatement stmt = conexion.prepareCall(sql)) {
 
             stmt.setString(1, articulo.getNombre());
-            stmt.setString(2, articulo.getCategoria() != null ? articulo.getCategoria().name() : CategoriaArticulo.Mueble.name());
-            stmt.setString(3, articulo.getAmbiente() != null ? articulo.getAmbiente().name() : AmbienteArticulo.Sala.name());
+            stmt.setString(2, articulo.getCategoria() != null ? articulo.getCategoria().toString() : CategoriaArticulo.Mueble.toString());
+            stmt.setString(3, articulo.getAmbiente() != null ? articulo.getAmbiente().toString() : AmbienteArticulo.Sala.toString());
             stmt.setInt(4, articulo.getCantidad());
             stmt.setBigDecimal(5, articulo.getPrecioUnitario());
             stmt.setString(6, articulo.getEstadoCompra() != null ? articulo.getEstadoCompra().name() : EstadoCompraArticulo.PENDIENTE.name());
@@ -87,8 +87,8 @@ public class ArticuloDAO {
 
             stmt.setInt(1, articulo.getIdArticulo());
             stmt.setString(2, articulo.getNombre());
-            stmt.setString(3, articulo.getCategoria() != null ? articulo.getCategoria().name() : CategoriaArticulo.Mueble.name());
-            stmt.setString(4, articulo.getAmbiente() != null ? articulo.getAmbiente().name() : AmbienteArticulo.Sala.name());
+            stmt.setString(3, articulo.getCategoria() != null ? articulo.getCategoria().toString() : CategoriaArticulo.Mueble.toString());
+            stmt.setString(4, articulo.getAmbiente() != null ? articulo.getAmbiente().toString() : AmbienteArticulo.Sala.toString());
             stmt.setInt(5, articulo.getCantidad());
             stmt.setBigDecimal(6, articulo.getPrecioUnitario());
             stmt.setString(7, articulo.getEstadoCompra() != null ? articulo.getEstadoCompra().name() : EstadoCompraArticulo.PENDIENTE.name());

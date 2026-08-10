@@ -86,7 +86,7 @@ public class ClienteDAO {
             stmt.setString(2, cliente.getTipoDocumento() != null ? cliente.getTipoDocumento().name() : TipoDocumento.CÉDULA.name());
             stmt.setString(3, cliente.getNombre());
             stmt.setString(4, cliente.getApellido());
-            stmt.setObject(5, cliente.getTipoCliente() != null ? cliente.getTipoCliente().name() : TipoCliente.Particular.name());
+            stmt.setString(5, cliente.getTipoCliente() != null ? cliente.getTipoCliente().name() : TipoCliente.Particular.name());
             stmt.setString(6, cliente.getTelefono());
             stmt.setString(7, cliente.getEmail());
             stmt.setString(8, cliente.getCiudad());

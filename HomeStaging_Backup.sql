@@ -345,31 +345,6 @@ $$;
 ALTER PROCEDURE public.actualizar_cliente(IN p_documento character varying, IN p_tipo_documento character varying, IN p_nombre character varying, IN p_apellido character varying, IN p_tipo_cliente character varying, IN p_telefono character varying, IN p_email character varying, IN p_ciudad character varying, IN p_direccion character varying, IN p_fecha_registro date) OWNER TO postgres;
 
 --
--- Name: actualizar_cliente(character varying, character varying, character varying, character varying, public.tipo_cliente_enum, character varying, character varying, character varying, character varying, date); Type: PROCEDURE; Schema: public; Owner: postgres
---
-
-CREATE PROCEDURE public.actualizar_cliente(IN p_documento character varying, IN p_tipo_documento character varying, IN p_nombre character varying, IN p_apellido character varying, IN p_tipo_cliente public.tipo_cliente_enum, IN p_telefono character varying, IN p_email character varying, IN p_ciudad character varying, IN p_direccion character varying, IN p_fecha_registro date)
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-    UPDATE cliente
-    SET tipo_documento = p_tipo_documento,
-        nombre         = p_nombre,
-        apellido       = p_apellido,
-        tipo_cliente   = p_tipo_cliente::varchar,
-        telefono       = p_telefono,
-        email          = p_email,
-        ciudad         = p_ciudad,
-        direccion      = p_direccion,
-        fecha_registro = p_fecha_registro
-    WHERE documento = p_documento;
-END;
-$$;
-
-
-ALTER PROCEDURE public.actualizar_cliente(IN p_documento character varying, IN p_tipo_documento character varying, IN p_nombre character varying, IN p_apellido character varying, IN p_tipo_cliente public.tipo_cliente_enum, IN p_telefono character varying, IN p_email character varying, IN p_ciudad character varying, IN p_direccion character varying, IN p_fecha_registro date) OWNER TO postgres;
-
---
 -- Name: actualizar_disenadora(character varying, character varying, character varying, character varying, character varying, character varying, date, numeric); Type: PROCEDURE; Schema: public; Owner: postgres
 --
 
@@ -421,21 +396,6 @@ $$;
 
 
 ALTER PROCEDURE public.actualizar_pago(IN p_numero_factura character varying, IN p_proyecto_codigo character varying, IN p_monto numeric, IN p_metodo character varying, IN p_fecha date, IN p_tipo character varying, IN p_estado character varying) OWNER TO postgres;
-
---
--- Name: actualizar_propiedad(integer, character varying, character varying, character varying, character varying, numeric, smallint, smallint, smallint, character varying, boolean, character varying, numeric); Type: PROCEDURE; Schema: public; Owner: postgres
---
-
-CREATE PROCEDURE public.actualizar_propiedad(IN p_id_propiedad integer, IN p_direccion character varying, IN p_ciudad character varying, IN p_barrio character varying, IN p_tipo character varying, IN p_m2 numeric, IN p_habitaciones smallint, IN p_banos smallint, IN p_estrato smallint, IN p_estado character varying, IN p_amoblada boolean, IN p_objetivo character varying, IN p_valor_estimado numeric)
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-    UPDATE propiedad SET direccion = p_direccion, ciudad = p_ciudad, barrio = p_barrio, tipo = p_tipo, m2 = p_m2, habitaciones = p_habitaciones, banos = p_banos, estrato = p_estrato, estado = p_estado, amoblada = p_amoblada, objetivo = p_objetivo, valor_estimado = p_valor_estimado WHERE id_propiedad = p_id_propiedad;
-END;
-$$;
-
-
-ALTER PROCEDURE public.actualizar_propiedad(IN p_id_propiedad integer, IN p_direccion character varying, IN p_ciudad character varying, IN p_barrio character varying, IN p_tipo character varying, IN p_m2 numeric, IN p_habitaciones smallint, IN p_banos smallint, IN p_estrato smallint, IN p_estado character varying, IN p_amoblada boolean, IN p_objetivo character varying, IN p_valor_estimado numeric) OWNER TO postgres;
 
 --
 -- Name: actualizar_propiedad(integer, character varying, character varying, character varying, character varying, numeric, integer, integer, integer, character varying, boolean, character varying, bigint, character varying); Type: PROCEDURE; Schema: public; Owner: postgres
@@ -516,21 +476,6 @@ $$;
 
 
 ALTER PROCEDURE public.actualizar_proyecto_servicio(IN p_id_proyecto_servicio integer, IN p_proyecto_codigo character varying, IN p_id_servicio integer, IN p_costo numeric, IN p_fecha_ejecucion date, IN p_estado character varying, IN p_fotografo_documento character varying) OWNER TO postgres;
-
---
--- Name: actualizar_servicio(integer, character varying, character varying, numeric, smallint); Type: PROCEDURE; Schema: public; Owner: postgres
---
-
-CREATE PROCEDURE public.actualizar_servicio(IN p_id_servicio integer, IN p_nombre character varying, IN p_categoria character varying, IN p_precio_base numeric, IN p_duracion_estimada_dias smallint)
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-    UPDATE servicio SET nombre = p_nombre, categoria = p_categoria, precio_base = p_precio_base, duracion_estimada_dias = p_duracion_estimada_dias WHERE id_servicio = p_id_servicio;
-END;
-$$;
-
-
-ALTER PROCEDURE public.actualizar_servicio(IN p_id_servicio integer, IN p_nombre character varying, IN p_categoria character varying, IN p_precio_base numeric, IN p_duracion_estimada_dias smallint) OWNER TO postgres;
 
 --
 -- Name: actualizar_servicio(integer, character varying, character varying, numeric, integer); Type: PROCEDURE; Schema: public; Owner: postgres
@@ -919,24 +864,6 @@ $$;
 ALTER PROCEDURE public.insertar_cliente(IN p_documento character varying, IN p_tipo_documento character varying, IN p_nombre character varying, IN p_apellido character varying, IN p_tipo_cliente character varying, IN p_telefono character varying, IN p_email character varying, IN p_ciudad character varying, IN p_direccion character varying, IN p_fecha_registro date) OWNER TO postgres;
 
 --
--- Name: insertar_cliente(character varying, character varying, character varying, character varying, public.tipo_cliente_enum, character varying, character varying, character varying, character varying, date); Type: PROCEDURE; Schema: public; Owner: postgres
---
-
-CREATE PROCEDURE public.insertar_cliente(IN p_documento character varying, IN p_tipo_documento character varying, IN p_nombre character varying, IN p_apellido character varying, IN p_tipo_cliente public.tipo_cliente_enum, IN p_telefono character varying, IN p_email character varying, IN p_ciudad character varying, IN p_direccion character varying, IN p_fecha_registro date)
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-    INSERT INTO cliente (documento, tipo_documento, nombre, apellido,
-                         tipo_cliente, telefono, email, ciudad, direccion, fecha_registro)
-    VALUES (p_documento, p_tipo_documento, p_nombre, p_apellido,
-            p_tipo_cliente::varchar, p_telefono, p_email, p_ciudad, p_direccion, p_fecha_registro);
-END;
-$$;
-
-
-ALTER PROCEDURE public.insertar_cliente(IN p_documento character varying, IN p_tipo_documento character varying, IN p_nombre character varying, IN p_apellido character varying, IN p_tipo_cliente public.tipo_cliente_enum, IN p_telefono character varying, IN p_email character varying, IN p_ciudad character varying, IN p_direccion character varying, IN p_fecha_registro date) OWNER TO postgres;
-
---
 -- Name: insertar_fotografo(character varying, character varying, character varying, character varying, numeric, character varying); Type: PROCEDURE; Schema: public; Owner: postgres
 --
 
@@ -967,22 +894,6 @@ $$;
 
 
 ALTER PROCEDURE public.insertar_pago(IN p_numero_factura character varying, IN p_proyecto_codigo character varying, IN p_monto numeric, IN p_metodo character varying, IN p_fecha date, IN p_tipo character varying, IN p_estado character varying) OWNER TO postgres;
-
---
--- Name: insertar_propiedad(character varying, character varying, character varying, character varying, numeric, smallint, smallint, smallint, character varying, boolean, character varying, numeric, character varying); Type: PROCEDURE; Schema: public; Owner: postgres
---
-
-CREATE PROCEDURE public.insertar_propiedad(IN p_direccion character varying, IN p_ciudad character varying, IN p_barrio character varying, IN p_tipo character varying, IN p_m2 numeric, IN p_habitaciones smallint, IN p_banos smallint, IN p_estrato smallint, IN p_estado character varying, IN p_amoblada boolean, IN p_objetivo character varying, IN p_valor_estimado numeric, IN p_cliente_documento character varying)
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-    INSERT INTO propiedad (direccion, ciudad, barrio, tipo, m2, habitaciones, banos, estrato, estado, amoblada, objetivo, valor_estimado, cliente_documento)
-    VALUES (p_direccion, p_ciudad, p_barrio, p_tipo, p_m2, p_habitaciones, p_banos, p_estrato, p_estado, p_amoblada, p_objetivo, p_valor_estimado, p_cliente_documento);
-END;
-$$;
-
-
-ALTER PROCEDURE public.insertar_propiedad(IN p_direccion character varying, IN p_ciudad character varying, IN p_barrio character varying, IN p_tipo character varying, IN p_m2 numeric, IN p_habitaciones smallint, IN p_banos smallint, IN p_estrato smallint, IN p_estado character varying, IN p_amoblada boolean, IN p_objetivo character varying, IN p_valor_estimado numeric, IN p_cliente_documento character varying) OWNER TO postgres;
 
 --
 -- Name: insertar_propiedad(character varying, character varying, character varying, character varying, numeric, integer, integer, integer, character varying, boolean, character varying, bigint, character varying); Type: PROCEDURE; Schema: public; Owner: postgres
@@ -1047,22 +958,6 @@ $$;
 
 
 ALTER PROCEDURE public.insertar_proyecto_servicio(IN p_proyecto_codigo character varying, IN p_id_servicio integer, IN p_costo numeric, IN p_fecha_ejecucion date, IN p_estado character varying, IN p_fotografo_documento character varying) OWNER TO postgres;
-
---
--- Name: insertar_servicio(character varying, character varying, numeric, smallint); Type: PROCEDURE; Schema: public; Owner: postgres
---
-
-CREATE PROCEDURE public.insertar_servicio(IN p_nombre character varying, IN p_categoria character varying, IN p_precio_base numeric, IN p_duracion_estimada_dias smallint)
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-    INSERT INTO servicio (nombre, categoria, precio_base, duracion_estimada_dias)
-    VALUES (p_nombre, p_categoria, p_precio_base, p_duracion_estimada_dias);
-END;
-$$;
-
-
-ALTER PROCEDURE public.insertar_servicio(IN p_nombre character varying, IN p_categoria character varying, IN p_precio_base numeric, IN p_duracion_estimada_dias smallint) OWNER TO postgres;
 
 --
 -- Name: insertar_servicio(character varying, character varying, numeric, integer); Type: PROCEDURE; Schema: public; Owner: postgres

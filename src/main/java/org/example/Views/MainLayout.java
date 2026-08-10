@@ -4,7 +4,6 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
@@ -58,31 +57,7 @@ public class MainLayout extends BorderPane {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        // Right actions
-        HBox rightActions = new HBox(15);
-        rightActions.setAlignment(Pos.CENTER_RIGHT);
-
-        TextField searchField = new TextField();
-        searchField.setPromptText("🔍 Búsqueda global...");
-        searchField.getStyleClass().add("search-field");
-        searchField.setPrefWidth(250);
-
-        Region vSep = new Region();
-        vSep.setPrefWidth(1);
-        vSep.setPrefHeight(20);
-        vSep.setStyle("-fx-background-color: #e5e7eb;");
-
-        SVGPath notifIcon = new SVGPath();
-        notifIcon.setContent("M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z");
-        notifIcon.setFill(Color.web("#64748b"));
-        
-        SVGPath msgIcon = new SVGPath();
-        msgIcon.setContent("M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z");
-        msgIcon.setFill(Color.web("#64748b"));
-
-        rightActions.getChildren().addAll(searchField, vSep, notifIcon, msgIcon);
-
-        header.getChildren().addAll(headerTitleLabel, spacer, rightActions);
+        header.getChildren().addAll(headerTitleLabel, spacer);
         return header;
     }
 

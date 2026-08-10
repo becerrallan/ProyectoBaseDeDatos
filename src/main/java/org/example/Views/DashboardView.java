@@ -2,12 +2,21 @@ package org.example.Views;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.application.Platform;
+import javafx.scene.Node;
+import javafx.scene.chart.BarChart;
+import javafx.scene.chart.CategoryAxis;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.PieChart;
+import javafx.scene.chart.XYChart;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.SVGPath;
 import org.example.Controller.DashboardController;
+import org.example.Model.DAO.DashboardDAO;
 import org.example.Model.DAO.ProyectoDAO;
 import org.example.Model.Entity.Proyecto;
 
@@ -38,50 +47,41 @@ public class DashboardView extends VBox {
             createMetricCard("M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z", "Proyectos en Progreso", String.valueOf(totalProyectosProgreso), "#fef3c7", "#f59e0b")
         );
 
-        // 2. Sección Central (Gráficos y Visualización)
+        // 2. Gráficos alimentados únicamente por funciones PostgreSQL
         HBox middleSection = new HBox(20);
         
-        // Gráfico de Donut Decorativo
         VBox chart1 = new VBox(15);
         chart1.getStyleClass().add("main-card");
-        chart1.setPrefWidth(300);
+        chart1.setPrefWidth(430);
         Label title1 = new Label("Distribución de Clientes");
         title1.setStyle("-fx-font-weight: bold; -fx-font-size: 16px; -fx-text-fill: #1f2937;");
-        
-        Circle donut = new Circle(70, Color.TRANSPARENT);
-        donut.setStroke(Color.web("#3b82f6"));
-        donut.setStrokeWidth(20);
-        donut.getStrokeDashArray().addAll(60d, 10d, 30d, 10d);
-        
-        StackPane donutWrapper = new StackPane(donut);
-        donutWrapper.setPadding(new Insets(20));
-        chart1.getChildren().addAll(title1, donutWrapper);
-        
-        // Gráfico de Barras Decorativo
+
+        Node clientesChart = crearGraficoClientes();
+        chart1.getChildren().addAll(title1, clientesChart);
+
         VBox chart2 = new VBox(15);
         chart2.getStyleClass().add("main-card");
         HBox.setHgrow(chart2, Priority.ALWAYS);
         BorderPane header2 = new BorderPane();
-        Label lbl2 = new Label("Actividad de Proyectos (Semana)");
+        Label lbl2 = new Label("Actividad de Proyectos (Semana actual)");
         lbl2.setStyle("-fx-font-weight: bold; -fx-font-size: 16px; -fx-text-fill: #1f2937;");
-        Label lblView = new Label("Vista: Semanal ▾");
-        lblView.setStyle("-fx-text-fill: #6b7280; -fx-font-size: 12px;");
+        ComboBox<String> vista = new ComboBox<>();
+        vista.getItems().addAll("Semanal", "Mensual");
+        vista.setValue("Semanal");
+        vista.setPrefWidth(115);
         header2.setLeft(lbl2);
-        header2.setRight(lblView);
-        
-        HBox bars = new HBox(15);
-        bars.setAlignment(Pos.BOTTOM_CENTER);
-        bars.setPrefHeight(150);
-        bars.getChildren().addAll(
-            createBar("Lun", 30),
-            createBar("Mar", 80),
-            createBar("Mié", 50),
-            createBar("Jue", 120),
-            createBar("Vie", 70),
-            createBar("Sáb", 40),
-            createBar("Dom", 60)
-        );
-        chart2.getChildren().addAll(header2, bars);
+        header2.setRight(vista);
+
+        StackPane actividadWrapper = new StackPane();
+        VBox.setVgrow(actividadWrapper, Priority.ALWAYS);
+        cargarGraficoActividad(actividadWrapper, "SEMANAL");
+        vista.setOnAction(event -> {
+            boolean semanal = "Semanal".equals(vista.getValue());
+            lbl2.setText(semanal ? "Actividad de Proyectos (Semana actual)"
+                    : "Actividad de Proyectos (Últimos 6 meses)");
+            cargarGraficoActividad(actividadWrapper, semanal ? "SEMANAL" : "MENSUAL");
+        });
+        chart2.getChildren().addAll(header2, actividadWrapper);
 
         middleSection.getChildren().addAll(chart1, chart2);
 
@@ -164,17 +164,105 @@ public class DashboardView extends VBox {
         return card;
     }
     
-    private VBox createBar(String label, int height) {
-        VBox col = new VBox(5);
-        col.setAlignment(Pos.BOTTOM_CENTER);
-        Region bar = new Region();
-        bar.setPrefWidth(30);
-        bar.setPrefHeight(height);
-        bar.setStyle("-fx-background-color: #3b82f6; -fx-background-radius: 4 4 0 0;");
-        Label lbl = new Label(label);
-        lbl.setStyle("-fx-font-size: 11px; -fx-text-fill: #6b7280;");
-        col.getChildren().addAll(bar, lbl);
-        return col;
+    private Node crearGraficoClientes() {
+        String[] colores = {"#173b82", "#1677f2", "#4f86ed", "#9eb0d2", "#cbd2dc", "#071f4d"};
+        List<DashboardDAO.DistribucionCliente> distribucion = dashboardController.obtenerDistribucionClientes();
+
+        PieChart chart = new PieChart();
+        chart.setLabelsVisible(false);
+        chart.setLegendVisible(false);
+        chart.setAnimated(false);
+        chart.setStartAngle(0);
+        chart.setClockwise(true);
+        chart.setPrefSize(250, 250);
+        chart.setMinSize(250, 250);
+        chart.setMaxSize(250, 250);
+
+        Pane etiquetas = new Pane();
+        etiquetas.setMouseTransparent(true);
+        etiquetas.setPrefSize(250, 250);
+        etiquetas.setMinSize(250, 250);
+        etiquetas.setMaxSize(250, 250);
+
+        VBox leyenda = new VBox(12);
+        leyenda.setAlignment(Pos.CENTER_LEFT);
+        leyenda.setMinWidth(125);
+
+        for (int i = 0; i < distribucion.size(); i++) {
+            DashboardDAO.DistribucionCliente item = distribucion.get(i);
+            String color = colores[i % colores.length];
+            PieChart.Data dato = new PieChart.Data(item.tipo(), item.cantidad());
+            final String estilo = "-fx-pie-color: " + color + ";";
+            dato.nodeProperty().addListener((observable, anterior, nodo) -> {
+                if (nodo != null) nodo.setStyle(estilo);
+            });
+            chart.getData().add(dato);
+
+            Circle marca = new Circle(6, Color.web(color));
+            Label tipo = new Label(item.tipo());
+            tipo.setStyle("-fx-text-fill: #374151; -fx-font-size: 12px;");
+            HBox fila = new HBox(8, marca, tipo);
+            fila.setAlignment(Pos.CENTER_LEFT);
+            leyenda.getChildren().add(fila);
+        }
+
+        StackPane grafico = new StackPane(chart, etiquetas);
+        grafico.setPrefSize(250, 250);
+        grafico.setMinSize(250, 250);
+        grafico.setMaxSize(250, 250);
+
+        Runnable ubicarCantidades = () -> {
+            etiquetas.getChildren().clear();
+            double total = distribucion.stream().mapToDouble(DashboardDAO.DistribucionCliente::cantidad).sum();
+            if (total <= 0) return;
+            double angulo = 0;
+            double centroX = etiquetas.getWidth() / 2;
+            double centroY = etiquetas.getHeight() / 2;
+            double radioTexto = Math.min(etiquetas.getWidth(), etiquetas.getHeight()) * 0.27;
+            for (DashboardDAO.DistribucionCliente item : distribucion) {
+                double apertura = 360 * item.cantidad() / total;
+                double medio = Math.toRadians(angulo + apertura / 2);
+                Label cantidad = new Label(String.valueOf(item.cantidad()));
+                cantidad.setStyle("-fx-text-fill: white; -fx-font-size: 15px; -fx-font-weight: bold;"
+                        + " -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 2, 0, 0, 1);");
+                cantidad.applyCss();
+                cantidad.autosize();
+                cantidad.relocate(
+                        centroX + Math.cos(medio) * radioTexto - cantidad.getWidth() / 2,
+                        centroY + Math.sin(medio) * radioTexto - cantidad.getHeight() / 2);
+                etiquetas.getChildren().add(cantidad);
+                angulo += apertura;
+            }
+        };
+        etiquetas.widthProperty().addListener((obs, oldValue, newValue) -> Platform.runLater(ubicarCantidades));
+        etiquetas.heightProperty().addListener((obs, oldValue, newValue) -> Platform.runLater(ubicarCantidades));
+        Platform.runLater(ubicarCantidades);
+
+        HBox contenido = new HBox(15, grafico, leyenda);
+        contenido.setAlignment(Pos.CENTER_LEFT);
+        return contenido;
+    }
+
+    private void cargarGraficoActividad(StackPane wrapper, String vista) {
+        CategoryAxis ejeX = new CategoryAxis();
+        NumberAxis ejeY = new NumberAxis();
+        ejeY.setLabel("Proyectos solicitados");
+        ejeY.setForceZeroInRange(true);
+        ejeY.setMinorTickVisible(false);
+
+        BarChart<String, Number> chart = new BarChart<>(ejeX, ejeY);
+        chart.setLegendVisible(false);
+        chart.setAnimated(false);
+        chart.setCategoryGap(18);
+        chart.setBarGap(4);
+        chart.setPrefHeight(260);
+
+        XYChart.Series<String, Number> serie = new XYChart.Series<>();
+        List<DashboardDAO.ActividadProyecto> actividad = dashboardController.obtenerActividadProyectos(vista);
+        actividad.stream().sorted(java.util.Comparator.comparingInt(DashboardDAO.ActividadProyecto::orden))
+                .forEach(item -> serie.getData().add(new XYChart.Data<>(item.etiqueta(), item.cantidad())));
+        chart.getData().add(serie);
+        wrapper.getChildren().setAll(chart);
     }
     
     private Label createColHeader(String text, int width) {

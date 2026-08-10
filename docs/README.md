@@ -13,7 +13,7 @@ Los documentos que el enunciado pide **en formato PDF**:
 | [`pdf/Entregable_3_Modelo_Relacional.pdf`](pdf/Entregable_3_Modelo_Relacional.pdf) | **3** | Esquema relacional, diagrama entidad-relación, cardinalidades, integridad referencial y proceso transaccional |
 | [`pdf/Entregable_6_Bitacora_de_Responsabilidades.pdf`](pdf/Entregable_6_Bitacora_de_Responsabilidades.pdf) | **6** | Responsabilidades por integrante, cronología y metodología de trabajo |
 | [`pdf/Entregable_7_Documentacion_del_Proyecto.pdf`](pdf/Entregable_7_Documentacion_del_Proyecto.pdf) | **7** | a) descripción del modelo · b) normalización · c) diccionario de datos · d) capturas |
-| [`pdf/Anexo_Triggers_y_Funciones.pdf`](pdf/Anexo_Triggers_y_Funciones.pdf) | *anexo* | Diagnóstico de los triggers existentes y diseño de los nuevos |
+| [`pdf/Anexo_Triggers_y_Funciones.pdf`](pdf/Anexo_Triggers_y_Funciones.pdf) | *anexo* | Implementación final de triggers, funciones, búsquedas y cursor |
 
 > **Pendiente:** la sección *d) Capturas de la aplicación* del entregable 7 está marcada
 > en el propio PDF y hay que completarla antes de la entrega final. Ver más abajo cómo
@@ -51,8 +51,7 @@ equivalente.
 
 ## Cómo regenerar los PDF
 
-Hacen falta **pandoc** y **Microsoft Edge**, ambos ya presentes en un Windows con pandoc
-instalado. La conversión es `Markdown → HTML → PDF`:
+La conversión recomendada es `Markdown → HTML → PDF` con **pandoc** y **Microsoft Edge**:
 
 ```bash
 pandoc 04_Modelo_Relacional.md -f gfm -t html5 --standalone \
