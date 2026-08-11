@@ -4,6 +4,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
@@ -38,7 +39,17 @@ public class MainLayout extends BorderPane {
         // Content Area
         contentArea = new StackPane();
         contentArea.setPadding(new Insets(25));
-        centerArea.setCenter(contentArea);
+
+        // El contenido va dentro de un ScrollPane para que ninguna vista quede recortada
+        // cuando la ventana es mas pequena que el modulo que se esta mostrando.
+        // fitToWidth y fitToHeight hacen que la vista ocupe todo el espacio disponible
+        // cuando sobra, y que aparezca la barra de desplazamiento solo cuando falta.
+        ScrollPane contentScroll = new ScrollPane(contentArea);
+        contentScroll.setFitToWidth(true);
+        contentScroll.setFitToHeight(true);
+        contentScroll.setPannable(true);
+        contentScroll.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
+        centerArea.setCenter(contentScroll);
 
         this.setCenter(centerArea);
 
