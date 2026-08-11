@@ -6,10 +6,10 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,11 +24,16 @@ import java.util.function.Consumer;
  * ejecuta dentro de una sola transaccion: si un solo registro falla, no queda nada a
  * medias en la base.
  *
- * Nota de diseño: a diferencia del resto de los DAO, aqui se usan sentencias INSERT
- * directas y no los procedimientos almacenados insertar_*. El motivo es que esos
- * procedimientos generan los identificadores automaticamente, y en una carga masiva hay
- * que conservar los ID que vienen en los archivos para que las claves foraneas entre
- * tablas sigan resolviendo. Al terminar se reajustan las secuencias.
+ * Reparto de responsabilidades: esta clase se encarga unicamente de leer los archivos,
+ * recorrer sus filas y llamar al procedimiento correspondiente. La conversion de tipos,
+ * el manejo de nulos, la logica de insertar o actualizar, el vaciado de las tablas y el
+ * reajuste de las secuencias viven en la base de datos, en el script
+ * sql/05_procedimientos_importacion.sql.
+ *
+ * Se usan procedimientos propios (importar_*) y no los de alta habituales (insertar_*)
+ * porque estos ultimos generan los identificadores automaticamente, y en una carga masiva
+ * hay que conservar los que vienen en los archivos para que las claves foraneas entre
+ * tablas sigan resolviendo.
  */
 public class ImportacionDAO {
 
@@ -52,111 +57,18 @@ public class ImportacionDAO {
         }
     }
 
-    /**
-     * El orden de este arreglo ES el orden de carga. Cada '?' se envia como texto y se
-     * convierte en la propia sentencia con ::tipo, que es la misma tecnica que usan los
-     * demas DAO del proyecto para los tipos ENUM.
-     */
+    
     private static final Tabla[] TABLAS = {
-        new Tabla("01_cliente.csv", "cliente",
-            "INSERT INTO public.cliente (documento, tipo_documento, nombre, apellido, tipo_cliente, " +
-            "telefono, email, ciudad, direccion, fecha_registro) VALUES " +
-            "(?, ?::public.tipo_documento_enum, ?, ?, ?::public.tipo_cliente_enum, ?, ?, ?, ?, ?::date) " +
-            "ON CONFLICT (documento) DO UPDATE SET tipo_documento = EXCLUDED.tipo_documento, " +
-            "nombre = EXCLUDED.nombre, apellido = EXCLUDED.apellido, tipo_cliente = EXCLUDED.tipo_cliente, " +
-            "telefono = EXCLUDED.telefono, email = EXCLUDED.email, ciudad = EXCLUDED.ciudad, " +
-            "direccion = EXCLUDED.direccion, fecha_registro = EXCLUDED.fecha_registro"),
-
-        new Tabla("02_propiedad.csv", "propiedad",
-            "INSERT INTO public.propiedad (id_propiedad, direccion, ciudad, barrio, tipo, m2, " +
-            "habitaciones, banos, estrato, estado, amoblada, objetivo, valor_estimado, cliente_documento) VALUES " +
-            "(?::integer, ?, ?, ?, ?::public.tipo_propiedad_enum, ?::numeric, ?::smallint, ?::smallint, " +
-            "?::smallint, ?::public.estado_propiedad_enum, ?::boolean, ?::public.objetivo_propiedad_enum, " +
-            "?::numeric, ?) ON CONFLICT (id_propiedad) DO UPDATE SET direccion = EXCLUDED.direccion, " +
-            "ciudad = EXCLUDED.ciudad, barrio = EXCLUDED.barrio, tipo = EXCLUDED.tipo, m2 = EXCLUDED.m2, " +
-            "habitaciones = EXCLUDED.habitaciones, banos = EXCLUDED.banos, estrato = EXCLUDED.estrato, " +
-            "estado = EXCLUDED.estado, amoblada = EXCLUDED.amoblada, objetivo = EXCLUDED.objetivo, " +
-            "valor_estimado = EXCLUDED.valor_estimado, cliente_documento = EXCLUDED.cliente_documento"),
-
-        new Tabla("03_disenadora.csv", "disenadora",
-            "INSERT INTO public.disenadora (documento, nombre, apellido, especialidad, telefono, email, " +
-            "fecha_ingreso, tarifa_hora) VALUES " +
-            "(?, ?, ?, ?::public.especialidad_disenadora_enum, ?, ?, ?::date, ?::numeric) " +
-            "ON CONFLICT (documento) DO UPDATE SET nombre = EXCLUDED.nombre, apellido = EXCLUDED.apellido, " +
-            "especialidad = EXCLUDED.especialidad, telefono = EXCLUDED.telefono, email = EXCLUDED.email, " +
-            "fecha_ingreso = EXCLUDED.fecha_ingreso, tarifa_hora = EXCLUDED.tarifa_hora"),
-
-        new Tabla("04_fotografo.csv", "fotografo",
-            "INSERT INTO public.fotografo (documento, nombre, telefono, email, tarifa_sesion, portafolio_url) " +
-            "VALUES (?, ?, ?, ?, ?::numeric, ?) ON CONFLICT (documento) DO UPDATE SET " +
-            "nombre = EXCLUDED.nombre, telefono = EXCLUDED.telefono, email = EXCLUDED.email, " +
-            "tarifa_sesion = EXCLUDED.tarifa_sesion, portafolio_url = EXCLUDED.portafolio_url"),
-
-        new Tabla("05_proveedor.csv", "proveedor",
-            "INSERT INTO public.proveedor (nit, nombre, categoria, ciudad, telefono, email, calificacion) " +
-            "VALUES (?, ?, ?::public.categoria_proveedor_enum, ?, ?, ?, ?::smallint) " +
-            "ON CONFLICT (nit) DO UPDATE SET nombre = EXCLUDED.nombre, categoria = EXCLUDED.categoria, " +
-            "ciudad = EXCLUDED.ciudad, telefono = EXCLUDED.telefono, email = EXCLUDED.email, " +
-            "calificacion = EXCLUDED.calificacion"),
-
-        new Tabla("06_servicio.csv", "servicio",
-            "INSERT INTO public.servicio (id_servicio, nombre, categoria, precio_base, duracion_estimada_dias) " +
-            "VALUES (?::integer, ?, ?::public.categoria_servicio_enum, ?::numeric, ?::smallint) " +
-            "ON CONFLICT (id_servicio) DO UPDATE SET nombre = EXCLUDED.nombre, " +
-            "categoria = EXCLUDED.categoria, precio_base = EXCLUDED.precio_base, " +
-            "duracion_estimada_dias = EXCLUDED.duracion_estimada_dias"),
-
-        new Tabla("07_proyecto.csv", "proyecto",
-            "INSERT INTO public.proyecto (codigo, id_propiedad, disenadora_documento, fecha_solicitud, " +
-            "fecha_visita, fecha_inicio, fecha_fin, estado, presupuesto, costo_final, prioridad, observaciones) VALUES " +
-            "(?, ?::integer, ?, ?::date, ?::date, ?::date, ?::date, ?::public.estado_proyecto_enum, " +
-            "?::numeric, ?::numeric, ?::public.prioridad_proyecto_enum, ?) " +
-            "ON CONFLICT (codigo) DO UPDATE SET id_propiedad = EXCLUDED.id_propiedad, " +
-            "disenadora_documento = EXCLUDED.disenadora_documento, fecha_solicitud = EXCLUDED.fecha_solicitud, " +
-            "fecha_visita = EXCLUDED.fecha_visita, fecha_inicio = EXCLUDED.fecha_inicio, " +
-            "fecha_fin = EXCLUDED.fecha_fin, estado = EXCLUDED.estado, presupuesto = EXCLUDED.presupuesto, " +
-            "costo_final = EXCLUDED.costo_final, prioridad = EXCLUDED.prioridad, " +
-            "observaciones = EXCLUDED.observaciones"),
-
-        new Tabla("08_proyecto_servicio.csv", "proyecto_servicio",
-            "INSERT INTO public.proyecto_servicio (id_proyecto_servicio, proyecto_codigo, id_servicio, costo, " +
-            "fecha_ejecucion, estado, fotografo_documento) VALUES " +
-            "(?::integer, ?, ?::integer, ?::numeric, ?::date, ?::public.estado_proyecto_servicio_enum, ?) " +
-            "ON CONFLICT (id_proyecto_servicio) DO UPDATE SET proyecto_codigo = EXCLUDED.proyecto_codigo, " +
-            "id_servicio = EXCLUDED.id_servicio, costo = EXCLUDED.costo, " +
-            "fecha_ejecucion = EXCLUDED.fecha_ejecucion, estado = EXCLUDED.estado, " +
-            "fotografo_documento = EXCLUDED.fotografo_documento"),
-
-        new Tabla("09_articulo.csv", "articulo",
-            "INSERT INTO public.articulo (id_articulo, nombre, categoria, ambiente, cantidad, precio_unitario, " +
-            "estado_compra, id_proyecto_servicio, proveedor_nit) VALUES " +
-            "(?::integer, ?, ?::public.categoria_articulo_enum, ?::public.ambiente_articulo_enum, ?::integer, " +
-            "?::numeric, ?::public.estado_compra_articulo_enum, ?::integer, ?) " +
-            "ON CONFLICT (id_articulo) DO UPDATE SET nombre = EXCLUDED.nombre, categoria = EXCLUDED.categoria, " +
-            "ambiente = EXCLUDED.ambiente, cantidad = EXCLUDED.cantidad, " +
-            "precio_unitario = EXCLUDED.precio_unitario, estado_compra = EXCLUDED.estado_compra, " +
-            "id_proyecto_servicio = EXCLUDED.id_proyecto_servicio, proveedor_nit = EXCLUDED.proveedor_nit"),
-
-        new Tabla("10_pago.csv", "pago",
-            "INSERT INTO public.pago (numero_factura, proyecto_codigo, monto, metodo, fecha, tipo, estado) VALUES " +
-            "(?, ?, ?::numeric, ?::public.metodo_pago_enum, ?::date, ?::public.tipo_pago_enum, " +
-            "?::public.estado_pago_enum) ON CONFLICT (numero_factura) DO UPDATE SET " +
-            "proyecto_codigo = EXCLUDED.proyecto_codigo, monto = EXCLUDED.monto, metodo = EXCLUDED.metodo, " +
-            "fecha = EXCLUDED.fecha, tipo = EXCLUDED.tipo, estado = EXCLUDED.estado")
-    };
-
-    /** Borrado previo: orden inverso al de carga, para no violar las claves foraneas. */
-    private static final String[] ORDEN_BORRADO = {
-        "pago", "articulo", "proyecto_servicio", "proyecto", "servicio",
-        "proveedor", "fotografo", "disenadora", "propiedad", "cliente"
-    };
-
-    /** Tablas con clave primaria autoincremental cuya secuencia hay que reajustar. */
-    private static final String[][] SECUENCIAS = {
-        {"propiedad", "id_propiedad"},
-        {"servicio", "id_servicio"},
-        {"proyecto_servicio", "id_proyecto_servicio"},
-        {"articulo", "id_articulo"}
+        new Tabla("01_cliente.csv",           "cliente",           "CALL public.importar_cliente(?,?,?,?,?,?,?,?,?,?)"),
+        new Tabla("02_propiedad.csv",         "propiedad",         "CALL public.importar_propiedad(?,?,?,?,?,?,?,?,?,?,?,?,?,?)"),
+        new Tabla("03_disenadora.csv",        "disenadora",        "CALL public.importar_disenadora(?,?,?,?,?,?,?,?)"),
+        new Tabla("04_fotografo.csv",         "fotografo",         "CALL public.importar_fotografo(?,?,?,?,?,?)"),
+        new Tabla("05_proveedor.csv",         "proveedor",         "CALL public.importar_proveedor(?,?,?,?,?,?,?)"),
+        new Tabla("06_servicio.csv",          "servicio",          "CALL public.importar_servicio(?,?,?,?,?)"),
+        new Tabla("07_proyecto.csv",          "proyecto",          "CALL public.importar_proyecto(?,?,?,?,?,?,?,?,?,?,?,?)"),
+        new Tabla("08_proyecto_servicio.csv", "proyecto_servicio", "CALL public.importar_proyecto_servicio(?,?,?,?,?,?,?)"),
+        new Tabla("09_articulo.csv",          "articulo",          "CALL public.importar_articulo(?,?,?,?,?,?,?,?,?)"),
+        new Tabla("10_pago.csv",              "pago",              "CALL public.importar_pago(?,?,?,?,?,?,?)")
     };
 
     /**
@@ -188,12 +100,10 @@ public class ImportacionDAO {
 
             if (limpiarAntes) {
                 emitir(log, "Vaciando las tablas de negocio...");
-                try (Statement st = conn.createStatement()) {
-                    for (String tabla : ORDEN_BORRADO) {
-                        int borrados = st.executeUpdate("DELETE FROM public." + tabla);
-                        emitir(log, "   " + tabla + ": " + borrados + " registros eliminados");
-                    }
+                try (CallableStatement cs = conn.prepareCall("CALL public.vaciar_tablas_negocio()")) {
+                    cs.execute();
                 }
+                emitir(log, "   Tablas vaciadas en orden inverso al de las claves foraneas.");
             }
 
             for (Tabla t : TABLAS) {
@@ -238,12 +148,8 @@ public class ImportacionDAO {
             // Las secuencias deben quedar por encima del ultimo ID cargado, o el proximo
             // alta desde la aplicacion chocaria con una clave primaria ya existente.
             emitir(log, "Reajustando las secuencias de las claves autoincrementales...");
-            try (Statement st = conn.createStatement()) {
-                for (String[] s : SECUENCIAS) {
-                    st.execute(
-                        "SELECT setval(pg_get_serial_sequence('public." + s[0] + "', '" + s[1] + "'), " +
-                        "COALESCE((SELECT MAX(" + s[1] + ") FROM public." + s[0] + "), 1))");
-                }
+            try (CallableStatement cs = conn.prepareCall("CALL public.reajustar_secuencias()")) {
+                cs.execute();
             }
 
             conn.commit();               // confirma toda la carga
