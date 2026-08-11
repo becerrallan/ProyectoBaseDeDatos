@@ -26,8 +26,20 @@ public class MainLayout extends BorderPane {
         this.getStyleClass().add("main-layout");
 
         // 1. Sidebar
+        // Los 14 modulos mas la ficha de perfil no caben en pantallas de 768 px de alto,
+        // asi que la barra lateral tambien va dentro de un ScrollPane. Con fitToHeight
+        // ocupa todo el alto cuando sobra espacio, y aparece la barra de desplazamiento
+        // solo cuando falta.
         sidebar = createSidebar();
-        this.setLeft(sidebar);
+        ScrollPane sidebarScroll = new ScrollPane(sidebar);
+        sidebarScroll.setFitToWidth(true);
+        sidebarScroll.setFitToHeight(true);
+        sidebarScroll.setPannable(true);
+        sidebarScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        sidebarScroll.setPrefWidth(250);
+        sidebarScroll.setMinWidth(250);
+        sidebarScroll.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
+        this.setLeft(sidebarScroll);
 
         // 2. Center Area (Header + Content)
         BorderPane centerArea = new BorderPane();

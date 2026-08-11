@@ -234,3 +234,29 @@
 .profile-id {
     -fx-text-fill: #a0a5b1;
 }
+
+/* Contenedores con desplazamiento
+   La barra lateral y el area de contenido van dentro de un ScrollPane para que sus
+   modulos no queden recortados en pantallas pequenas. El ScrollPane no debe pintar
+   fondo propio: el fondo lo aportan la barra lateral y la vista que contiene. */
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-padding: 0;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* Barra de desplazamiento discreta, para que no compita con el contenido */
+.scroll-bar:vertical .thumb,
+.scroll-bar:horizontal .thumb {
+    -fx-background-color: #c3c8d4;
+    -fx-background-radius: 4;
+}
+
+.scroll-bar:vertical .thumb:hover,
+.scroll-bar:horizontal .thumb:hover {
+    -fx-background-color: #98a0b3;
+}
