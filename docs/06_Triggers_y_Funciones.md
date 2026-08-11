@@ -1,7 +1,7 @@
 # Triggers, funciones y cursores — implementación final
 
 Base de datos: `HomeStaging`
-Scripts canónicos: `sql/01_triggers_negocio.sql` · `sql/02_funciones_dashboard.sql` · `sql/03_correccion_auditoria.sql` · `sql/04_funciones_busqueda.sql` · `sql/05_correcciones_crud.sql`
+Scripts canónicos: `sql/01_triggers_negocio.sql` · `sql/02_funciones_dashboard.sql` · `sql/03_correccion_auditoria.sql` · `sql/04_funciones_busqueda.sql` · `sql/05_procedimientos_importacion.sql`
 
 ---
 
@@ -118,7 +118,7 @@ psql -U postgres -d HomeStaging -f sql/03_correccion_auditoria.sql
 psql -U postgres -d HomeStaging -f sql/01_triggers_negocio.sql
 psql -U postgres -d HomeStaging -f sql/02_funciones_dashboard.sql
 psql -U postgres -d HomeStaging -f sql/04_funciones_busqueda.sql
-psql -U postgres -d HomeStaging -f sql/05_correcciones_crud.sql
+psql -U postgres -d HomeStaging -f sql/05_procedimientos_importacion.sql
 ```
 
 ---
