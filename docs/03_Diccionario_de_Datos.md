@@ -1,8 +1,8 @@
 # Diccionario de Datos
 
-**Base de datos:** `HomeStaging` — PostgreSQL
-**Esquema:** `public`
-**Fuente:** `schema.sql` / `HomeStaging_Backup.sql` del repositorio
+Base de datos: `HomeStaging` — PostgreSQL
+Esquema: `public`
+Fuente: `schema.sql` / `HomeStaging_Backup.sql` del repositorio
 
 Convenciones: `PK` clave primaria · `FK` clave foránea · `NN` no nulo ·
 `AI` autoincremental (`serial`)
@@ -16,7 +16,7 @@ propietario del inmueble o una inmobiliaria que lo representa.
 
 | Columna | Tipo | Restricción | Descripción |
 |---|---|---|---|
-| `documento` | `varchar(20)` | **PK**, NN | Cédula, RUC o pasaporte. Identificador natural del cliente. |
+| `documento` | `varchar(20)` | PK, NN | Cédula, RUC o pasaporte. Identificador natural del cliente. |
 | `tipo_documento` | `tipo_documento_enum` | NN | Tipo de identificación: CÉDULA, RUC o PASAPORTE. |
 | `nombre` | `varchar(50)` | NN | Nombres del cliente o razón social. |
 | `apellido` | `varchar(50)` | NN | Apellidos del cliente. |
@@ -35,7 +35,7 @@ Inmueble sobre el cual se ejecuta la intervención. Un cliente puede registrar v
 
 | Columna | Tipo | Restricción | Descripción |
 |---|---|---|---|
-| `id_propiedad` | `integer` | **PK**, AI, NN | Identificador interno del inmueble. |
+| `id_propiedad` | `integer` | PK, AI, NN | Identificador interno del inmueble. |
 | `direccion` | `varchar(100)` | NN | Dirección física del inmueble. |
 | `ciudad` | `varchar(50)` | NN | Ciudad donde se ubica. |
 | `barrio` | `varchar(50)` | | Sector o ciudadela. |
@@ -48,7 +48,7 @@ Inmueble sobre el cual se ejecuta la intervención. Un cliente puede registrar v
 | `amoblada` | `boolean` | | Indica si el inmueble ya cuenta con mobiliario propio. |
 | `objetivo` | `objetivo_propiedad_enum` | | Fin comercial: Venta, Arriendo, Airbnb, Vitrinismo. |
 | `valor_estimado` | `numeric(15,0)` | | Valor comercial estimado del inmueble (USD). |
-| `cliente_documento` | `varchar(20)` | **FK** → `cliente.documento`, NN | Titular del inmueble. |
+| `cliente_documento` | `varchar(20)` | FK → `cliente.documento`, NN | Titular del inmueble. |
 
 ---
 
@@ -58,7 +58,7 @@ Profesional de diseño de interiores responsable de dirigir los proyectos.
 
 | Columna | Tipo | Restricción | Descripción |
 |---|---|---|---|
-| `documento` | `varchar(20)` | **PK**, NN | Cédula de la diseñadora. |
+| `documento` | `varchar(20)` | PK, NN | Cédula de la diseñadora. |
 | `nombre` | `varchar(50)` | NN | Nombres. |
 | `apellido` | `varchar(50)` | NN | Apellidos. |
 | `especialidad` | `especialidad_disenadora_enum` | | Estilo de especialización: Minimalista, Clásico, Moderno, Escandinavo, Industrial, Bohemio, Contemporáneo, Rústico. |
@@ -75,7 +75,7 @@ Recurso externo contratado para la sesión fotográfica del inmueble intervenido
 
 | Columna | Tipo | Restricción | Descripción |
 |---|---|---|---|
-| `documento` | `varchar(20)` | **PK**, NN | Cédula o RUC del fotógrafo. |
+| `documento` | `varchar(20)` | PK, NN | Cédula o RUC del fotógrafo. |
 | `nombre` | `varchar(100)` | NN | Nombre completo o nombre comercial. |
 | `telefono` | `varchar(15)` | | Teléfono de contacto. |
 | `email` | `varchar(100)` | | Correo electrónico. |
@@ -90,7 +90,7 @@ Empresa que suministra los artículos utilizados en la ambientación.
 
 | Columna | Tipo | Restricción | Descripción |
 |---|---|---|---|
-| `nit` | `varchar(20)` | **PK**, NN | Identificador tributario del proveedor (RUC). |
+| `nit` | `varchar(20)` | PK, NN | Identificador tributario del proveedor (RUC). |
 | `nombre` | `varchar(100)` | NN | Razón social. |
 | `categoria` | `categoria_proveedor_enum` | | Muebles, Decoración, Iluminación, Textiles, Electrodomésticos, Ferretería, Otros. |
 | `ciudad` | `varchar(50)` | | Ciudad de operación. |
@@ -106,7 +106,7 @@ Catálogo de servicios que ofrece la empresa, con su precio referencial.
 
 | Columna | Tipo | Restricción | Descripción |
 |---|---|---|---|
-| `id_servicio` | `integer` | **PK**, AI, NN | Identificador del servicio. |
+| `id_servicio` | `integer` | PK, AI, NN | Identificador del servicio. |
 | `nombre` | `varchar(50)` | NN | Nombre comercial del servicio. |
 | `categoria` | `categoria_servicio_enum` | | Diseño Interior, Fotografía, Limpieza, Pintura, Transporte, Jardinería, Plomería, Electricidad. |
 | `precio_base` | `numeric(12,0)` | NN | Precio de catálogo, referencial (USD). |
@@ -123,9 +123,9 @@ Contrato de intervención sobre una propiedad. Es la entidad central del negocio
 
 | Columna | Tipo | Restricción | Descripción |
 |---|---|---|---|
-| `codigo` | `varchar(20)` | **PK**, NN | Código de contrato (formato `PRJ-AAAA-NNN`). |
-| `id_propiedad` | `integer` | **FK** → `propiedad`, NN | Inmueble intervenido. |
-| `disenadora_documento` | `varchar(20)` | **FK** → `disenadora`, NN | Profesional responsable. |
+| `codigo` | `varchar(20)` | PK, NN | Código de contrato (formato `PRJ-AAAA-NNN`). |
+| `id_propiedad` | `integer` | FK → `propiedad`, NN | Inmueble intervenido. |
+| `disenadora_documento` | `varchar(20)` | FK → `disenadora`, NN | Profesional responsable. |
 | `fecha_solicitud` | `date` | | Fecha en que el cliente solicita el servicio. |
 | `fecha_visita` | `date` | | Fecha del diagnóstico en sitio. |
 | `fecha_inicio` | `date` | | Inicio de la ejecución. |
@@ -146,13 +146,13 @@ su costo, fecha y estado propios. Resuelve la relación muchos-a-muchos entre `p
 
 | Columna | Tipo | Restricción | Descripción |
 |---|---|---|---|
-| `id_proyecto_servicio` | `integer` | **PK**, AI, NN | Identificador de la línea de servicio. |
-| `proyecto_codigo` | `varchar(20)` | **FK** → `proyecto`, NN | Proyecto al que pertenece. |
-| `id_servicio` | `integer` | **FK** → `servicio`, NN | Servicio del catálogo aplicado. |
+| `id_proyecto_servicio` | `integer` | PK, AI, NN | Identificador de la línea de servicio. |
+| `proyecto_codigo` | `varchar(20)` | FK → `proyecto`, NN | Proyecto al que pertenece. |
+| `id_servicio` | `integer` | FK → `servicio`, NN | Servicio del catálogo aplicado. |
 | `costo` | `numeric(12,0)` | | Valor realmente cobrado por este servicio en este proyecto (USD). |
 | `fecha_ejecucion` | `date` | | Fecha en que se ejecutó. |
 | `estado` | `estado_proyecto_servicio_enum` | | PENDIENTE, EN_PROGRESO, COMPLETADO, CANCELADO. |
-| `fotografo_documento` | `varchar(20)` | **FK** → `fotografo` | Fotógrafo asignado. Solo aplica a servicios de categoría Fotografía. |
+| `fotografo_documento` | `varchar(20)` | FK → `fotografo` | Fotógrafo asignado. Solo aplica a servicios de categoría Fotografía. |
 
 ---
 
@@ -162,15 +162,15 @@ Pieza de mobiliario o decoración empleada en una ejecución de servicio concret
 
 | Columna | Tipo | Restricción | Descripción |
 |---|---|---|---|
-| `id_articulo` | `integer` | **PK**, AI, NN | Identificador del artículo. |
+| `id_articulo` | `integer` | PK, AI, NN | Identificador del artículo. |
 | `nombre` | `varchar(100)` | NN | Descripción de la pieza. |
 | `categoria` | `categoria_articulo_enum` | | Mueble, Cuadro, Alfombra, Iluminación, Accesorio, Textil, Electrodoméstico. |
 | `ambiente` | `ambiente_articulo_enum` | | Ambiente destino: Sala, Comedor, Cocina, Alcoba Principal, Alcoba Secundaria, Baño, Terraza, Estudio, Jardín. |
 | `cantidad` | `integer` | NN, `DEFAULT 1` | Unidades utilizadas. |
 | `precio_unitario` | `numeric(12,0)` | | Costo por unidad (USD). |
 | `estado_compra` | `estado_compra_articulo_enum` | | PENDIENTE, COMPRADO, ALQUILADO, DEVUELTO. |
-| `id_proyecto_servicio` | `integer` | **FK** → `proyecto_servicio`, NN | Ejecución de servicio a la que pertenece. |
-| `proveedor_nit` | `varchar(20)` | **FK** → `proveedor` | Proveedor que lo suministró. |
+| `id_proyecto_servicio` | `integer` | FK → `proyecto_servicio`, NN | Ejecución de servicio a la que pertenece. |
+| `proveedor_nit` | `varchar(20)` | FK → `proveedor` | Proveedor que lo suministró. |
 
 ---
 
@@ -181,8 +181,8 @@ Abono realizado por el cliente contra un proyecto. Un proyecto admite varios pag
 
 | Columna | Tipo | Restricción | Descripción |
 |---|---|---|---|
-| `numero_factura` | `varchar(20)` | **PK**, NN | Número de factura o comprobante. |
-| `proyecto_codigo` | `varchar(20)` | **FK** → `proyecto`, NN | Proyecto que se está pagando. |
+| `numero_factura` | `varchar(20)` | PK, NN | Número de factura o comprobante. |
+| `proyecto_codigo` | `varchar(20)` | FK → `proyecto`, NN | Proyecto que se está pagando. |
 | `monto` | `numeric(15,0)` | NN | Valor del abono (USD). |
 | `metodo` | `metodo_pago_enum` | | Efectivo, Transferencia, Tarjeta Crédito, Tarjeta Débito, Cheque. |
 | `fecha` | `date` | | Fecha del pago. |
@@ -199,7 +199,7 @@ sobrevivir al borrado de los registros que audita.
 
 | Columna | Tipo | Restricción | Descripción |
 |---|---|---|---|
-| `id_cambio` | `integer` | **PK**, AI, NN | Identificador del evento. |
+| `id_cambio` | `integer` | PK, AI, NN | Identificador del evento. |
 | `usuario` | `varchar(60)` | NN | Usuario de base de datos que ejecutó la operación (`current_user`). |
 | `fecha` | `timestamp` | NN, `DEFAULT now()` | Fecha y hora exactas del evento. |
 | `accion` | `varchar(80)` | NN | Operación realizada: INSERT, UPDATE o DELETE (`TG_OP`). |

@@ -5,7 +5,7 @@ Proyecto final de **Base de Datos I** — Universidad de Especialidades Espírit
 Aplicación de escritorio en Java + JavaFX sobre PostgreSQL, para gestionar el servicio de
 *home staging*: preparar y ambientar inmuebles para acelerar su venta o arriendo.
 
-**Integrantes:** Allan Becerra · Bryan Grogan · Jeremy Llerena · Martin Lema
+Integrantes: Allan Becerra · Bryan Grogan · Jeremy Llerena · Martin Lema
 
 ---
 
@@ -44,16 +44,27 @@ para dejar la base como nueva.
 
 ### 2. Aplicar los objetos adicionales
 
+**Si restauraste el respaldo del punto anterior, este paso no hace falta:** el respaldo ya
+incluye todos estos objetos. Los scripts se conservan por separado para poder aplicarlos
+sobre una base que ya existe, y son idempotentes.
+
 ```bash
-psql -U postgres -d HomeStaging -f sql/03_correccion_auditoria.sql
 psql -U postgres -d HomeStaging -f sql/01_triggers_negocio.sql
 psql -U postgres -d HomeStaging -f sql/02_funciones_dashboard.sql
+psql -U postgres -d HomeStaging -f sql/03_correccion_auditoria.sql
 psql -U postgres -d HomeStaging -f sql/04_funciones_busqueda.sql
-psql -U postgres -d HomeStaging -f sql/05_correcciones_crud.sql
+psql -U postgres -d HomeStaging -f sql/05_procedimientos_importacion.sql
 ```
 
-Los scripts son idempotentes. El primero instala únicamente los tres triggers de negocio
-definitivos; el cuarto crea las búsquedas que consumen los módulos Java.
+Qué instala cada uno:
+
+| Script | Contenido |
+|---|---|
+| `01_triggers_negocio` | Los 3 triggers de regla de negocio y sus funciones |
+| `02_funciones_dashboard` | 14 funciones de indicador y reporte |
+| `03_correccion_auditoria` | Corrige el formato del campo `objeto` de la bitácora |
+| `04_funciones_busqueda` | Las 10 funciones `fn_buscar_*` que usan los módulos, y los procedimientos `insertar_disenadora` / `eliminar_disenadora` |
+| `05_procedimientos_importacion` | Los 12 procedimientos de carga masiva que invoca el módulo Importar Datos |
 
 ### 3. Ejecutar la aplicación
 
@@ -116,10 +127,10 @@ base queda como estaba.
 
 | Archivo | Cuándo usarlo |
 |---|---|
-| `HomeStaging_Backup_Inserts.sql` | **El habitual.** Monta la base completa desde cero. |
+| `HomeStaging_Backup_Inserts.sql` | El habitual. Monta la base completa desde cero. |
 | `HomeStaging_Backup.sql` | Equivalente, con bloques `COPY`. Más rápido en bases grandes. |
 | `schema.sql` | Solo si se quiere la estructura sin ningún dato. |
-| `sql/historico/*` | **No ejecutar.** Migraciones ya absorbidas por el respaldo. Se conservan como historial. |
+| `sql/historico/*` | No ejecutar. Migraciones ya absorbidas por el respaldo. Se conservan como historial. |
 
 ---
 

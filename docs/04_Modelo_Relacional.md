@@ -1,6 +1,6 @@
 # Modelo Relacional
 
-**Base de datos:** `HomeStaging` — PostgreSQL
+Base de datos: `HomeStaging` — PostgreSQL
 **11 tablas · 11 claves primarias · 9 claves foráneas · 17 tipos ENUM · 13 triggers activos**
 
 > A los 10 triggers de auditoría se suman 3 triggers de regla de negocio, definidos en
@@ -210,9 +210,9 @@ erDiagram
 | `disenadora` — `proyecto` | 1:N | Obligatoria | Una diseñadora dirige varios proyectos; todo proyecto tiene una responsable. |
 | `proyecto` — `proyecto_servicio` | 1:N | Obligatoria | Un proyecto se compone de varias líneas de servicio. |
 | `servicio` — `proyecto_servicio` | 1:N | Obligatoria | Un servicio del catálogo se aplica en muchos proyectos. |
-| `fotografo` — `proyecto_servicio` | 1:N | **Opcional** | Solo las líneas de servicio de categoría Fotografía llevan fotógrafo. |
+| `fotografo` — `proyecto_servicio` | 1:N | Opcional | Solo las líneas de servicio de categoría Fotografía llevan fotógrafo. |
 | `proyecto_servicio` — `articulo` | 1:N | Obligatoria | Cada artículo pertenece a una ejecución de servicio concreta. |
-| `proveedor` — `articulo` | 1:N | **Opcional** | Un artículo puede aún no tener proveedor asignado (estado PENDIENTE). |
+| `proveedor` — `articulo` | 1:N | Opcional | Un artículo puede aún no tener proveedor asignado (estado PENDIENTE). |
 | `proyecto` — `pago` | 1:N | Obligatoria | Un proyecto admite anticipo, abonos parciales y saldo. |
 
 ### Relación muchos a muchos resuelta
@@ -261,12 +261,12 @@ El modelo no se limita al DDL. La lógica de acceso vive en el motor:
 
 | Tipo de objeto | Cantidad | Propósito |
 |---|---|---|
-| **Procedimientos almacenados** | 30+ | `insertar_*`, `actualizar_*`, `eliminar_*` para las 10 tablas. La aplicación no ejecuta `INSERT`/`UPDATE`/`DELETE` sueltos: invoca `CALL`. |
-| **Funciones de listado** | 10 | `listar_*` con `RETURNS TABLE`, una por tabla de negocio. |
-| **Funciones de indicador** | 3 | `contar_clientes()`, `contar_propiedades()`, `contar_proyectos_en_progreso()` — alimentan las tarjetas del dashboard. |
-| **Funciones de reporte** | 5 | `fn_reporte_balance_proyectos()`, `fn_reporte_clientes_propiedades()`, `fn_reporte_inventario_articulos()`, `fn_reporte_rendimiento_disenadoras()`, `fn_reporte_control_cambios()`. |
-| **Función de trigger** | 1 | `registrar_cambio()` — auditoría. |
-| **Triggers** | 10 | Uno por tabla de negocio, `AFTER INSERT OR UPDATE OR DELETE FOR EACH ROW`. |
+| Procedimientos almacenados | 30+ | `insertar_*`, `actualizar_*`, `eliminar_*` para las 10 tablas. La aplicación no ejecuta `INSERT`/`UPDATE`/`DELETE` sueltos: invoca `CALL`. |
+| Funciones de listado | 10 | `listar_*` con `RETURNS TABLE`, una por tabla de negocio. |
+| Funciones de indicador | 3 | `contar_clientes()`, `contar_propiedades()`, `contar_proyectos_en_progreso()` — alimentan las tarjetas del dashboard. |
+| Funciones de reporte | 5 | `fn_reporte_balance_proyectos()`, `fn_reporte_clientes_propiedades()`, `fn_reporte_inventario_articulos()`, `fn_reporte_rendimiento_disenadoras()`, `fn_reporte_control_cambios()`. |
+| Función de trigger | 1 | `registrar_cambio()` — auditoría. |
+| Triggers | 10 | Uno por tabla de negocio, `AFTER INSERT OR UPDATE OR DELETE FOR EACH ROW`. |
 
 > La ampliación con triggers de regla de negocio y nuevas funciones de dashboard está
 > documentada en `06_Triggers_y_Funciones.md`.

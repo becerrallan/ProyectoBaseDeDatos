@@ -10,9 +10,9 @@ Los documentos que el enunciado pide **en formato PDF**:
 
 | Archivo | Entregable | Contenido |
 |---|---|---|
-| [`pdf/Entregable_3_Modelo_Relacional.pdf`](pdf/Entregable_3_Modelo_Relacional.pdf) | **3** | Esquema relacional, diagrama entidad-relación, cardinalidades, integridad referencial y proceso transaccional |
-| [`pdf/Entregable_6_Bitacora_de_Responsabilidades.pdf`](pdf/Entregable_6_Bitacora_de_Responsabilidades.pdf) | **6** | Responsabilidades por integrante, cronología y metodología de trabajo |
-| [`pdf/Entregable_7_Documentacion_del_Proyecto.pdf`](pdf/Entregable_7_Documentacion_del_Proyecto.pdf) | **7** | a) descripción del modelo · b) normalización · c) diccionario de datos · d) capturas |
+| [`pdf/Entregable_3_Modelo_Relacional.pdf`](pdf/Entregable_3_Modelo_Relacional.pdf) | 3 | Esquema relacional, diagrama entidad-relación, cardinalidades, integridad referencial y proceso transaccional |
+| [`pdf/Entregable_6_Bitacora_de_Responsabilidades.pdf`](pdf/Entregable_6_Bitacora_de_Responsabilidades.pdf) | 6 | Responsabilidades por integrante, cronología y metodología de trabajo |
+| [`pdf/Entregable_7_Documentacion_del_Proyecto.pdf`](pdf/Entregable_7_Documentacion_del_Proyecto.pdf) | 7 | a) descripción del modelo · b) normalización · c) diccionario de datos · d) capturas |
 | [`pdf/Anexo_Triggers_y_Funciones.pdf`](pdf/Anexo_Triggers_y_Funciones.pdf) | *anexo* | Implementación final de triggers, funciones, búsquedas y cursor |
 
 > **Pendiente:** la sección *d) Capturas de la aplicación* del entregable 7 está marcada
@@ -23,8 +23,8 @@ Los documentos que el enunciado pide **en formato PDF**:
 
 | Archivo | Entregable | Contenido |
 |---|---|---|
-| [`Entregable_1_HomeStaging_NoNormalizado.xlsx`](Entregable_1_HomeStaging_NoNormalizado.xlsx) | **1** | Tabla plana: 76 columnas × 113 filas |
-| [`Entregable_2_HomeStaging_Normalizado_3FN.xlsx`](Entregable_2_HomeStaging_Normalizado_3FN.xlsx) | **2** | 10 hojas, 257 registros — una por tabla del modelo |
+| [`Entregable_1_HomeStaging_NoNormalizado.xlsx`](Entregable_1_HomeStaging_NoNormalizado.xlsx) | 1 | Tabla plana: 76 columnas × 113 filas |
+| [`Entregable_2_HomeStaging_Normalizado_3FN.xlsx`](Entregable_2_HomeStaging_Normalizado_3FN.xlsx) | 2 | 10 hojas, 257 registros — una por tabla del modelo |
 
 Las diez hojas del archivo normalizado están además exportadas a CSV en
 [`../datos/`](../datos/), que es lo que lee el módulo **Importar Datos** de la aplicación.

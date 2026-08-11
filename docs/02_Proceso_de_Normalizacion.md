@@ -4,9 +4,9 @@
 
 | | Archivo |
 |---|---|
-| **Entregable 1 — origen** | `Entregable_1_HomeStaging_NoNormalizado.xlsx` — 1 hoja, **76 columnas × 113 filas** |
-| **Entregable 2 — resultado** | `Entregable_2_HomeStaging_Normalizado_3FN.xlsx` — **10 hojas, 257 registros** |
-| **Implementación** | `schema.sql` / `HomeStaging_Backup.sql` del repositorio |
+| Entregable 1 — origen | `Entregable_1_HomeStaging_NoNormalizado.xlsx` — 1 hoja, 76 columnas × 113 filas |
+| Entregable 2 — resultado | `Entregable_2_HomeStaging_Normalizado_3FN.xlsx` — 10 hojas, 257 registros |
+| Implementación | `schema.sql` / `HomeStaging_Backup.sql` del repositorio |
 
 Los dos archivos contienen **exactamente los mismos datos**. Normalizar el primero produce
 el segundo, tabla por tabla, sin perder ni inventar un solo registro.
@@ -45,9 +45,9 @@ No es una afirmación teórica. Sobre el archivo real:
 
 | Dato | Veces que se repite |
 |---|---|
-| La diseñadora **Gabriela Andrade Vera** y sus 8 atributos | **31 filas** |
-| El cliente **Constructora Puerta del Sol** y sus 10 atributos | **15 filas** |
-| El proyecto **PRJ-2026-004** y sus 11 atributos | **9 filas** |
+| La diseñadora Gabriela Andrade Vera y sus 8 atributos | 31 filas |
+| El cliente Constructora Puerta del Sol y sus 10 atributos | 15 filas |
+| El proyecto PRJ-2026-004 y sus 11 atributos | 9 filas |
 
 ### Las tres anomalías
 
@@ -90,7 +90,7 @@ distintas.
 3. **Definición de clave primaria.** Se estableció `id_registro` como identificador de
    cada línea.
 
-**Resultado:** una única relación en 1FN
+Resultado: una única relación en 1FN
 `REGISTRO_PLANO(id_registro, cliente_*, propiedad_*, proyecto_*, disenadora_*, servicio_*,
 articulo_*, proveedor_*, fotografo_*, pago_*)`, con toda la redundancia intacta.
 
@@ -112,10 +112,10 @@ Sobre esa clave aparecen las dependencias parciales:
 
 | Dependencia parcial detectada | Depende solo de | Se extrae a |
 |---|---|---|
-| `servicio_categoria`, `servicio_precio_base`, `servicio_duracion_estimada_dias` | `servicio_nombre` | **SERVICIO** |
-| `proyecto_fecha_*`, `proyecto_estado`, `proyecto_presupuesto`, `proyecto_prioridad`, `proyecto_observaciones`, y los datos de cliente, propiedad y diseñadora | `proyecto_codigo` | **PROYECTO** (y de ahí se sigue descomponiendo en 3FN) |
-| `pago_numero_factura`, `pago_monto`, `pago_metodo`, `pago_fecha`, `pago_tipo`, `pago_estado` | `proyecto_codigo` | **PAGO** |
-| `articulo_categoria`, `articulo_ambiente`, `articulo_cantidad`, `articulo_precio_unitario`, `articulo_estado_compra` | `{proyecto, servicio, articulo}` — la clave completa | **ARTICULO** |
+| `servicio_categoria`, `servicio_precio_base`, `servicio_duracion_estimada_dias` | `servicio_nombre` | SERVICIO |
+| `proyecto_fecha_*`, `proyecto_estado`, `proyecto_presupuesto`, `proyecto_prioridad`, `proyecto_observaciones`, y los datos de cliente, propiedad y diseñadora | `proyecto_codigo` | PROYECTO (y de ahí se sigue descomponiendo en 3FN) |
+| `pago_numero_factura`, `pago_monto`, `pago_metodo`, `pago_fecha`, `pago_tipo`, `pago_estado` | `proyecto_codigo` | PAGO |
+| `articulo_categoria`, `articulo_ambiente`, `articulo_cantidad`, `articulo_precio_unitario`, `articulo_estado_compra` | `{proyecto, servicio, articulo}` — la clave completa | ARTICULO |
 
 ### La decisión de diseño que sostiene el modelo
 
@@ -132,7 +132,7 @@ el proyecto. Por eso se separó en dos conceptos que la hoja plana confundía:
 Lo mismo ocurre con `servicio_fecha_ejecucion` y `servicio_estado`: son propiedades de la
 *ejecución*, no del catálogo.
 
-**Resultado:** aparece la entidad asociativa **PROYECTO_SERVICIO**, que resuelve la
+Resultado: aparece la entidad asociativa **PROYECTO_SERVICIO**, que resuelve la
 relación muchos-a-muchos entre `PROYECTO` y `SERVICIO` y carga los atributos propios de esa
 relación (`costo`, `fecha_ejecucion`, `estado`, `fotografo_documento`).
 
@@ -151,11 +151,11 @@ Dentro de las relaciones obtenidas en 2FN persisten dependencias transitivas:
 
 | Dependencia transitiva | Cadena | Se extrae a |
 |---|---|---|
-| Datos del cliente | `proyecto_codigo` → `cliente_documento` → `nombre`, `telefono`, `email`… | **CLIENTE** |
-| Datos de la propiedad | `proyecto_codigo` → `id_propiedad` → `direccion`, `m2`, `habitaciones`… | **PROPIEDAD** |
-| Datos de la diseñadora | `proyecto_codigo` → `disenadora_documento` → `nombre`, `tarifa_hora`… | **DISENADORA** |
-| Datos del proveedor | `id_articulo` → `proveedor_nit` → `nombre`, `categoria`, `calificacion`… | **PROVEEDOR** |
-| Datos del fotógrafo | `id_proyecto_servicio` → `fotografo_documento` → `nombre`, `tarifa_sesion`… | **FOTOGRAFO** |
+| Datos del cliente | `proyecto_codigo` → `cliente_documento` → `nombre`, `telefono`, `email`… | CLIENTE |
+| Datos de la propiedad | `proyecto_codigo` → `id_propiedad` → `direccion`, `m2`, `habitaciones`… | PROPIEDAD |
+| Datos de la diseñadora | `proyecto_codigo` → `disenadora_documento` → `nombre`, `tarifa_hora`… | DISENADORA |
+| Datos del proveedor | `id_articulo` → `proveedor_nit` → `nombre`, `categoria`, `calificacion`… | PROVEEDOR |
+| Datos del fotógrafo | `id_proyecto_servicio` → `fotografo_documento` → `nombre`, `tarifa_sesion`… | FOTOGRAFO |
 
 ### Atributos derivados eliminados
 
@@ -198,18 +198,18 @@ Diez tablas de negocio, más la tabla de auditoría exigida por el enunciado.
 | 8 | `proyecto_servicio` | `id_proyecto_servicio` | `proyecto_codigo`, `id_servicio`, `fotografo_documento` | 82 |
 | 9 | `articulo` | `id_articulo` | `id_proyecto_servicio`, `proveedor_nit` | 58 |
 | 10 | `pago` | `numero_factura` | `proyecto_codigo` | 36 |
-| | | | **Total** | **257** |
+| | | | Total | 257 |
 | 11 | `control_cambio` | `id_cambio` | *(ninguna, por diseño)* | — |
 
 ### Verificación de las anomalías
 
 | Anomalía original | Estado tras la normalización |
 |---|---|
-| Insertar un proveedor sin operación asociada | ✔ Resuelta — `proveedor` es una tabla independiente |
-| Cambiar el teléfono de una diseñadora en 31 filas | ✔ Resuelta — el dato existe una sola vez en `disenadora` |
-| Perder al cliente al borrar la última línea de servicio | ✔ Resuelta — `cliente` no depende de `proyecto_servicio` |
-| Duplicación de los datos de proyecto en hasta 9 filas | ✔ Resuelta — `proyecto` tiene una fila por proyecto |
-| Imposibilidad de registrar varios pagos por proyecto | ✔ Resuelta — `pago` admite N registros por contrato |
+| Insertar un proveedor sin operación asociada | Resuelta — `proveedor` es una tabla independiente |
+| Cambiar el teléfono de una diseñadora en 31 filas | Resuelta — el dato existe una sola vez en `disenadora` |
+| Perder al cliente al borrar la última línea de servicio | Resuelta — `cliente` no depende de `proyecto_servicio` |
+| Duplicación de los datos de proyecto en hasta 9 filas | Resuelta — `proyecto` tiene una fila por proyecto |
+| Imposibilidad de registrar varios pagos por proyecto | Resuelta — `pago` admite N registros por contrato |
 
 ### Comprobación de integridad
 
@@ -246,8 +246,8 @@ Criterio mixto, según si el negocio ya provee un identificador confiable:
 
 | Tipo | Tablas | Justificación |
 |---|---|---|
-| **Clave natural** | `cliente.documento`, `disenadora.documento`, `fotografo.documento`, `proveedor.nit`, `proyecto.codigo`, `pago.numero_factura` | El identificador ya existe fuera del sistema (cédula, RUC, código de contrato, número de factura) y es único y estable. |
-| **Clave sustituta** | `propiedad.id_propiedad`, `servicio.id_servicio`, `proyecto_servicio.id_proyecto_servicio`, `articulo.id_articulo`, `control_cambio.id_cambio` | No existe identificador natural confiable. La dirección de una propiedad no es única ni estable como clave. |
+| Clave natural | `cliente.documento`, `disenadora.documento`, `fotografo.documento`, `proveedor.nit`, `proyecto.codigo`, `pago.numero_factura` | El identificador ya existe fuera del sistema (cédula, RUC, código de contrato, número de factura) y es único y estable. |
+| Clave sustituta | `propiedad.id_propiedad`, `servicio.id_servicio`, `proyecto_servicio.id_proyecto_servicio`, `articulo.id_articulo`, `control_cambio.id_cambio` | No existe identificador natural confiable. La dirección de una propiedad no es única ni estable como clave. |
 
 ---
 

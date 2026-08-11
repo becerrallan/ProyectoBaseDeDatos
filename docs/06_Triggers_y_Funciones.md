@@ -1,7 +1,7 @@
 # Triggers, funciones y cursores — implementación final
 
-**Base de datos:** `HomeStaging`
-**Scripts canónicos:** `sql/01_triggers_negocio.sql` · `sql/02_funciones_dashboard.sql` · `sql/03_correccion_auditoria.sql` · `sql/04_funciones_busqueda.sql` · `sql/05_correcciones_crud.sql`
+Base de datos: `HomeStaging`
+Scripts canónicos: `sql/01_triggers_negocio.sql` · `sql/02_funciones_dashboard.sql` · `sql/03_correccion_auditoria.sql` · `sql/04_funciones_busqueda.sql` · `sql/05_correcciones_crud.sql`
 
 ---
 

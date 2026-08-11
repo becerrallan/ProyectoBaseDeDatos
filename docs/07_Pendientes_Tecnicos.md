@@ -55,12 +55,12 @@ git push
 
 | Entregable | Estado |
 |---|---|
-| 1. Excel inicial | Listo — `Entregable_1_HomeStaging_NoNormalizado.xlsx`; **falta subirlo al repositorio** |
-| 2. Archivos de normalización | Listo — `Entregable_2_HomeStaging_Normalizado_3FN.xlsx`; **falta exportar las 10 hojas a CSV y subirlo** |
+| 1. Excel inicial | Listo — `Entregable_1_HomeStaging_NoNormalizado.xlsx`; falta subirlo al repositorio |
+| 2. Archivos de normalización | Listo — `Entregable_2_HomeStaging_Normalizado_3FN.xlsx`; falta exportar las 10 hojas a CSV y subirlo |
 | 3. Modelo relacional en PDF | Cubierto por `04_Modelo_Relacional.md` |
 | 5. Script con datos | Cubierto por `HomeStaging_Backup.sql`; ver P2.1 |
 | 6. Bitácora | Cubierto por `05_Bitacora_de_Responsabilidades.md` |
-| 7. Documento general | Cubierto por los documentos 01, 02, 03; **faltan las capturas de la aplicación** |
+| 7. Documento general | Cubierto por los documentos 01, 02, 03; faltan las capturas de la aplicación |
 
 ---
 
@@ -116,7 +116,7 @@ No existe `UNIQUE (proyecto_codigo, id_servicio)`. Se puede agregar dos veces el
 servicio al mismo proyecto. Como entidad asociativa de una relación M:N, ese par suele ser
 la clave natural.
 
-**Decisión pendiente:** si el negocio contempla repetir un servicio en fechas distintas,
+Decisión pendiente: si el negocio contempla repetir un servicio en fechas distintas,
 la restricción no debe agregarse y hay que dejarlo documentado. Si no, agregarla.
 
 ### P3.3 · Montos sin decimales
@@ -166,8 +166,8 @@ en las funciones nuevas: `COALESCE(NULLIF(costo_final,0), presupuesto, 0)` y fil
 
 | Prioridad | Puntos | Impacto |
 |---|---|---|
-| **1** | P1.1, P1.2, P1.3 | Cumplimiento del enunciado y entrega |
-| **2** | P2.1, P2.2 | Reproducibilidad del proyecto |
-| **3** | P3.1 – P3.7 | Calidad del modelo y del código |
+| 1 | P1.1, P1.2, P1.3 | Cumplimiento del enunciado y entrega |
+| 2 | P2.1, P2.2 | Reproducibilidad del proyecto |
+| 3 | P3.1 – P3.7 | Calidad del modelo y del código |
 
 El único punto que compromete la calificación por sí solo es **P1.1**.
