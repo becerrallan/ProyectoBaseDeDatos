@@ -12,7 +12,7 @@ public class ConexionDB {
         HikariConfig config = new HikariConfig();
         config.setJdbcUrl("jdbc:postgresql://localhost:5432/HomeStaging");
         config.setUsername("postgres");
-        config.setPassword("bgrogan");
+        config.setPassword("admin");
 
         // Permite pruebas y despliegues sin modificar ni publicar credenciales.
         // Si no hay variables de entorno, se conserva la configuración local anterior.
