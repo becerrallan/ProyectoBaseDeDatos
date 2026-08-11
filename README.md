@@ -27,20 +27,28 @@ La aplicación se conecta a la base **`HomeStaging`** (con esas mayúsculas exac
 `localhost:5432`, con el usuario `postgres` y la contraseña `admin`. Está configurado en
 [`ConexionDB.java`](src/main/java/org/example/Conexion/ConexionDB.java).
 
-Desde la terminal:
+Hay dos guiones de restauración y **se elige uno de los dos**, no los dos:
+
+| Archivo | Qué deja | Cuándo usarlo |
+|---|---|---|
+| `HomeStaging_Estructura.sql` | Toda la estructura, **sin registros** | Para empezar con la base limpia y cargar los datos desde la aplicación |
+| `HomeStaging_Backup_Inserts.sql` | Lo mismo más los 257 registros del proyecto | Para tener la base ya poblada de una vez |
+
+Los dos son **autocontenidos e idénticos en estructura**: crean los 17 tipos `ENUM`, las 11
+tablas, los 44 procedimientos almacenados, las 47 funciones y los 13 triggers. Ambos
+empiezan con `DROP SCHEMA public CASCADE`, así que se pueden volver a ejecutar para dejar
+la base como nueva.
+
+Lo habitual es la primera opción: base vacía y luego cargar los datos con el módulo
+**Importar Datos**, que es además la forma de comprobar que ese módulo funciona.
 
 ```bash
 createdb -U postgres HomeStaging
-psql -U postgres -d HomeStaging -f HomeStaging_Backup_Inserts.sql
+psql -U postgres -d HomeStaging -f HomeStaging_Estructura.sql
 ```
 
 O desde pgAdmin: crear la base `HomeStaging`, abrir el Query Tool sobre ella y ejecutar el
-contenido de `HomeStaging_Backup_Inserts.sql`.
-
-Ese archivo es **autocontenido**: crea el esquema, los 17 tipos `ENUM`, las 11 tablas, los
-procedimientos almacenados, las funciones, los 10 triggers de auditoría y carga los datos
-de ejemplo. Empieza con `DROP SCHEMA public CASCADE`, así que se puede volver a ejecutar
-para dejar la base como nueva.
+contenido del archivo elegido.
 
 ### 2. Aplicar los objetos adicionales
 
@@ -114,23 +122,25 @@ base queda como estaba.
 │   ├── 01_triggers_negocio.sql       3 triggers de regla de negocio
 │   ├── 02_funciones_dashboard.sql    5 indicadores + 7 reportes + 2 gráficos
 │   ├── 03_correccion_auditoria.sql   Corrección del formato de la bitácora
-│   ├── 04_funciones_busqueda.sql     10 búsquedas del lado de PostgreSQL
-│   ├── 05_correcciones_crud.sql      Procedimientos CRUD faltantes del respaldo
+│   ├── 04_funciones_busqueda.sql     10 búsquedas + procedimientos de diseñadora
+│   ├── 05_procedimientos_importacion.sql   12 procedimientos de carga masiva
 │   └── historico/                    Scripts de migración ya aplicados
 │
-├── HomeStaging_Backup_Inserts.sql    Respaldo completo (estructura + datos)
-├── HomeStaging_Backup.sql            Mismo respaldo, con COPY en vez de INSERT
-└── schema.sql                        Solo estructura, sin datos
+├── HomeStaging_Estructura.sql        Estructura completa, sin registros
+├── HomeStaging_Backup_Inserts.sql    Estructura + los 257 registros del proyecto
+├── HomeStaging_Backup.sql            Versión antigua, con COPY
+└── schema.sql                        Versión antigua de la estructura
 ```
 
 ### Qué script ejecutar
 
 | Archivo | Cuándo usarlo |
 |---|---|
-| `HomeStaging_Backup_Inserts.sql` | El habitual. Monta la base completa desde cero. |
-| `HomeStaging_Backup.sql` | Equivalente, con bloques `COPY`. Más rápido en bases grandes. |
-| `schema.sql` | Solo si se quiere la estructura sin ningún dato. |
-| `sql/historico/*` | No ejecutar. Migraciones ya absorbidas por el respaldo. Se conservan como historial. |
+| `HomeStaging_Estructura.sql` | El habitual. Monta toda la estructura sin registros; los datos se cargan después desde la aplicación. |
+| `HomeStaging_Backup_Inserts.sql` | Igual que el anterior, pero con los 257 registros ya incluidos. |
+| `HomeStaging_Backup.sql` | Versión antigua, con bloques `COPY`. Se conserva como historial. |
+| `schema.sql` | Versión antigua de la estructura, anterior a los objetos nuevos. |
+| `sql/historico/*` | No ejecutar. Migraciones ya absorbidas por los respaldos. Se conservan como historial. |
 
 ---
 
