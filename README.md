@@ -1,15 +1,51 @@
 # Sistema de Gestión para Empresa de Home Staging
 
-Proyecto final de **Base de Datos I** — Universidad de Especialidades Espíritu Santo.
+Materia: Bases de Datos 1 | Periodo: 2026-1 | Estado: Completado
 
-Aplicación de escritorio en Java + JavaFX sobre PostgreSQL, para gestionar el servicio de
-*home staging*: preparar y ambientar inmuebles para acelerar su venta o arriendo.
+Aplicación de escritorio en **Java 21 + JavaFX** sobre **PostgreSQL 17** para gestionar el servicio de *home staging*: clientes, propiedades, proyectos, diseñadoras, fotógrafos, proveedores, artículos, pagos, reportes analíticos e importación masiva transaccional.
 
-Integrantes: Allan Becerra · Bryan Grogan · Jeremy Llerena · Martin Lema
+## Equipo de trabajo
 
----
+- [Allan Becerra](https://github.com/becerrallan)
+- [Bryan Grogan](https://github.com/BryanGrogan24)
+- [Jeremy Llerena](https://github.com/AlexGamerylo)
+- Martin Lema
 
-## Requisitos
+## Capturas / Demo
+
+![Dashboard principal — Sistema de Gestión Home Staging](docs/screenshots/main.png)
+
+> [Portafolio principal](https://becerrallan.github.io) | [Guía técnica completa](docs/08_Guia_Tecnica_del_Proyecto.md)
+
+## Funcionalidad
+
+- [x] Estructura base del proyecto Maven, pool de conexiones HikariCP hacia PostgreSQL, entidades del dominio y capa DAO ([Commit `cc03f3a`](https://github.com/becerrallan/ProyectoBaseDeDatos/commit/cc03f3a))
+- [x] Migración de la interfaz gráfica a JavaFX con vistas modulares CRUD, paginación, validaciones y tipos `ENUM` sincronizados entre PostgreSQL y Java ([Commit `6204624`](https://github.com/becerrallan/ProyectoBaseDeDatos/commit/6204624))
+- [x] Triggers de reglas de negocio y auditoría (`ControlCambio`), funciones analíticas del dashboard en `PL/pgSQL` y carga masiva de archivos CSV ([Commit `29f6a4a`](https://github.com/becerrallan/ProyectoBaseDeDatos/commit/29f6a4a))
+- [x] Funciones de búsqueda (`fn_buscar_*`), procedimientos almacenados de importación transaccional y respaldos autocontenidos de estructura y datos ([Commit `c39ad8a`](https://github.com/becerrallan/ProyectoBaseDeDatos/commit/c39ad8a))
+
+## Tecnologías
+
+`Java 21` | `JavaFX / Maven 3.9+` | `PostgreSQL 17 / PL/pgSQL` | `HikariCP`
+
+## Ejecución
+
+```bash
+# Instrucciones paso a paso
+git clone https://github.com/becerrallan/ProyectoBaseDeDatos.git
+cd ProyectoBaseDeDatos
+
+# 1. Crear y restaurar la base de datos en PostgreSQL 17 (usuario: postgres, clave: admin)
+createdb -U postgres HomeStaging
+psql -U postgres -d HomeStaging -f HomeStaging_Estructura.sql
+# Alternativa con los 257 registros precargados:
+# psql -U postgres -d HomeStaging -f HomeStaging_Backup_Inserts.sql
+
+# 2. Compilar y ejecutar la aplicación JavaFX con Maven
+mvn javafx:run
+```
+
+### Requisitos previos
 
 | Componente | Versión |
 |---|---|
@@ -17,92 +53,61 @@ Integrantes: Allan Becerra · Bryan Grogan · Jeremy Llerena · Martin Lema
 | Apache Maven | 3.9 o superior |
 | PostgreSQL | 17 |
 
----
+### Detalles de restauración de base de datos
 
-## Puesta en marcha
+La aplicación se conecta a la base **`HomeStaging`** (con esas mayúsculas exactas) en `localhost:5432`, con el usuario `postgres` y la contraseña `admin` (configurado en [`ConexionDB.java`](src/main/java/org/example/Conexion/ConexionDB.java)).
 
-### 1. Crear y restaurar la base de datos
-
-La aplicación se conecta a la base **`HomeStaging`** (con esas mayúsculas exactas) en
-`localhost:5432`, con el usuario `postgres` y la contraseña `admin`. Está configurado en
-[`ConexionDB.java`](src/main/java/org/example/Conexion/ConexionDB.java).
-
-Hay dos guiones de restauración y **se elige uno de los dos**, no los dos:
+Hay dos guiones de restauración y **se elige uno de los dos**, no ambos:
 
 | Archivo | Qué deja | Cuándo usarlo |
 |---|---|---|
 | `HomeStaging_Estructura.sql` | Toda la estructura, **sin registros** | Para empezar con la base limpia y cargar los datos desde la aplicación |
 | `HomeStaging_Backup_Inserts.sql` | Lo mismo más los 257 registros del proyecto | Para tener la base ya poblada de una vez |
 
-Los dos son **autocontenidos e idénticos en estructura**: crean los 17 tipos `ENUM`, las 11
-tablas, los 44 procedimientos almacenados, las 47 funciones y los 13 triggers. Ambos
-empiezan con `DROP SCHEMA public CASCADE`, así que se pueden volver a ejecutar para dejar
-la base como nueva.
+Ambos son **autocontenidos e idénticos en estructura**: crean los 17 tipos `ENUM`, las 11 tablas, los 44 procedimientos almacenados, las 47 funciones y los 13 triggers. Ambos empiezan con `DROP SCHEMA public CASCADE`, por lo que pueden reejecutarse para reiniciar el esquema.
 
-Lo habitual es la primera opción: base vacía y luego cargar los datos con el módulo
-**Importar Datos**, que es además la forma de comprobar que ese módulo funciona.
-
-```bash
-createdb -U postgres HomeStaging
-psql -U postgres -d HomeStaging -f HomeStaging_Estructura.sql
-```
-
-O desde pgAdmin: crear la base `HomeStaging`, abrir el Query Tool sobre ella y ejecutar el
-contenido del archivo elegido.
-
-### 2. Aplicar los objetos adicionales
-
-**Si restauraste el respaldo del punto anterior, este paso no hace falta:** el respaldo ya
-incluye todos estos objetos. Los scripts se conservan por separado para poder aplicarlos
-sobre una base que ya existe, y son idempotentes.
-
-```bash
-psql -U postgres -d HomeStaging -f sql/01_triggers_negocio.sql
-psql -U postgres -d HomeStaging -f sql/02_funciones_dashboard.sql
-psql -U postgres -d HomeStaging -f sql/03_correccion_auditoria.sql
-psql -U postgres -d HomeStaging -f sql/04_funciones_busqueda.sql
-psql -U postgres -d HomeStaging -f sql/05_procedimientos_importacion.sql
-```
-
-Qué instala cada uno:
+Si se restauró alguno de los respaldos anteriores, los scripts individuales en `sql/` no hacen falta (ya están incluidos), pero se conservan de forma idempotente:
 
 | Script | Contenido |
 |---|---|
-| `01_triggers_negocio` | Los 3 triggers de regla de negocio y sus funciones |
-| `02_funciones_dashboard` | 14 funciones de indicador y reporte |
-| `03_correccion_auditoria` | Corrige el formato del campo `objeto` de la bitácora |
-| `04_funciones_busqueda` | Las 10 funciones `fn_buscar_*` que usan los módulos, y los procedimientos `insertar_disenadora` / `eliminar_disenadora` |
-| `05_procedimientos_importacion` | Los 12 procedimientos de carga masiva que invoca el módulo Importar Datos |
+| `sql/01_triggers_negocio.sql` | 3 triggers de regla de negocio y sus funciones |
+| `sql/02_funciones_dashboard.sql` | 14 funciones de indicador y reporte |
+| `sql/03_correccion_auditoria.sql` | Corrige el formato del campo `objeto` de la bitácora |
+| `sql/04_funciones_busqueda.sql` | 10 funciones `fn_buscar_*` y procedimientos de diseñadora |
+| `sql/05_procedimientos_importacion.sql` | 12 procedimientos de carga masiva del módulo Importar Datos |
 
-### 3. Ejecutar la aplicación
+## Métricas de Progreso
 
-```bash
-mvn javafx:run
-```
+| Indicador | Valor |
+|---|---|
+| Commits totales | 30 |
+| Issues/PRs fusionados | 0 / 1 (PR pendiente de integración en `docs/documentacion-y-capturas`) |
+| Cobertura de pruebas | Validación funcional de módulos CRUD, transacción atómica, triggers y carga masiva de 257 registros |
+| Última actualización | 2026-12-17 |
+
+## Reflexión y Aprendizajes
+
+- **Habilidades desarrolladas:** Diseño y normalización de bases de datos relacionales hasta 3FN en PostgreSQL 17, programación en `PL/pgSQL` (procedimientos almacenados, funciones de búsqueda, triggers de auditoría y negocio), gestión de conexiones con `HikariCP` y desarrollo de aplicaciones de escritorio en Java 21 con JavaFX.
+- **Qué funcionó bien:** Centralizar la lógica de validación, auditoría e importación masiva dentro de procedimientos almacenados y una única transacción atómica (`TransaccionDAO.registrarProyectoCompleto()`), y migrar la interfaz desde Swing a JavaFX para lograr un dashboard y formularios CRUD consistentes.
+- **Qué se podría mejorar:** Externalizar las credenciales de conexión en variables de entorno o archivo `.env` en lugar de valores fijos en `ConexionDB.java`, incorporar pruebas unitarias automatizadas con JUnit 5 sobre la capa DAO usando una base de pruebas y trabajar todas las integraciones futuras mediante ramas y Pull Requests.
+- **Conceptos clave aplicados de la materia:** Modelo entidad-relación y relacional, normalización hasta Tercera Forma Normal (3FN), integridad referencial, tipos `ENUM`, transacciones ACID, disparadores (`triggers`), procedimientos almacenados y respaldo/restauración de bases de datos.
 
 ---
 
 ## Cargar los datos del proyecto
 
-El módulo **Importar Datos** de la aplicación lee los archivos derivados de la
-normalización y los guarda en la base.
+El módulo **Importar Datos** de la aplicación lee los archivos CSV derivados de la normalización y los guarda en la base:
 
 1. Abrir la aplicación y entrar a **Importar Datos** en el menú lateral.
-2. La carpeta [`datos/`](datos/) se detecta automáticamente si se ejecuta desde la raíz
-   del proyecto; si no, seleccionarla con **Examinar**.
-3. Marcar *Vaciar las tablas de negocio antes de importar* si se quiere reemplazar los
-   datos de ejemplo del backup por los del proyecto.
+2. La carpeta [`datos/`](datos/) se detecta automáticamente si se ejecuta desde la raíz del proyecto; si no, seleccionarla con **Examinar**.
+3. Marcar *Vaciar las tablas de negocio antes de importar* si se desea reemplazar los datos actuales.
 4. Pulsar **Importar a la base de datos**.
 
-Se cargan **257 registros** en las diez tablas, en el orden que imponen las claves
-foráneas y dentro de **una sola transacción**: si un registro falla, se revierte todo y la
-base queda como estaba.
-
----
+Se cargan **257 registros** en las diez tablas siguiendo el orden de las claves foráneas dentro de **una sola transacción**: si un registro falla, se revierte toda la operación.
 
 ## Estructura del repositorio
 
-```
+```text
 ├── src/main/java/org/example/
 │   ├── Conexion/          ConexionDB — pool HikariCP
 │   ├── Model/Entity/      Las 11 entidades y sus 20 enums
@@ -110,78 +115,33 @@ base queda como estaba.
 │   ├── Controller/        Controladores
 │   └── Views/             Interfaz JavaFX
 │
-├── datos/                 Los 10 archivos CSV normalizados (lo que lee la aplicación)
+├── datos/                 Los 10 archivos CSV normalizados
+├── docs/                  Documentación, entregables y capturas
+│   ├── screenshots/       Capturas de interfaz (main.png)
+│   ├── pdf/               Entregables en PDF y anexo técnico
+│   ├── 01..08_*.md        Documentos técnicos en Markdown
+│   └── *.xlsx             Hojas de normalización
 │
-├── docs/                  Documentación y entregables (ver docs/README.md)
-│   ├── pdf/               Los entregables 3, 6 y 7 en PDF, más un anexo
-│   ├── 01..07_*.md        Documentos fuente en Markdown
-│   ├── Entregable_1_HomeStaging_NoNormalizado.xlsx
-│   └── Entregable_2_HomeStaging_Normalizado_3FN.xlsx
-│
-├── sql/
-│   ├── 01_triggers_negocio.sql       3 triggers de regla de negocio
-│   ├── 02_funciones_dashboard.sql    5 indicadores + 7 reportes + 2 gráficos
-│   ├── 03_correccion_auditoria.sql   Corrección del formato de la bitácora
-│   ├── 04_funciones_busqueda.sql     10 búsquedas + procedimientos de diseñadora
-│   ├── 05_procedimientos_importacion.sql   12 procedimientos de carga masiva
-│   └── historico/                    Scripts de migración ya aplicados
-│
+├── sql/                   Scripts modulares PL/pgSQL e historial
 ├── HomeStaging_Estructura.sql        Estructura completa, sin registros
-├── HomeStaging_Backup_Inserts.sql    Estructura + los 257 registros del proyecto
-├── HomeStaging_Backup.sql            Versión antigua, con COPY
-└── schema.sql                        Versión antigua de la estructura
+└── HomeStaging_Backup_Inserts.sql    Estructura + los 257 registros del proyecto
 ```
-
-### Qué script ejecutar
-
-| Archivo | Cuándo usarlo |
-|---|---|
-| `HomeStaging_Estructura.sql` | El habitual. Monta toda la estructura sin registros; los datos se cargan después desde la aplicación. |
-| `HomeStaging_Backup_Inserts.sql` | Igual que el anterior, pero con los 257 registros ya incluidos. |
-| `HomeStaging_Backup.sql` | Versión antigua, con bloques `COPY`. Se conserva como historial. |
-| `schema.sql` | Versión antigua de la estructura, anterior a los objetos nuevos. |
-| `sql/historico/*` | No ejecutar. Migraciones ya absorbidas por los respaldos. Se conservan como historial. |
-
----
 
 ## El modelo
 
-11 tablas · 9 claves foráneas · 17 tipos `ENUM` · 30+ procedimientos almacenados ·
-13 triggers (10 de auditoría + 3 de negocio) · 1 proceso transaccional.
+11 tablas · 9 claves foráneas · 17 tipos `ENUM` · 44 procedimientos almacenados · 47 funciones · 13 triggers (10 de auditoría + 3 de negocio) · 1 proceso transaccional.
 
-```
+```text
 cliente ──< propiedad ──< proyecto ──< proyecto_servicio ──< articulo
                              │                  │                │
                              └──< pago          fotografo      proveedor
                                               (opcional)      (opcional)
 ```
 
-El detalle está en [`docs/04_Modelo_Relacional.md`](docs/04_Modelo_Relacional.md), con el
-diagrama entidad-relación y las cardinalidades.
-
-### Proceso transaccional
-
-El registro de un proyecto completo —cabecera, líneas de servicio y anticipo— se ejecuta
-de forma atómica en
-[`TransaccionDAO.registrarProyectoCompleto()`](src/main/java/org/example/Model/DAO/TransaccionDAO.java).
-Si cualquiera de los tres pasos falla, no queda nada registrado.
-
----
+El detalle completo con diagrama entidad-relación y cardinalidades está en [`docs/04_Modelo_Relacional.md`](docs/04_Modelo_Relacional.md).
 
 ## Problemas frecuentes
 
-**`Filename too long` al clonar en Windows.** Ya no debería ocurrir, pero si aparece:
-
-```bash
-git clone -c core.longpaths=true https://github.com/becerrallan/ProyectoBaseDeDatos.git
-```
-
-**`la autentificación password falló para el usuario postgres`.** La contraseña de tu
-PostgreSQL no es `admin`. Desde pgAdmin, en el Query Tool:
-
-```sql
-ALTER USER postgres WITH PASSWORD 'admin';
-```
-
-**`database "HomeStaging" does not exist`.** Falta crear la base. Ojo con las mayúsculas:
-`HomeStaging`, no `homestaging`.
+- **`Filename too long` al clonar en Windows:** ejecutar `git clone -c core.longpaths=true https://github.com/becerrallan/ProyectoBaseDeDatos.git`.
+- **`la autentificación password falló para el usuario postgres`:** ajustar la contraseña en PostgreSQL (`ALTER USER postgres WITH PASSWORD 'admin';`) o actualizar [`ConexionDB.java`](src/main/java/org/example/Conexion/ConexionDB.java).
+- **`database "HomeStaging" does not exist`:** crear la base respetando mayúsculas (`HomeStaging`).
